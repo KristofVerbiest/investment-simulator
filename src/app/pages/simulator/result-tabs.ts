@@ -8,7 +8,6 @@ import { ReturnsChart } from '../../scenario/returns-chart';
 import { haveDifferentTiming, highestShare } from '../../scenario/scenario';
 import { nameScenarios } from '../../scenario/scenario-names';
 import { ScenarioStore } from '../../scenario/scenario-store';
-import { ProbabilityPanel } from './probability-panel';
 
 /** The results of all scenarios, with one tab for every question that the user can have. */
 @Component({
@@ -19,7 +18,6 @@ import { ProbabilityPanel } from './probability-panel';
     DirectComparison,
     HistogramChart,
     MatTabsModule,
-    ProbabilityPanel,
     ReturnsChart,
   ],
   templateUrl: './result-tabs.html',

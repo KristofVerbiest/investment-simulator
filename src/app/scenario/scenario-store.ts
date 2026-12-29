@@ -2,7 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { SERIES_COLOR_COUNT } from '../core/palette';
 import { MarketData } from '../data/market-data';
 import { commonReturnRange, Scenario, ScenarioSettings } from './scenario';
-import { SharedQuestion } from './shared-question';
+import { createBalanceThreshold, createReturnThreshold } from './threshold';
 
 const DEFAULT_SETTINGS: ScenarioSettings = {
   withDividends: true,
@@ -22,7 +22,9 @@ export class ScenarioStore {
   /** Every scenario has its own color, so there can't be more scenarios than colors. */
   readonly freeSlots = computed(() => SERIES_COLOR_COUNT - this._scenarios().length);
   readonly returnRange = computed(() => commonReturnRange(this._scenarios()));
-  readonly question = new SharedQuestion();
+  /** The results that the user asks about; they are kept, like the scenarios. */
+  readonly returnThreshold = createReturnThreshold();
+  readonly balanceThreshold = createBalanceThreshold();
 
   constructor() {
     this.add();

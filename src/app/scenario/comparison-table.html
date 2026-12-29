@@ -20,6 +20,26 @@
       @for (column of measure().columns; track column) {
         <th role="columnheader" scope="col">{{ column }}</th>
       }
+      <th role="columnheader" scope="col" class="threshold">
+        Chance of at least
+        <div class="entry">
+          {{ measure().prefix }}
+          <input
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            [attr.aria-label]="measure().inputLabel"
+            [attr.aria-invalid]="threshold().value() === undefined"
+            [value]="threshold().text()"
+            (input)="enter($event)"
+            (blur)="formatThreshold()"
+          />
+          {{ measure().suffix }}
+        </div>
+        <div class="error" aria-live="polite">
+          {{ threshold().value() === undefined ? measure().error : '' }}
+        </div>
+      </th>
     </tr>
   </thead>
   <tbody role="rowgroup">

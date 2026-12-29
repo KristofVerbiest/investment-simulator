@@ -6,7 +6,7 @@
   <mat-tab label="Returns">
     <ng-template matTabContent>
       <div class="tab">
-        <app-comparison-table [scenarios]="store.scenarios()" />
+        <app-comparison-table [scenarios]="store.scenarios()" [threshold]="store.returnThreshold" />
         @if (haveDifferentTiming()) {
           <p class="notice">
             Be careful when you compare these returns: they only count money from the moment that
@@ -16,7 +16,6 @@
             </button>
           </p>
         }
-        <app-probability-panel [question]="store.question" [scenarios]="store.scenarios()" />
         <section>
           <h2>How often did each return occur?</h2>
           @for (scenario of store.scenarios(); track scenario) {
@@ -29,8 +28,8 @@
               [height]="store.scenarios().length > 1 ? 160 : 240"
               [showPeriod]="true"
               [showHint]="$first"
-              [threshold]="store.question.returnThreshold()"
-              (thresholdChange)="store.question.askReturn($event)"
+              [threshold]="store.returnThreshold.lastValidValue()"
+              (thresholdChange)="store.returnThreshold.set($event)"
             />
           }
         </section>
@@ -41,9 +40,12 @@
   <mat-tab label="Final balance">
     <ng-template matTabContent>
       <div class="tab">
-        <app-comparison-table show="balance" [scenarios]="store.scenarios()" />
+        <app-comparison-table
+          show="balance"
+          [scenarios]="store.scenarios()"
+          [threshold]="store.balanceThreshold"
+        />
         <app-direct-comparison [scenarios]="store.scenarios()" />
-        <app-probability-panel [question]="store.question" [scenarios]="store.scenarios()" />
       </div>
     </ng-template>
   </mat-tab>
