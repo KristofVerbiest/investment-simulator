@@ -1,0 +1,52 @@
+<mat-tab-group mat-stretch-tabs="false" animationDuration="0">
+  <mat-tab label="Returns">
+    <ng-template matTabContent>
+      <div class="tab">
+        <app-comparison-table [scenarios]="store.scenarios()" />
+        <app-probability-panel [question]="store.question" [scenarios]="store.scenarios()" />
+        <section>
+          <h2>How often did each return occur?</h2>
+          @for (scenario of store.scenarios(); track scenario) {
+            <app-histogram-chart
+              [class.outdated]="scenario.isOutdated()"
+              [heading]="scenario.title()"
+              [scenario]="scenario"
+              [range]="store.returnRange()"
+              [highestShare]="highestShare()"
+              [height]="store.scenarios().length > 1 ? 160 : 240"
+              [showPeriod]="true"
+              [showHint]="$first"
+              [threshold]="store.question.returnThreshold()"
+              (thresholdChange)="store.question.askReturn($event)"
+            />
+          }
+        </section>
+      </div>
+    </ng-template>
+  </mat-tab>
+
+  <mat-tab label="Final balance">
+    <ng-template matTabContent>
+      <div class="tab">
+        <app-comparison-table show="balance" [scenarios]="store.scenarios()" />
+        <app-probability-panel [question]="store.question" [scenarios]="store.scenarios()" />
+      </div>
+    </ng-template>
+  </mat-tab>
+
+  <mat-tab label="Growth over time">
+    <ng-template matTabContent>
+      <div class="tab">
+        <app-balance-chart [scenarios]="store.scenarios()" />
+      </div>
+    </ng-template>
+  </mat-tab>
+
+  <mat-tab label="By date">
+    <ng-template matTabContent>
+      <div class="tab">
+        <app-returns-chart [scenarios]="store.scenarios()" [height]="320" [showSlider]="true" />
+      </div>
+    </ng-template>
+  </mat-tab>
+</mat-tab-group>

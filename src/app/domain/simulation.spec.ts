@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { firstSampleOfEachMonth, MS_PER_DAY, parseSamples } from './sample';
-import { balancePercentiles, simulate } from './simulation';
+import { balancePercentiles, simulate, totalInvestment } from './simulation';
 
 const samples = parseSamples(
   'date,value\n' +
@@ -60,6 +60,12 @@ describe('simulate', () => {
       }
     },
   );
+});
+
+describe('totalInvestment', () => {
+  it('adds the monthly savings to the start savings', () => {
+    expect(totalInvestment({ startSavings: 500, monthlySavings: 10, horizonYears: 2 })).toBe(740);
+  });
 });
 
 describe('balancePercentiles', () => {

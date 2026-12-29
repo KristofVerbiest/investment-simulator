@@ -28,16 +28,20 @@ const createScenario = (horizonYears: number, colorSlot: number) =>
 
 describe('axisTicks', () => {
   it('uses round values that cover all values', () => {
-    expect(axisTicks([-0.03, 0.17])).toEqual([-0.05, 0, 0.05, 0.1, 0.15, 0.2]);
+    expect(axisTicks([-3, 17])).toEqual([-5, 0, 5, 10, 15, 20]);
   });
 
   it('always includes 0', () => {
-    expect(axisTicks([0.071, 0.112])).toEqual([0, 0.02, 0.04, 0.06, 0.08, 0.1, 0.12]);
-    expect(axisTicks([-0.4, -0.1])).toEqual([-0.4, -0.3, -0.2, -0.1, 0]);
+    expect(axisTicks([7.1, 11.2])).toEqual([0, 2, 4, 6, 8, 10, 12]);
+    expect(axisTicks([-40, -10])).toEqual([-40, -30, -20, -10, 0]);
   });
 
   it('has a length, even if all values are 0', () => {
-    expect(axisTicks([0, 0])).toEqual([0, 0.01]);
+    expect(axisTicks([0, 0])).toEqual([0, 1]);
+  });
+
+  it('also works for large amounts', () => {
+    expect(axisTicks([1200, 230_000])).toEqual([0, 50_000, 100_000, 150_000, 200_000, 250_000]);
   });
 });
 
@@ -62,6 +66,16 @@ describe('ComparisonTable', () => {
     expect(second.slice(0, 3)).toEqual(['Lump sum of $1,000, 2 years', '12.7%', '2.7%']);
     expect(parseFloat(first[3] ?? '')).toBeCloseTo(-43.7, 0);
     expect(parseFloat(second[3] ?? '')).toBeCloseTo(-20.3, 0);
+  });
+
+  it('shows the investment, the median and the worst final balance', async () => {
+    fixture.componentRef.setInput('show', 'balance');
+    await fixture.whenStable();
+    // 1.01^12 and 1.01^24; the worst period ends with the crash.
+    expect(rows()).toEqual([
+      ['Lump sum of $1,000, 1 year', '$1,000', '$1,127', '$563'],
+      ['Lump sum of $1,000, 2 years', '$1,000', '$1,270', '$635'],
+    ]);
   });
 
   it('describes the bars for screen readers', () => {

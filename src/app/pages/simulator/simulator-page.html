@@ -11,30 +11,9 @@
     <app-plan-list />
   </section>
 
-  @if (store.scenarios().length > 1) {
-    <section class="card">
-      <app-comparison-table [scenarios]="store.scenarios()" />
-    </section>
-  }
-
   @if (store.scenarios().length > 0) {
     <section class="card">
-      <app-probability-panel [question]="store.question" [scenarios]="store.scenarios()" />
-    </section>
-  }
-
-  @for (scenario of store.scenarios(); track scenario) {
-    <app-scenario-card
-      [scenario]="scenario"
-      [returnRange]="store.returnRange()"
-      [returnThreshold]="store.question.returnThreshold()"
-      (returnThresholdChange)="store.question.askReturn($event)"
-    />
-  }
-
-  @if (store.scenarios().length > 0) {
-    <section class="card">
-      <app-returns-chart [scenarios]="store.scenarios()" [height]="320" [showSlider]="true" />
+      <app-result-tabs />
     </section>
   }
 } @else {

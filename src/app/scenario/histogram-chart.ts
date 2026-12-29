@@ -2,7 +2,7 @@ import { Component, computed, inject, input, model } from '@angular/core';
 import { ChartFigure, FigureTable } from '../charts/chart-figure';
 import { axisStyle, tooltipContent, tooltipStyle } from '../charts/chart-options';
 import { EChartsOption } from '../charts/echarts';
-import { formatNumber, formatPercent, formatShortPercent } from '../core/format';
+import { formatMonth, formatNumber, formatPercent, formatShortPercent } from '../core/format';
 import { Theme } from '../core/theme';
 import { HistogramBin, shareAtLeast } from '../domain/statistics';
 import { ReturnRange, Scenario } from './scenario';
@@ -21,6 +21,9 @@ const BAR_GAP = 2;
       [height]="height()"
       (xSelected)="threshold.set(roundToPercent($event / 100))"
     >
+      @if (showPeriod()) {
+        {{ period() }}
+      }
       {{ percent(shares().below) }} of the simulations returned less than {{ thresholdLabel() }} a
       year, {{ percent(shares().above) }} returned {{ thresholdLabel() }} or more.
       @if (showHint()) {
@@ -36,10 +39,21 @@ export class HistogramChart {
   readonly heading = input('How often did each return occur?');
   readonly height = input(240);
   readonly showHint = input(true);
+  /** Mentions how many periods were simulated. */
+  readonly showPeriod = input(false);
+  /** The share (0-1) that must fit in the chart, to give several histograms the same height. */
+  readonly highestShare = input<number>();
 
   private readonly theme = inject(Theme);
   private readonly returns = computed(() => this.scenario().outcome()?.returns ?? []);
   private readonly bins = computed(() => this.scenario().outcome()?.histogram ?? []);
+
+  protected readonly period = computed(() => {
+    const runs = this.scenario().outcome()?.runs ?? [];
+    if (runs.length === 0) return '';
+    const [first, last] = [runs[0], runs[runs.length - 1]].map((run) => formatMonth(run.beginDate));
+    return `Based on ${formatNumber(runs.length)} simulations, starting every month from ${first} to ${last}.`;
+  });
 
   protected readonly thresholdLabel = computed(() => formatShortPercent(this.threshold()));
 
@@ -54,6 +68,9 @@ export class HistogramChart {
     const threshold = this.threshold();
     const bins = this.bins();
     const { min, max } = this.range();
+    const highestShare = this.highestShare();
+    // A multiple of 3, to divide the axis in three round intervals.
+    const yMax = highestShare ? Math.ceil((highestShare * 100) / 3) * 3 : undefined;
 
     return {
       animation: false,
@@ -88,6 +105,8 @@ export class HistogramChart {
         axisLine: { show: false },
         type: 'value',
         splitNumber: 3,
+        max: yMax,
+        interval: yMax && yMax / 3,
         axisLabel: { ...axisStyle(palette).axisLabel, formatter: '{value}%' },
       },
       series: {

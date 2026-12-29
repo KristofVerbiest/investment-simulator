@@ -96,6 +96,17 @@ export interface ReturnRange {
   readonly max: number;
 }
 
+/** The share (0-1) of the most common return in the histograms of all scenarios. */
+export function highestShare(scenarios: readonly Scenario[]): number {
+  return Math.max(
+    0,
+    ...scenarios.flatMap((scenario) => {
+      const outcome = scenario.outcome();
+      return outcome?.histogram.map(({ count }) => count / outcome.returns.length) ?? [];
+    }),
+  );
+}
+
 /** The range of returns that covers all scenarios, so that their histograms can be compared. */
 export function commonReturnRange(scenarios: readonly Scenario[]): ReturnRange {
   const bins = scenarios.flatMap((scenario) => scenario.outcome()?.histogram ?? []);

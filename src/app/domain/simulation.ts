@@ -14,6 +14,11 @@ export interface InvestmentPlan {
   readonly waitingInterest?: number;
 }
 
+/** The sum of all deposits, without interest on money that is waiting to be invested. */
+export function totalInvestment(plan: InvestmentPlan): number {
+  return plan.startSavings + plan.monthlySavings * plan.horizonYears * 12;
+}
+
 /** What would have happened to a plan that started in one specific month. */
 export interface SimulationRun {
   readonly beginDate: number;

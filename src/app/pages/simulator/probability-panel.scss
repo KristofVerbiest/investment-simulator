@@ -1,5 +1,12 @@
 :host {
   display: block;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: var(--app-highlight);
+
+  @media (width < 720px) {
+    padding: 16px;
+  }
 }
 
 .question {

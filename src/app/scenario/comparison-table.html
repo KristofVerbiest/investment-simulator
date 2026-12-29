@@ -1,6 +1,6 @@
-<h2>How do the simulations compare?</h2>
+<h2>{{ measure().heading }}</h2>
 <p>
-  The thin line shows the middle 80% of the returns, the thick bar the middle 50%, and the mark the
+  The thin line shows the middle 80% of the results, the thick bar the middle 50%, and the mark the
   median.
 </p>
 
@@ -10,16 +10,16 @@
     <tr role="row">
       <th role="columnheader" scope="col" class="name">Simulation</th>
       <th role="columnheader" scope="col" class="range">
-        Return per year
+        {{ measure().axisLabel }}
         <div class="axis" aria-hidden="true">
           @for (tick of ticks(); track tick.value) {
             <span [style.left.%]="tick.position">{{ tick.label }}</span>
           }
         </div>
       </th>
-      <th role="columnheader" scope="col">Median</th>
-      <th role="columnheader" scope="col">Chance of a loss</th>
-      <th role="columnheader" scope="col">Worst</th>
+      @for (column of measure().columns; track column) {
+        <th role="columnheader" scope="col">{{ column }}</th>
+      }
     </tr>
   </thead>
   <tbody role="rowgroup">
@@ -60,9 +60,9 @@
             <span class="median" [style.left.%]="row.medianPosition"></span>
           </div>
         </td>
-        <td role="cell">{{ row.median }}</td>
-        <td role="cell">{{ row.chanceOfLoss }}</td>
-        <td role="cell">{{ row.worst }}</td>
+        @for (figure of row.figures; track $index) {
+          <td role="cell">{{ figure }}</td>
+        }
       </tr>
     }
   </tbody>

@@ -1,0 +1,76 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Chart } from '../charts/chart';
+import { Component, input } from '@angular/core';
+import { ChartFigure } from '../charts/chart-figure';
+import { MarketData } from '../data/market-data';
+import { Sample } from '../domain/sample';
+import { BalanceChart } from './balance-chart';
+import { Scenario } from './scenario';
+
+/** Charts can't be drawn in the test environment. */
+@Component({ selector: 'app-chart', template: '' })
+class FakeChart {
+  readonly option = input<unknown>();
+  readonly label = input<string>();
+}
+
+const monthlySamples: Sample[] = Array.from({ length: 60 }, (_, month) => ({
+  date: Date.UTC(2000, month, 1),
+  value: 100,
+}));
+const marketData = { dataSet: () => ({ monthlySamples }) } as unknown as MarketData;
+
+const createScenario = (startSavings: number, horizonYears: number, colorSlot: number) =>
+  new Scenario(
+    { withDividends: false, afterInflation: false, startSavings, monthlySavings: 0, horizonYears },
+    colorSlot,
+    marketData,
+  );
+
+describe('BalanceChart', () => {
+  let fixture: ComponentFixture<BalanceChart>;
+
+  const element = () => fixture.nativeElement as HTMLElement;
+  const texts = (selector: string) =>
+    [...element().querySelectorAll(selector)].map(({ textContent }) => textContent?.trim());
+  const show = async (...scenarios: Scenario[]) => {
+    fixture.componentRef.setInput('scenarios', scenarios);
+    await fixture.whenStable();
+    element().querySelector<HTMLButtonElement>('button[title="Show as table"]')?.click();
+    await fixture.whenStable();
+  };
+
+  beforeEach(() => {
+    TestBed.overrideComponent(ChartFigure, {
+      remove: { imports: [Chart] },
+      add: { imports: [FakeChart] },
+    });
+    fixture = TestBed.createComponent(BalanceChart);
+  });
+
+  it('shows all percentiles of a single scenario', async () => {
+    await show(createScenario(1000, 1, 0));
+    expect(texts('.legend button')).toEqual([]);
+    expect(texts('thead th')).toHaveLength(10);
+  });
+
+  it('shows all medians, also when the horizons differ', async () => {
+    await show(createScenario(1000, 1, 0), createScenario(500, 2, 1));
+    expect(texts('tbody tr:last-child td')).toEqual(['2', '–', '–', '–', '$500']);
+  });
+
+  it('shows the spread of the scenario that was clicked, or else of the first one', async () => {
+    const [first, second] = [createScenario(1000, 1, 0), createScenario(500, 2, 1)];
+    await show(first, second);
+    expect(texts('.legend [aria-pressed=true]')).toEqual([first.title()]);
+
+    element().querySelectorAll<HTMLButtonElement>('.legend button')[1].click();
+    await fixture.whenStable();
+    expect(texts('.legend [aria-pressed=true]')).toEqual([second.title()]);
+    expect(texts('thead th').at(-1)).toBe('90th percentile');
+
+    fixture.componentRef.setInput('scenarios', [first]);
+    await fixture.whenStable();
+    expect(texts('thead th')).toHaveLength(10);
+  });
+});
