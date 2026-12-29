@@ -18,6 +18,8 @@ import { ECharts, EChartsOption, init } from './echarts';
   styles: `
     :host {
       display: block;
+      /* ECharts rounds its size up to whole pixels, which could cause a scrollbar around it. */
+      overflow: hidden;
     }
   `,
   host: { role: 'img', '[attr.aria-label]': 'label()' },
