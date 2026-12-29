@@ -10,7 +10,7 @@ const DEFAULT_SETTINGS: Record<ScenarioKind, ScenarioSettings> = {
     afterInflation: false,
     startSavings: 1000,
     monthlySavings: 0,
-    horizonYears: 10,
+    horizonYears: 20,
   },
   monthly: {
     kind: 'monthly',
@@ -36,7 +36,8 @@ export class ScenarioStore {
   readonly returnThreshold = signal(0);
 
   constructor() {
-    this.addDefault('lumpSum');
+    // Shorter than the default, so that adding a lump sum immediately shows a different result.
+    this.add({ ...DEFAULT_SETTINGS.lumpSum, horizonYears: 10 });
   }
 
   addDefault(kind: ScenarioKind): void {

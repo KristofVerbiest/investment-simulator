@@ -33,6 +33,11 @@ describe('ScenarioStore', () => {
     expect(scenario.outcome()?.summary.median).toBeCloseTo(0.127, 2);
   });
 
+  it('adds a lump sum with another horizon than the first one', () => {
+    store.addDefault('lumpSum');
+    expect(store.scenarios().map((scenario) => scenario.settings().horizonYears)).toEqual([10, 20]);
+  });
+
   it('recalculates the outcome when the settings change', () => {
     const [scenario] = store.scenarios();
     scenario.settings.update((settings) => ({ ...settings, horizonYears: 5 }));
@@ -55,7 +60,7 @@ describe('ScenarioStore', () => {
   it('recognizes scenarios with the same returns, whatever the amount', () => {
     store.addDefault('lumpSum');
     const [first, second] = store.scenarios();
-    second.settings.update((settings) => ({ ...settings, startSavings: 777 }));
+    second.settings.update((settings) => ({ ...settings, startSavings: 777, horizonYears: 10 }));
     expect(haveSameReturns(first, second)).toBe(true);
 
     second.settings.update((settings) => ({ ...settings, horizonYears: 5 }));
