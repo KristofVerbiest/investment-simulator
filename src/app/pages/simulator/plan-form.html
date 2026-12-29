@@ -1,0 +1,38 @@
+<form (submit)="$event.preventDefault()">
+  <mat-form-field appearance="outline" hideRequiredMarker>
+    <mat-label>Start savings</mat-label>
+    <span matTextPrefix>$&nbsp;</span>
+    <input matInput type="number" inputmode="decimal" [formField]="planForm.startSavings" />
+    @for (error of planForm.startSavings().errors(); track error.kind) {
+      <mat-error>{{ error.message }}</mat-error>
+    }
+  </mat-form-field>
+
+  @if (isMonthly()) {
+    <mat-form-field appearance="outline" hideRequiredMarker>
+      <mat-label>Monthly savings</mat-label>
+      <span matTextPrefix>$&nbsp;</span>
+      <input matInput type="number" inputmode="decimal" [formField]="planForm.monthlySavings" />
+      @for (error of planForm.monthlySavings().errors(); track error.kind) {
+        <mat-error>{{ error.message }}</mat-error>
+      }
+    </mat-form-field>
+  }
+
+  <mat-form-field appearance="outline" hideRequiredMarker>
+    <mat-label>Investment horizon (years)</mat-label>
+    <input matInput type="number" inputmode="numeric" [formField]="planForm.horizonYears" />
+    @for (error of planForm.horizonYears().errors(); track error.kind) {
+      <mat-error>{{ error.message }}</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" hideRequiredMarker>
+    <mat-label>Historical data</mat-label>
+    <mat-select [formField]="planForm.dataSetId">
+      @for (dataSet of dataSets(); track dataSet.id) {
+        <mat-option [value]="dataSet.id">{{ dataSet.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</form>

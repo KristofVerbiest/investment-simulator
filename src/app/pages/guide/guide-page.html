@@ -1,0 +1,85 @@
+<article class="prose">
+  <h1>How does it work?</h1>
+  <p>
+    The simulator answers the question: "What if I had done this in the past?" It doesn't do that
+    for one starting date, but for every month since 1950. For an investment of 10 years, that means
+    hundreds of simulations: from January 1950 to January 1960, from February 1950 to February 1960,
+    and so on.
+  </p>
+
+  <h2>Run a simulation</h2>
+  <ol>
+    <li>
+      In the <a routerLink="/">simulator</a>, add a <strong>lump sum</strong> (you invest once and
+      wait) or <strong>monthly savings</strong> (you add money every month, also known as dollar
+      cost averaging).
+    </li>
+    <li>
+      Fill in the start savings, the monthly savings and the investment horizon. The horizon is the
+      number of years before the result is evaluated. The results are updated while you type.
+    </li>
+    <li>Add more simulations to compare different plans with each other.</li>
+  </ol>
+
+  <h2>Read the results</h2>
+  <ul>
+    <li>
+      The <strong>final balance</strong> is the value of the portfolio at the end of the investment
+      horizon.
+    </li>
+    <li>
+      The <strong>annualized return</strong> is the interest rate that a savings account would need
+      to give the same result with the same deposits. You can use it to compare plans with different
+      amounts or horizons.
+    </li>
+    <li>
+      The <strong>probability</strong> tells how many simulations did at least that well. With a
+      probability of 50%, half of the simulations were better. A result with a probability of 90%
+      was almost always achieved; one with a probability of 5% was exceptional.
+    </li>
+  </ul>
+  <p>
+    You can change each of these three numbers and the other two are calculated. For example, fill
+    in a return of 5% to see how often that was achieved.
+  </p>
+
+  <h2>Explore the charts</h2>
+  <ul>
+    <li>
+      <strong>Returns</strong> shows how often each annualized return occurred. Click in the chart
+      to move the line and see how many simulations did better or worse. The line is the same for
+      all simulations.
+    </li>
+    <li>
+      <strong>Balance over time</strong> shows how the balance evolves from the start to the end of
+      the investment, for good and bad periods.
+    </li>
+    <li>
+      <strong>How the return depends on the timing</strong> shows which periods were good and which
+      were bad. It zooms together with the historical data below it.
+    </li>
+    <li>Every chart can also be shown as a table.</li>
+  </ul>
+
+  <h2>Keep in mind</h2>
+  <ul>
+    <li>Results from the past don't guarantee anything about the future.</li>
+    <li>
+      Dividends are not included, because the data follows the price of the S&amp;P 500 index. The
+      return of an actual investment would have been higher.
+    </li>
+    <li>
+      The prices are monthly averages, which are smoother than the price on a single day. The
+      extremes were a bit worse, and a bit better, for somebody who invested on one specific day.
+    </li>
+    <li>Costs and taxes are not included either. They would have made the return lower.</li>
+    <li>
+      The simulated periods overlap. Two investments of 20 years that start a month apart are almost
+      the same, so hundreds of simulations contain much less independent evidence than it seems.
+    </li>
+    <li>
+      All amounts are in US dollars. For the data that is adjusted for inflation, the monthly
+      savings grow along with the consumer prices.
+    </li>
+  </ul>
+</article>

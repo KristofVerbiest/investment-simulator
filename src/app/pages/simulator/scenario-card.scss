@@ -1,0 +1,62 @@
+header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.results {
+  transition: opacity 0.2s;
+
+  &.outdated {
+    opacity: 0.4;
+  }
+}
+
+.period {
+  margin: 8px 0 16px;
+  color: var(--app-muted);
+  font-size: 0.875rem;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  margin: 0 0 20px;
+}
+
+dt {
+  color: var(--app-muted);
+  font-size: 0.875rem;
+}
+
+dd {
+  margin: 4px 0 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+mat-tab-group {
+  margin-top: 12px;
+}
+
+app-histogram-chart,
+app-balance-chart {
+  display: block;
+  padding-top: 20px;
+}

@@ -1,0 +1,48 @@
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test -- --watch=false
+      # The base href makes the app work in the subfolder in which GitHub Pages hosts it.
+      - run: npm run build -- --base-href "/${{ github.event.repository.name }}/"
+      # GitHub Pages serves 404.html for unknown paths. By making it a copy of the app, links to
+      # pages such as /insights keep working.
+      - run: cp dist/investment-simulator/browser/index.html dist/investment-simulator/browser/404.html
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: dist/investment-simulator/browser
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

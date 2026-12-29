@@ -1,0 +1,68 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+figure {
+  margin: 0;
+}
+
+figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.text {
+  flex: 1 1 200px;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+p {
+  margin: 4px 0 0;
+  color: var(--app-muted);
+  font-size: 0.875rem;
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.table {
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--app-border);
+  text-align: right;
+
+  &:first-child {
+    text-align: left;
+  }
+}
+
+th {
+  position: sticky;
+  top: 0;
+  background: var(--app-surface);
+  color: var(--app-muted);
+  font-weight: 500;
+}

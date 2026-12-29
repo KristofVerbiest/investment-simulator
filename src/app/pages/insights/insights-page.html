@@ -1,0 +1,145 @@
+<article class="prose">
+  <h1>What does this teach us?</h1>
+  <p>
+    There is a lot of advice on investing, but is it based on facts or on gut feeling? With the
+    simulator you can check it yourself. These are some conclusions that can be drawn from the
+    historical data.
+  </p>
+  <p class="notice">
+    The simulations only analyze the <strong>past</strong>. There is no guarantee whatsoever that
+    the stock market will behave in the same way in the future. If you use them to guide your
+    investment decisions, you do so at your own risk.
+  </p>
+</article>
+
+@if (marketData.dataSets()) {
+  <section class="card">
+    <div class="prose">
+      <h2>1. A typical year returned about {{ median(oneYear) }}</h2>
+      <p>
+        That is the median return of an investment of one year: half of the simulations did better,
+        the other half did worse. Dividends are not included, so the actual return was higher.
+      </p>
+
+      <h2>2. The short-term risk is very high</h2>
+      <p>
+        After one year, the result could be anything between {{ worst(oneYear) }} and
+        {{ best(oneYear) }}. It also changes very quickly and unpredictably over time.
+      </p>
+    </div>
+    <app-histogram-chart
+      heading="Returns of a one-year investment"
+      [scenario]="oneYear"
+      [range]="horizonRange()"
+      [showHint]="false"
+    />
+    <app-returns-chart heading="One-year returns over time" [scenarios]="[oneYear]" />
+    <button
+      matButton="outlined"
+      [disabled]="store.freeSlots() < 1"
+      (click)="openInSimulator(oneYear)"
+    >
+      Add to the simulator
+      <mat-icon iconPositionEnd svgIcon="arrow-forward" />
+    </button>
+  </section>
+
+  <section class="card">
+    <div class="prose">
+      <h2>3. A longer investment horizon reduces the risk</h2>
+      <p>
+        The longer the investment, the less the return varies. An investment of one year had a
+        {{ chanceOfLoss(oneYear) }} chance of a loss. After ten years this was
+        {{ chanceOfLoss(tenYears) }}, and after twenty years {{ chanceOfLoss(twentyYears) }}.
+      </p>
+    </div>
+    @for (scenario of horizons; track scenario) {
+      <app-histogram-chart
+        [heading]="scenario.title()"
+        [scenario]="scenario"
+        [range]="horizonRange()"
+        [height]="160"
+        [showHint]="false"
+      />
+    }
+    <app-returns-chart heading="Longer investments are less volatile" [scenarios]="horizons" />
+    <button
+      matButton="outlined"
+      [disabled]="store.freeSlots() < 3"
+      (click)="openInSimulator(...horizons)"
+    >
+      Add to the simulator
+      <mat-icon iconPositionEnd svgIcon="arrow-forward" />
+    </button>
+  </section>
+
+  <section class="card">
+    <div class="prose">
+      <h2>4. Mathematically, investing can be better than paying off a debt</h2>
+      <p>
+        Imagine that you have a mortgage of 20 years with an interest rate of 4%. Should you use
+        your extra savings to pay it off, or should you invest them? In
+        {{ chanceOfAtLeast(twentyYears, 0.04) }} of the simulations, a lump sum that was invested
+        for 20 years returned more than the 4% interest. This depends heavily on the interest rate:
+        if it's 8%, investing was only better in {{ chanceOfAtLeast(twentyYears, 0.08) }} of the
+        simulations.
+      </p>
+      <p>
+        This is only the mathematical side. The decision also depends on many other factors,
+        including psychological ones. Those odds may look good, but are you prepared to take the
+        risk that it goes wrong?
+      </p>
+    </div>
+    <app-histogram-chart
+      heading="Returns of a 20-year investment, compared to 4% interest"
+      [scenario]="twentyYears"
+      [range]="twentyYearRange()"
+      [threshold]="0.04"
+      [showHint]="false"
+    />
+    <button
+      matButton="outlined"
+      [disabled]="store.freeSlots() < 1"
+      (click)="openInSimulator(twentyYears)"
+    >
+      Add to the simulator
+      <mat-icon iconPositionEnd svgIcon="arrow-forward" />
+    </button>
+  </section>
+
+  <section class="card">
+    <div class="prose">
+      <h2>5. Investing gradually or all at once makes little difference</h2>
+      <p>
+        Imagine that you receive $60,000. If you invest it all at once, the market might collapse
+        the next day. That's why people often advise to spread the investment over time. Compare
+        both strategies: $60,000 at once, or $1,000 a month during five years.
+      </p>
+      <p>
+        The median return was {{ median(allAtOnce) }} when investing all at once and
+        {{ median(gradually) }} when investing gradually, with a spread of
+        {{ spread(allAtOnce) }} and {{ spread(gradually) }}. The advantage of spreading the risk
+        seems to be offset by the fact that part of the money isn't invested yet.
+      </p>
+    </div>
+    @for (scenario of timings; track scenario) {
+      <app-histogram-chart
+        [heading]="scenario.title()"
+        [scenario]="scenario"
+        [range]="timingRange()"
+        [height]="200"
+        [showHint]="false"
+      />
+    }
+    <button
+      matButton="outlined"
+      [disabled]="store.freeSlots() < 2"
+      (click)="openInSimulator(...timings)"
+    >
+      Add to the simulator
+      <mat-icon iconPositionEnd svgIcon="arrow-forward" />
+    </button>
+  </section>
+} @else {
+  <app-data-status />
+}

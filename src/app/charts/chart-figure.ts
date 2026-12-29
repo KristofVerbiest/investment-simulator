@@ -1,0 +1,37 @@
+import { Component, input, output, Signal, signal, viewChild } from '@angular/core';
+import { MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { Chart } from './chart';
+import { EChartsOption } from './echarts';
+
+export interface FigureTable {
+  readonly columns: readonly string[];
+  readonly rows: readonly (readonly string[])[];
+}
+
+/**
+ * A chart with a heading and a description, that can also be shown as a table. The description is
+ * passed as content; extra buttons can be added with the `figureActions` attribute.
+ */
+@Component({
+  selector: 'app-chart-figure',
+  imports: [Chart, MatIcon, MatIconButton],
+  templateUrl: './chart-figure.html',
+  styleUrl: './chart-figure.scss',
+})
+export class ChartFigure {
+  readonly heading = input.required<string>();
+  readonly option = input.required<EChartsOption>();
+  /** Passed as a signal, because it's only needed when the user asks for the table. */
+  readonly table = input.required<Signal<FigureTable>>();
+  readonly height = input(280);
+  readonly group = input<string>();
+  readonly xSelected = output<number>();
+
+  protected readonly isTableShown = signal(false);
+  private readonly chart = viewChild(Chart);
+
+  zoom(startValue: number, endValue: number): void {
+    this.chart()?.zoom(startValue, endValue);
+  }
+}

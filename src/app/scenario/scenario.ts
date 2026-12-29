@@ -1,0 +1,82 @@
+import { computed, signal } from '@angular/core';
+import { formatMoney, formatYears } from '../core/format';
+import { DataSetId, MarketData } from '../data/market-data';
+import { InvestmentPlan, simulate, SimulationRun } from '../domain/simulation';
+import { HistogramBin, percentHistogram, summarize, Summary } from '../domain/statistics';
+
+export type ScenarioKind = 'lumpSum' | 'monthly';
+
+export interface ScenarioSettings extends InvestmentPlan {
+  readonly kind: ScenarioKind;
+  readonly dataSetId: DataSetId;
+}
+
+/** The results of all simulated periods of a scenario. */
+export interface Outcome {
+  /** In chronological order. */
+  readonly runs: readonly SimulationRun[];
+  /** From the lowest to the highest end value. */
+  readonly runsByEndValue: readonly SimulationRun[];
+  readonly returns: readonly number[];
+  readonly summary: Summary;
+  readonly histogram: readonly HistogramBin[];
+}
+
+/** An investment plan of the user. The outcome is recalculated when the settings change. */
+export class Scenario {
+  readonly settings;
+
+  constructor(
+    settings: ScenarioSettings,
+    /** Index of the color in the chart palette; stays the same as long as the scenario exists. */
+    readonly colorSlot: number,
+    private readonly marketData: MarketData,
+  ) {
+    this.settings = signal(settings);
+  }
+
+  readonly title = computed(() => {
+    const { kind, startSavings, monthlySavings, horizonYears, dataSetId } = this.settings();
+    const amount =
+      kind === 'lumpSum'
+        ? `Lump sum of ${formatMoney(startSavings)}`
+        : startSavings > 0
+          ? `${formatMoney(startSavings)} + ${formatMoney(monthlySavings)} a month`
+          : `${formatMoney(monthlySavings)} a month`;
+    const suffix = dataSetId === 'sp500Real' ? ', after inflation' : '';
+    return `${amount}, ${formatYears(horizonYears)}${suffix}`;
+  });
+
+  /** Undefined as long as the market data isn't loaded. */
+  readonly outcome = computed<Outcome | undefined>(() => {
+    const settings = this.settings();
+    const dataSet = this.marketData.dataSet(settings.dataSetId);
+    if (!dataSet) return undefined;
+
+    const runs = simulate(dataSet.monthlySamples, settings);
+    if (runs.length < 2) return undefined;
+
+    const returns = runs.map((run) => run.annualizedReturn);
+    return {
+      runs,
+      runsByEndValue: [...runs].sort((a, b) => a.endValue - b.endValue),
+      returns,
+      summary: summarize(returns),
+      histogram: percentHistogram(returns),
+    };
+  });
+}
+
+export interface ReturnRange {
+  readonly min: number;
+  readonly max: number;
+}
+
+/** The range of returns that covers all scenarios, so that their histograms can be compared. */
+export function commonReturnRange(scenarios: readonly Scenario[]): ReturnRange {
+  const bins = scenarios.flatMap((scenario) => scenario.outcome()?.histogram ?? []);
+  return {
+    min: Math.min(0, ...bins.map((bin) => bin.from)),
+    max: Math.max(0, ...bins.map((bin) => bin.to)),
+  };
+}

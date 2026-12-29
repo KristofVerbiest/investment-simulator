@@ -1,0 +1,43 @@
+<header>
+  <div class="content">
+    <a class="brand" routerLink="/">
+      <img src="favicon.svg" alt="" width="28" height="28" />
+      <span>Investment Simulator</span>
+    </a>
+    <nav>
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: true }"
+        >Simulator</a
+      >
+      <a routerLink="/insights" routerLinkActive="active" ariaCurrentWhenActive="page">Insights</a>
+      <a routerLink="/how-it-works" routerLinkActive="active" ariaCurrentWhenActive="page"
+        >How it works</a
+      >
+    </nav>
+    <button
+      matIconButton
+      [attr.aria-label]="theme.isDark() ? 'Use light colors' : 'Use dark colors'"
+      [title]="theme.isDark() ? 'Use light colors' : 'Use dark colors'"
+      (click)="theme.toggle()"
+    >
+      <mat-icon [svgIcon]="theme.isDark() ? 'light-mode' : 'dark-mode'" />
+    </button>
+  </div>
+</header>
+
+<main class="content">
+  <router-outlet />
+</main>
+
+<footer class="content">
+  <p>
+    Past performance is no guarantee of future results. This is not investment advice.
+    @if (dataPeriod(); as period) {
+      Based on the S&amp;P 500 price index without dividends and the US consumer price index,
+      {{ period }}.
+    }
+  </p>
+</footer>

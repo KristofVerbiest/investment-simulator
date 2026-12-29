@@ -1,0 +1,83 @@
+import { annualizedReturn, CashFlow } from './annualized-return';
+import { Sample } from './sample';
+
+/** How somebody invests. A lump sum investment is a plan without monthly savings. */
+export interface InvestmentPlan {
+  readonly startSavings: number;
+  readonly monthlySavings: number;
+  readonly horizonYears: number;
+}
+
+/** What would have happened to a plan that started in one specific month. */
+export interface SimulationRun {
+  readonly beginDate: number;
+  readonly endDate: number;
+  readonly endValue: number;
+  readonly annualizedReturn: number;
+  /** Portfolio value by number of elapsed months; the first item holds the start savings. */
+  readonly balances: Float64Array;
+}
+
+/**
+ * Applies the plan to every period in history that is long enough: the first run starts in the
+ * first month, the next run a month later, and so on.
+ *
+ * @param monthlySamples One sample per month, see `firstSampleOfEachMonth`.
+ */
+export function simulate(monthlySamples: readonly Sample[], plan: InvestmentPlan): SimulationRun[] {
+  const months = plan.horizonYears * 12;
+  const runs: SimulationRun[] = [];
+  for (let start = 0; start + months < monthlySamples.length; start++) {
+    runs.push(simulateRun(monthlySamples, plan, start, months));
+  }
+  return runs;
+}
+
+function simulateRun(
+  samples: readonly Sample[],
+  { startSavings, monthlySavings }: InvestmentPlan,
+  start: number,
+  months: number,
+): SimulationRun {
+  const balances = new Float64Array(months + 1);
+  const cashFlows: CashFlow[] = [{ date: samples[start].date, amount: startSavings }];
+  balances[0] = startSavings;
+
+  for (let month = 1; month <= months; month++) {
+    const current = samples[start + month];
+    const growth = current.value / samples[start + month - 1].value;
+    balances[month] = balances[month - 1] * growth + monthlySavings;
+    if (monthlySavings > 0) cashFlows.push({ date: current.date, amount: monthlySavings });
+  }
+
+  const endDate = samples[start + months].date;
+  const endValue = balances[months];
+  return {
+    beginDate: samples[start].date,
+    endDate,
+    endValue,
+    annualizedReturn: annualizedReturn(cashFlows, endValue, endDate),
+    balances,
+  };
+}
+
+/**
+ * For each percentile (0-100), the balance that this percentage of the runs stayed below, by number
+ * of elapsed months.
+ */
+export function balancePercentiles(
+  runs: readonly SimulationRun[],
+  percentiles: readonly number[],
+): Float64Array[] {
+  const months = runs[0]?.balances.length ?? 0;
+  const result = percentiles.map(() => new Float64Array(months));
+  const balances = new Float64Array(runs.length);
+  for (let month = 0; month < months; month++) {
+    runs.forEach((run, index) => (balances[index] = run.balances[month]));
+    balances.sort();
+    percentiles.forEach((percentile, index) => {
+      result[index][month] = balances[Math.floor((balances.length * percentile) / 100)];
+    });
+  }
+  return result;
+}

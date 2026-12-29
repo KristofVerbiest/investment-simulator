@@ -1,0 +1,31 @@
+const LOCALE = 'en-US';
+
+const money = new Intl.NumberFormat(LOCALE, {
+  style: 'currency',
+  currency: 'USD',
+  maximumFractionDigits: 0,
+});
+const compactMoney = new Intl.NumberFormat(LOCALE, {
+  style: 'currency',
+  currency: 'USD',
+  notation: 'compact',
+  maximumFractionDigits: 1,
+});
+const month = new Intl.DateTimeFormat(LOCALE, { year: 'numeric', month: 'short', timeZone: 'UTC' });
+
+/** 1234.5 → $1,235 */
+export const formatMoney = (value: number) => money.format(value);
+
+/** 12345 → $12.3K */
+export const formatCompactMoney = (value: number) => compactMoney.format(value);
+
+/** 0.0804 → 8.0% */
+export const formatPercent = (fraction: number, decimals = 1) => {
+  const text = (fraction * 100).toFixed(decimals);
+  return `${Number(text) === 0 ? text.replace('-', '') : text}%`;
+};
+
+/** Jan 1950 */
+export const formatMonth = (date: number) => month.format(date);
+
+export const formatYears = (years: number) => `${years} ${years === 1 ? 'year' : 'years'}`;

@@ -1,0 +1,59 @@
+<figure>
+  <figcaption>
+    <div class="text">
+      <h3>{{ heading() }}</h3>
+      <p><ng-content /></p>
+    </div>
+    <div class="actions">
+      @if (!isTableShown()) {
+        <ng-content select="[figureActions]" />
+      }
+      <button
+        matIconButton
+        [attr.aria-label]="isTableShown() ? 'Show as chart' : 'Show as table'"
+        [title]="isTableShown() ? 'Show as chart' : 'Show as table'"
+        (click)="isTableShown.set(!isTableShown())"
+      >
+        <mat-icon [svgIcon]="isTableShown() ? 'chart' : 'table'" />
+      </button>
+    </div>
+  </figcaption>
+
+  @if (isTableShown()) {
+    <!-- Focusable, so that it can be scrolled with the keyboard. -->
+    <div
+      class="table"
+      role="region"
+      tabindex="0"
+      [attr.aria-label]="heading()"
+      [style.max-height.px]="height()"
+    >
+      <table>
+        <thead>
+          <tr>
+            @for (column of table()().columns; track $index) {
+              <th scope="col">{{ column }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of table()().rows; track $index) {
+            <tr>
+              @for (cell of row; track $index) {
+                <td>{{ cell }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <app-chart
+      [style.height.px]="height()"
+      [option]="option()"
+      [label]="heading()"
+      [group]="group()"
+      (xSelected)="xSelected.emit($event)"
+    />
+  }
+</figure>

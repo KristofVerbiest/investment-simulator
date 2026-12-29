@@ -1,0 +1,53 @@
+<div class="intro">
+  <h1>What would your investment have returned?</h1>
+  <p>
+    Choose how much you invest and for how long. The simulator applies your plan to every possible
+    starting month since 1950, in good years and bad years, and shows how often it worked out.
+  </p>
+</div>
+
+@if (marketData.dataSets()) {
+  @for (scenario of store.scenarios(); track scenario) {
+    <app-scenario-card
+      [scenario]="scenario"
+      [returnRange]="store.returnRange()"
+      [(returnThreshold)]="store.returnThreshold"
+      (removed)="store.remove(scenario)"
+    />
+  }
+
+  <div class="add">
+    <button
+      matButton="filled"
+      [disabled]="store.freeSlots() === 0"
+      (click)="store.addDefault('lumpSum')"
+    >
+      <mat-icon svgIcon="add" />
+      Add lump sum
+    </button>
+    <button
+      matButton="filled"
+      [disabled]="store.freeSlots() === 0"
+      (click)="store.addDefault('monthly')"
+    >
+      <mat-icon svgIcon="add" />
+      Add monthly savings
+    </button>
+    <span>
+      {{
+        store.freeSlots() === 0
+          ? 'Remove a simulation to add another one.'
+          : 'Add simulations to compare them.'
+      }}
+    </span>
+  </div>
+
+  <section class="card history">
+    @if (store.scenarios().length > 0) {
+      <app-returns-chart [scenarios]="store.scenarios()" group="history" />
+    }
+    <app-price-chart group="history" />
+  </section>
+} @else {
+  <app-data-status />
+}

@@ -1,0 +1,53 @@
+import { readFileSync } from 'node:fs';
+import { firstSampleOfEachMonth, MS_PER_DAY, parseSamples } from './sample';
+import { balancePercentiles, simulate } from './simulation';
+
+const samples = parseSamples(
+  'date,value\n' +
+    Array.from({ length: 15 }, (_, i) => {
+      const month = new Date(Date.UTC(2000, i, 1)).toISOString().slice(0, 10);
+      return `${month},${i % 2 === 0 ? 100 : 200}`;
+    }).join('\n'),
+);
+
+describe('simulate', () => {
+  it('starts a run in every month that has enough data after it', () => {
+    const runs = simulate(samples, { startSavings: 100, monthlySavings: 0, horizonYears: 1 });
+    expect(runs.map(({ beginDate }) => beginDate)).toEqual(samples.slice(0, 3).map((s) => s.date));
+    expect(runs[0].endDate).toBe(samples[12].date);
+  });
+
+  it('applies the price change first and then adds the monthly savings', () => {
+    const [run] = simulate(samples, { startSavings: 100, monthlySavings: 10, horizonYears: 1 });
+    expect([...run.balances.slice(0, 4)]).toEqual([100, 210, 115, 240]);
+    expect(run.balances).toHaveLength(13);
+  });
+
+  it('has no runs when the horizon is longer than the available data', () => {
+    expect(simulate(samples, { startSavings: 1, monthlySavings: 0, horizonYears: 2 })).toEqual([]);
+  });
+
+  it.each([1, 10, 20, 40])(
+    'matches the exact formula for a lump sum of %d years',
+    (horizonYears) => {
+      const monthly = firstSampleOfEachMonth(
+        parseSamples(readFileSync('public/data/sp500.csv', 'utf8')),
+      );
+      const runs = simulate(monthly, { startSavings: 1000, monthlySavings: 0, horizonYears });
+      expect(runs.length).toBeGreaterThan(0);
+      for (const { beginDate, endDate, endValue, annualizedReturn } of runs) {
+        const years = (endDate - beginDate) / MS_PER_DAY / 365;
+        expect(annualizedReturn).toBeCloseTo(Math.pow(endValue / 1000, 1 / years) - 1, 9);
+      }
+    },
+  );
+});
+
+describe('balancePercentiles', () => {
+  it('ranks the balances for every month', () => {
+    const runs = simulate(samples, { startSavings: 100, monthlySavings: 0, horizonYears: 1 });
+    const [low, high] = balancePercentiles(runs, [0, 90]);
+    expect([low[0], low[1]]).toEqual([100, 50]);
+    expect([high[0], high[1]]).toEqual([100, 200]);
+  });
+});

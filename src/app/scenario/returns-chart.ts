@@ -1,0 +1,135 @@
+import { Component, computed, inject, input } from '@angular/core';
+import { ChartFigure, FigureTable } from '../charts/chart-figure';
+import {
+  axisStyle,
+  legendStyle,
+  tooltipContent,
+  TooltipRow,
+  tooltipStyle,
+  zoomBehavior,
+} from '../charts/chart-options';
+import { EChartsOption } from '../charts/echarts';
+import { formatMonth, formatPercent } from '../core/format';
+import { Theme } from '../core/theme';
+import { MarketData } from '../data/market-data';
+import { Scenario } from './scenario';
+
+/** The annualized return of the scenarios, by the month in which the investment ended. */
+@Component({
+  selector: 'app-returns-chart',
+  imports: [ChartFigure],
+  template: `
+    <app-chart-figure
+      [heading]="heading()"
+      [option]="option()"
+      [table]="table"
+      [height]="height()"
+      [group]="group()"
+    >
+      The annualized return of every simulated period, by the date on which that period ended.
+    </app-chart-figure>
+  `,
+})
+export class ReturnsChart {
+  readonly scenarios = input.required<readonly Scenario[]>();
+  readonly heading = input('How the return depends on the timing');
+  readonly height = input(280);
+  /** Charts in the same group are zoomed and scrolled together. */
+  readonly group = input<string>();
+
+  private readonly theme = inject(Theme);
+  private readonly marketData = inject(MarketData);
+
+  private readonly series = computed(() =>
+    this.scenarios().map((scenario) => ({
+      name: scenario.title(),
+      color: this.theme.chartPalette().series[scenario.colorSlot],
+      returnByEndDate: new Map(
+        scenario.outcome()?.runs.map((run) => [run.endDate, run.annualizedReturn]),
+      ),
+    })),
+  );
+
+  protected readonly option = computed<EChartsOption>(() => {
+    const palette = this.theme.chartPalette();
+    const samples = this.marketData.dataSet('sp500')?.monthlySamples ?? [];
+    const series = this.series();
+    const hasLegend = series.length > 1;
+
+    return {
+      useUTC: true,
+      animation: false,
+      grid: { left: 52, right: 16, top: hasLegend ? 36 : 12, bottom: 28 },
+      legend: { ...legendStyle(palette), show: hasLegend },
+      dataZoom: zoomBehavior(palette, { showSlider: false }),
+      tooltip: {
+        ...tooltipStyle(palette),
+        formatter: (params) => {
+          const [date] = (Array.isArray(params) ? params[0] : params).value as [number, number];
+          const rows = series.flatMap<TooltipRow>(({ name, color, returnByEndDate }) => {
+            const value = returnByEndDate.get(date);
+            return value === undefined ? [] : [{ color, label: name, value: formatPercent(value) }];
+          });
+          return tooltipContent(`Ended in ${formatMonth(date)}`, rows);
+        },
+      },
+      xAxis: {
+        ...axisStyle(palette),
+        type: 'time',
+        min: samples[0]?.date,
+        max: samples.at(-1)?.date,
+        splitLine: { show: false },
+        axisLine: { ...axisStyle(palette).axisLine, onZero: false },
+      },
+      yAxis: {
+        ...axisStyle(palette),
+        type: 'value',
+        axisLabel: {
+          ...axisStyle(palette).axisLabel,
+          formatter: (value: number) => formatPercent(value, 0),
+        },
+      },
+      series: series.map(({ name, color, returnByEndDate }, index) => ({
+        type: 'line',
+        name,
+        data: [...returnByEndDate],
+        color,
+        showSymbol: false,
+        symbolSize: 8,
+        lineStyle: { width: 2, cap: 'round', join: 'round' },
+        // Emphasizes the line between profit and loss.
+        markLine:
+          index === 0
+            ? {
+                silent: true,
+                symbol: 'none',
+                label: { show: false },
+                lineStyle: { color: palette.mutedInk, width: 1, type: 'solid' },
+                data: [{ yAxis: 0 }],
+              }
+            : undefined,
+      })),
+    };
+  });
+
+  /** One row for every year, with the last period that ended in that year. */
+  protected readonly table = computed<FigureTable>(() => {
+    const series = this.series();
+    const lastDates = new Map<number, number>();
+    for (const { date } of this.marketData.dataSet('sp500')?.monthlySamples ?? []) {
+      if (series.some(({ returnByEndDate }) => returnByEndDate.has(date))) {
+        lastDates.set(new Date(date).getUTCFullYear(), date);
+      }
+    }
+    return {
+      columns: ['End of period', ...series.map(({ name }) => name)],
+      rows: [...lastDates.values()].map((date) => [
+        formatMonth(date),
+        ...series.map(({ returnByEndDate }) => {
+          const value = returnByEndDate.get(date);
+          return value === undefined ? '–' : formatPercent(value);
+        }),
+      ]),
+    };
+  });
+}

@@ -1,0 +1,93 @@
+import { Component, computed, inject } from '@angular/core';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { Router } from '@angular/router';
+import { formatPercent } from '../../core/format';
+import { DataStatus } from '../../data/data-status';
+import { MarketData } from '../../data/market-data';
+import { shareAtLeast } from '../../domain/statistics';
+import { HistogramChart } from '../../scenario/histogram-chart';
+import { ReturnsChart } from '../../scenario/returns-chart';
+import { commonReturnRange, Scenario } from '../../scenario/scenario';
+import { ScenarioStore } from '../../scenario/scenario-store';
+
+/**
+ * Conclusions that can be drawn from the simulations. All numbers in the text are calculated, so
+ * they stay correct when the data is updated. The conclusions themselves are written by hand!
+ */
+@Component({
+  selector: 'app-insights-page',
+  imports: [DataStatus, HistogramChart, MatButton, MatIcon, ReturnsChart],
+  templateUrl: './insights-page.html',
+  styleUrl: './insights-page.scss',
+})
+export class InsightsPage {
+  protected readonly marketData = inject(MarketData);
+  protected readonly store = inject(ScenarioStore);
+  private readonly router = inject(Router);
+
+  protected readonly oneYear = this.createScenario(0, 1000, 0, 1);
+  protected readonly tenYears = this.createScenario(1, 1000, 0, 10);
+  protected readonly twentyYears = this.createScenario(2, 1000, 0, 20);
+  protected readonly horizons = [this.oneYear, this.tenYears, this.twentyYears];
+
+  protected readonly allAtOnce = this.createScenario(0, 60_000, 0, 5);
+  protected readonly gradually = this.createScenario(1, 0, 1000, 5);
+  protected readonly timings = [this.allAtOnce, this.gradually];
+
+  protected readonly horizonRange = computed(() => commonReturnRange(this.horizons));
+  protected readonly twentyYearRange = computed(() => commonReturnRange([this.twentyYears]));
+  protected readonly timingRange = computed(() => commonReturnRange(this.timings));
+
+  protected median(scenario: Scenario): string {
+    return this.percentOf(scenario, ({ summary }) => summary.median, 1);
+  }
+
+  protected spread(scenario: Scenario): string {
+    return this.percentOf(scenario, ({ summary }) => summary.standardDeviation, 1);
+  }
+
+  protected worst(scenario: Scenario): string {
+    return this.percentOf(scenario, ({ summary }) => summary.min);
+  }
+
+  protected best(scenario: Scenario): string {
+    return this.percentOf(scenario, ({ summary }) => summary.max);
+  }
+
+  protected chanceOfLoss(scenario: Scenario): string {
+    return this.percentOf(scenario, ({ returns }) => 1 - shareAtLeast(returns, 0));
+  }
+
+  protected chanceOfAtLeast(scenario: Scenario, annualizedReturn: number): string {
+    return this.percentOf(scenario, ({ returns }) => shareAtLeast(returns, annualizedReturn));
+  }
+
+  protected openInSimulator(...scenarios: Scenario[]): void {
+    this.store.add(...scenarios.map((scenario) => scenario.settings()));
+    void this.router.navigateByUrl('/');
+  }
+
+  private percentOf(
+    scenario: Scenario,
+    select: (outcome: NonNullable<ReturnType<Scenario['outcome']>>) => number,
+    decimals = 0,
+  ): string {
+    const outcome = scenario.outcome();
+    return outcome ? formatPercent(select(outcome), decimals) : '';
+  }
+
+  private createScenario(
+    colorSlot: number,
+    startSavings: number,
+    monthlySavings: number,
+    horizonYears: number,
+  ): Scenario {
+    const kind = monthlySavings > 0 ? 'monthly' : 'lumpSum';
+    return new Scenario(
+      { kind, dataSetId: 'sp500', startSavings, monthlySavings, horizonYears },
+      colorSlot,
+      this.marketData,
+    );
+  }
+}
