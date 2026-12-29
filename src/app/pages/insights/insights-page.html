@@ -109,17 +109,31 @@
 
   <section class="card">
     <div class="prose">
-      <h2>5. Investing gradually or all at once makes little difference</h2>
+      <h2>5. Investing all at once usually pays off, but the result is less certain</h2>
       <p>
         Imagine that you receive $60,000. If you invest it all at once, the market might collapse
         the next day. That's why people often advise to spread the investment over time. Compare
         both strategies: $60,000 at once, or $1,000 a month during five years.
       </p>
       <p>
-        The median return was {{ median(allAtOnce) }} when investing all at once and
-        {{ median(gradually) }} when investing gradually, with a spread of
-        {{ spread(allAtOnce) }} and {{ spread(gradually) }}. The advantage of spreading the risk
-        seems to be offset by the fact that part of the money isn't invested yet.
+        Investing all at once left you with more money in
+        {{ chanceOfMore(allAtOnce, gradually) }} of the simulations. The median final balance was
+        {{ medianBalance(allAtOnce) }}, compared to {{ medianBalance(gradually) }} when investing
+        gradually. That's because the stock market went up more often than down, and money that is
+        still waiting to be invested doesn't benefit from that. Any interest on the waiting money is
+        not included.
+      </p>
+      <p>
+        In return, investing gradually made the result more predictable: the standard deviation of
+        the final balance was {{ balanceSpread(gradually) }} instead of
+        {{ balanceSpread(allAtOnce) }}. The chance of a loss was
+        {{ chanceOfLoss(gradually) }} instead of {{ chanceOfLoss(allAtOnce) }}.
+      </p>
+      <p>
+        Be careful when you compare the annualized returns below. The median was
+        {{ median(allAtOnce) }} when investing all at once and {{ median(gradually) }} when
+        investing gradually, but these returns only count the money from the moment that it's
+        invested. They ignore the money that is still waiting.
       </p>
     </div>
     @for (scenario of timings; track scenario) {

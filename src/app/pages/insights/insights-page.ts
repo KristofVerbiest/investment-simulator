@@ -2,13 +2,13 @@ import { Component, computed, inject } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { Router } from '@angular/router';
-import { formatPercent } from '../../core/format';
+import { formatMoney, formatPercent } from '../../core/format';
 import { DataStatus } from '../../data/data-status';
 import { MarketData } from '../../data/market-data';
-import { shareAtLeast } from '../../domain/statistics';
+import { shareAtLeast, summarize } from '../../domain/statistics';
 import { HistogramChart } from '../../scenario/histogram-chart';
 import { ReturnsChart } from '../../scenario/returns-chart';
-import { commonReturnRange, Scenario } from '../../scenario/scenario';
+import { commonReturnRange, Outcome, Scenario } from '../../scenario/scenario';
 import { ScenarioStore } from '../../scenario/scenario-store';
 
 /**
@@ -39,12 +39,43 @@ export class InsightsPage {
   protected readonly twentyYearRange = computed(() => commonReturnRange([this.twentyYears]));
   protected readonly timingRange = computed(() => commonReturnRange(this.timings));
 
+  /** Statistics of the final balances of the scenarios that are compared in dollars. */
+  private readonly balanceSummaries = computed(
+    () =>
+      new Map(
+        this.timings.flatMap((scenario) => {
+          const runs = scenario.outcome()?.runs;
+          return runs ? [[scenario, summarize(runs.map((run) => run.endValue))] as const] : [];
+        }),
+      ),
+  );
+
   protected median(scenario: Scenario): string {
     return this.percentOf(scenario, ({ summary }) => summary.median, 1);
   }
 
-  protected spread(scenario: Scenario): string {
-    return this.percentOf(scenario, ({ summary }) => summary.standardDeviation, 1);
+  protected medianBalance(scenario: Scenario): string {
+    const summary = this.balanceSummaries().get(scenario);
+    return summary ? formatMoney(summary.median) : '';
+  }
+
+  protected balanceSpread(scenario: Scenario): string {
+    const summary = this.balanceSummaries().get(scenario);
+    return summary ? formatMoney(summary.standardDeviation) : '';
+  }
+
+  /**
+   * How often the first scenario had the highest final balance. Both must have the same horizon, so
+   * that their runs cover the same periods.
+   */
+  protected chanceOfMore(scenario: Scenario, other: Scenario): string {
+    const otherRuns = other.outcome()?.runs;
+    if (!otherRuns) return '';
+    return this.percentOf(
+      scenario,
+      ({ runs }) =>
+        runs.filter((run, index) => run.endValue > otherRuns[index].endValue).length / runs.length,
+    );
   }
 
   protected worst(scenario: Scenario): string {
@@ -70,7 +101,7 @@ export class InsightsPage {
 
   private percentOf(
     scenario: Scenario,
-    select: (outcome: NonNullable<ReturnType<Scenario['outcome']>>) => number,
+    select: (outcome: Outcome) => number,
     decimals = 0,
   ): string {
     const outcome = scenario.outcome();
