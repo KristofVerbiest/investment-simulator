@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { formatMoney, formatPercent } from '../../core/format';
 import { DataStatus } from '../../data/data-status';
@@ -46,6 +46,14 @@ export class InsightsPage {
 
   protected readonly horizonRange = computed(() => commonReturnRange(this.horizons));
   protected readonly twentyYearRange = computed(() => commonReturnRange([this.twentyYears]));
+  /** The interest that the 20-year investment is compared to; changes with a click in the chart. */
+  protected readonly debtInterest = signal(0.04);
+  protected readonly debtHeading = computed(
+    () =>
+      'Returns of a 20-year investment with dividends, ' +
+      `compared to ${formatPercent(this.debtInterest(), 0)} interest`,
+  );
+
   protected readonly timingRange = computed(() => commonReturnRange(this.timings));
 
   /** Statistics of the final balances of the scenarios that are compared in dollars. */

@@ -109,11 +109,10 @@
       </p>
     </div>
     <app-histogram-chart
-      heading="Returns of a 20-year investment with dividends, compared to 4% interest"
+      [heading]="debtHeading()"
       [scenario]="twentyYears"
       [range]="twentyYearRange()"
-      [threshold]="0.04"
-      [showHint]="false"
+      [(threshold)]="debtInterest"
     />
   </section>
 
