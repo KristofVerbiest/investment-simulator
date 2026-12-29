@@ -1,5 +1,6 @@
-import { Component, computed, inject, viewChild } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { MatButton } from '@angular/material/button';
+import { MatCheckbox } from '@angular/material/checkbox';
 import { ChartFigure, FigureTable } from '../../charts/chart-figure';
 import {
   axisStyle,
@@ -22,17 +23,24 @@ const axisFormat = new Intl.NumberFormat('en-US', { notation: 'compact' });
 /** The historical data that the simulations are based on. */
 @Component({
   selector: 'app-price-chart',
-  imports: [ChartFigure, MatButton],
+  imports: [ChartFigure, MatButton, MatCheckbox],
   template: `
     <app-chart-figure
-      heading="Historical data, on a logarithmic scale"
+      [heading]="'Historical data, on a ' + (isLogarithmic() ? 'logarithmic' : 'normal') + ' scale'"
       [option]="option()"
       [table]="table"
       [height]="320"
     >
-      Every horizontal line is ten times as high as the one below it. Drag to scroll; zoom with the
-      slider or with Ctrl + mouse wheel.
+      @if (isLogarithmic()) {
+        Every horizontal line is ten times as high as the one below it.
+      } @else {
+        The highest values make the others look flat. Click on a name to hide its line.
+      }
+      Drag to scroll; zoom with the slider or with Ctrl + mouse wheel.
       <ng-container figureActions>
+        <mat-checkbox [checked]="isLogarithmic()" (change)="isLogarithmic.set($event.checked)">
+          Logarithmic scale
+        </mat-checkbox>
         @for (years of [1, 5, 10]; track years) {
           <button
             matButton
@@ -57,6 +65,8 @@ const axisFormat = new Intl.NumberFormat('en-US', { notation: 'compact' });
   `,
 })
 export class PriceChart {
+  protected readonly isLogarithmic = signal(true);
+
   private readonly theme = inject(Theme);
   private readonly marketData = inject(MarketData);
   private readonly figure = viewChild.required(ChartFigure);
@@ -105,7 +115,7 @@ export class PriceChart {
       },
       yAxis: {
         ...axisStyle(palette),
-        type: 'log',
+        type: this.isLogarithmic() ? 'log' : 'value',
         axisLabel: {
           ...axisStyle(palette).axisLabel,
           formatter: (value: number) => axisFormat.format(value),
