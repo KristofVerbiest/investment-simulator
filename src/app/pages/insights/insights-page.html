@@ -2,10 +2,10 @@
   <h1>What does this teach us?</h1>
   <p>
     There is a lot of advice on investing, but is it based on facts or on gut feeling? With the
-    simulator you can check it yourself. These are some conclusions that can be drawn from the
-    historical data since 1871, which includes the crash of 1929 and the depression after it. The
-    dividends are always reinvested. The results are not adjusted for inflation, unless the text
-    says so.
+    <a routerLink="/">simulator</a> you can check it yourself. These are some conclusions that can
+    be drawn from the historical data since 1871, which includes the crash of 1929 and the
+    depression after it. The dividends are always reinvested. The results are not adjusted for
+    inflation, unless the text says so.
   </p>
   <p class="notice">
     The simulations only analyze the <strong>past</strong>. There is no guarantee whatsoever that
@@ -41,14 +41,6 @@
       [showHint]="false"
     />
     <app-returns-chart heading="One-year returns over time" [scenarios]="[oneYear]" />
-    <button
-      matButton="outlined"
-      [disabled]="store.freeSlots() < 1"
-      (click)="openInSimulator(oneYear)"
-    >
-      Add to the simulator
-      <mat-icon iconPositionEnd svgIcon="arrow-forward" />
-    </button>
   </section>
 
   <section class="card">
@@ -87,14 +79,6 @@
       />
     }
     <app-returns-chart heading="Longer investments are less volatile" [scenarios]="horizons" />
-    <button
-      matButton="outlined"
-      [disabled]="store.freeSlots() < 3"
-      (click)="openInSimulator(...horizons)"
-    >
-      Add to the simulator
-      <mat-icon iconPositionEnd svgIcon="arrow-forward" />
-    </button>
   </section>
 
   <section class="card">
@@ -125,14 +109,6 @@
       [threshold]="0.04"
       [showHint]="false"
     />
-    <button
-      matButton="outlined"
-      [disabled]="store.freeSlots() < 1"
-      (click)="openInSimulator(twentyYears)"
-    >
-      Add to the simulator
-      <mat-icon iconPositionEnd svgIcon="arrow-forward" />
-    </button>
   </section>
 
   <section class="card">
@@ -175,14 +151,6 @@
         [showHint]="false"
       />
     }
-    <button
-      matButton="outlined"
-      [disabled]="store.freeSlots() < 2"
-      (click)="openInSimulator(...timings)"
-    >
-      Add to the simulator
-      <mat-icon iconPositionEnd svgIcon="arrow-forward" />
-    </button>
   </section>
 } @else {
   <app-data-status />

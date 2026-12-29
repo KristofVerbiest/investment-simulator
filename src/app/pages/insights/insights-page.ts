@@ -1,7 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
-import { MatButton } from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { formatMoney, formatPercent } from '../../core/format';
 import { DataStatus } from '../../data/data-status';
 import { MarketData } from '../../data/market-data';
@@ -11,7 +9,6 @@ import { shareAtLeast, summarize } from '../../domain/statistics';
 import { HistogramChart } from '../../scenario/histogram-chart';
 import { ReturnsChart } from '../../scenario/returns-chart';
 import { commonReturnRange, Outcome, Scenario } from '../../scenario/scenario';
-import { ScenarioStore } from '../../scenario/scenario-store';
 
 /**
  * Conclusions that can be drawn from the simulations. All numbers in the text are calculated, so
@@ -19,14 +16,12 @@ import { ScenarioStore } from '../../scenario/scenario-store';
  */
 @Component({
   selector: 'app-insights-page',
-  imports: [DataStatus, HistogramChart, MatButton, MatIcon, ReturnsChart],
+  imports: [DataStatus, HistogramChart, ReturnsChart, RouterLink],
   templateUrl: './insights-page.html',
   styleUrl: './insights-page.scss',
 })
 export class InsightsPage {
   protected readonly marketData = inject(MarketData);
-  protected readonly store = inject(ScenarioStore);
-  private readonly router = inject(Router);
 
   protected readonly oneYear = this.createScenario(0, 1000, 0, 1);
   protected readonly tenYears = this.createScenario(1, 1000, 0, 10);
@@ -132,11 +127,6 @@ export class InsightsPage {
     const settings = scenario.settings();
     const samples = this.marketData.dataSet(settings)?.monthlySamples ?? [];
     return Math.floor((samples.length - 1) / (settings.horizonYears * 12));
-  }
-
-  protected openInSimulator(...scenarios: Scenario[]): void {
-    this.store.add(...scenarios.map((scenario) => scenario.settings()));
-    void this.router.navigateByUrl('/');
   }
 
   private percentOf(

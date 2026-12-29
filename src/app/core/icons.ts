@@ -5,7 +5,6 @@ import { DomSanitizer } from '@angular/platform-browser';
 /** Path data of the icons for `<mat-icon svgIcon="…">`; mostly Material Icons (Apache 2.0). */
 const ICONS = {
   add: 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
-  'arrow-forward': 'M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z',
   chart: 'M5 9.2h3.8V19H5V9.2zM10.6 5h3.8v14h-3.8V5zm5.6 8H20v6h-3.8v-6z',
   close:
     'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',

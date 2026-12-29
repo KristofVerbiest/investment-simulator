@@ -44,15 +44,14 @@ export class ScenarioStore {
     this.add(DEFAULT_SETTINGS[kind]);
   }
 
-  add(...settings: readonly ScenarioSettings[]): void {
-    for (const item of settings.slice(0, this.freeSlots())) {
-      const scenario = new Scenario(item, this.findFreeColorSlot(), this.marketData);
-      this._scenarios.update((scenarios) => [...scenarios, scenario]);
-    }
-  }
-
   remove(scenario: Scenario): void {
     this._scenarios.update((scenarios) => scenarios.filter((other) => other !== scenario));
+  }
+
+  private add(settings: ScenarioSettings): void {
+    if (this.freeSlots() === 0) return;
+    const scenario = new Scenario(settings, this.findFreeColorSlot(), this.marketData);
+    this._scenarios.update((scenarios) => [...scenarios, scenario]);
   }
 
   private findFreeColorSlot(): number {
