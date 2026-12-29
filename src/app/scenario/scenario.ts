@@ -22,8 +22,12 @@ export interface Outcome {
   readonly histogram: readonly HistogramBin[];
 }
 
+let nextId = 1;
+
 /** An investment plan of the user. The outcome is recalculated when the settings change. */
 export class Scenario {
+  /** Unique, unlike the title. */
+  readonly id = `scenario-${nextId++}`;
   readonly settings;
 
   constructor(

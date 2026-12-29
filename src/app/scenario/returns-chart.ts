@@ -42,6 +42,7 @@ export class ReturnsChart {
 
   private readonly series = computed(() =>
     this.scenarios().map((scenario) => ({
+      id: scenario.id,
       name: scenario.title(),
       color: this.theme.chartPalette().series[scenario.colorSlot],
       returnByEndDate: new Map(
@@ -60,7 +61,11 @@ export class ReturnsChart {
       useUTC: true,
       animation: false,
       grid: { left: 52, right: 16, top: hasLegend ? 36 : 12, bottom: 28 },
-      legend: { ...legendStyle(palette), show: hasLegend },
+      legend: {
+        ...legendStyle(palette),
+        show: hasLegend,
+        formatter: (id) => series.find((item) => item.id === id)?.name ?? '',
+      },
       dataZoom: zoomBehavior(palette, { showSlider: false }),
       tooltip: {
         ...tooltipStyle(palette),
@@ -89,9 +94,10 @@ export class ReturnsChart {
           formatter: (value: number) => formatPercent(value, 0),
         },
       },
-      series: series.map(({ name, color, returnByEndDate }, index) => ({
+      series: series.map(({ id, color, returnByEndDate }, index) => ({
         type: 'line',
-        name,
+        // ECharts identifies legend entries by name, and scenarios can have the same title.
+        name: id,
         data: [...returnByEndDate],
         color,
         showSymbol: false,
