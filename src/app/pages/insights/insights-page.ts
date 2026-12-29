@@ -31,6 +31,11 @@ export class InsightsPage {
   protected readonly twentyYears = this.createScenario(2, 1000, 0, 20);
   protected readonly horizons = [this.oneYear, this.tenYears, this.twentyYears];
 
+  /** The same investments, but in constant purchasing power. */
+  protected readonly oneYearReal = this.createScenario(0, 1000, 0, 1, true);
+  protected readonly tenYearsReal = this.createScenario(1, 1000, 0, 10, true);
+  protected readonly twentyYearsReal = this.createScenario(2, 1000, 0, 20, true);
+
   protected readonly allAtOnce = this.createScenario(0, 60_000, 0, 5);
   protected readonly gradually = this.createScenario(1, 0, 1000, 5);
   protected readonly timings = [this.allAtOnce, this.gradually];
@@ -113,13 +118,14 @@ export class InsightsPage {
     startSavings: number,
     monthlySavings: number,
     horizonYears: number,
+    afterInflation = false,
   ): Scenario {
     const kind = monthlySavings > 0 ? 'monthly' : 'lumpSum';
     return new Scenario(
       {
         kind,
         withDividends: true,
-        afterInflation: false,
+        afterInflation,
         startSavings,
         monthlySavings,
         horizonYears,

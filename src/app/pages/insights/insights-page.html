@@ -3,8 +3,8 @@
   <p>
     There is a lot of advice on investing, but is it based on facts or on gut feeling? With the
     simulator you can check it yourself. These are some conclusions that can be drawn from the
-    historical data. The dividends are always reinvested, and the results are not adjusted for
-    inflation.
+    historical data. The dividends are always reinvested. The results are not adjusted for
+    inflation, unless the text says so.
   </p>
   <p class="notice">
     The simulations only analyze the <strong>past</strong>. There is no guarantee whatsoever that
@@ -52,6 +52,12 @@
         The longer the investment, the less the return varies. An investment of one year had a
         {{ chanceOfLoss(oneYear) }} chance of a loss. After ten years this was
         {{ chanceOfLoss(tenYears) }}, and after twenty years {{ chanceOfLoss(twentyYears) }}.
+      </p>
+      <p>
+        These numbers only count the dollars. If prices rise faster than your investment, you end up
+        with more dollars that buy less. After inflation, the chance of a loss was
+        {{ chanceOfLoss(oneYearReal) }} after one year, {{ chanceOfLoss(tenYearsReal) }} after ten
+        years, and {{ chanceOfLoss(twentyYearsReal) }} after twenty years.
       </p>
     </div>
     @for (scenario of horizons; track scenario) {
