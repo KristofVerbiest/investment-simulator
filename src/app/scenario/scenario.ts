@@ -77,19 +77,6 @@ export function describeAmount({ startSavings, monthlySavings }: InvestmentPlan)
 }
 
 /**
- * Whether the final balances of two scenarios can be compared for every starting month: the same
- * investment and horizon, in the same kind of dollars.
- */
-export function haveComparableBalances(a: Scenario, b: Scenario): boolean {
-  const [plan, other] = [a.settings(), b.settings()];
-  return (
-    plan.horizonYears === other.horizonYears &&
-    plan.afterInflation === other.afterInflation &&
-    Math.abs(totalInvestment(plan) - totalInvestment(other)) < 0.005
-  );
-}
-
-/**
  * Whether the scenarios invest another part of their money at the start. The return ignores the money
  * that is still waiting to be invested, so it isn't a fair comparison between these scenarios.
  */

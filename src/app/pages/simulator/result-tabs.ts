@@ -2,7 +2,6 @@ import { Component, computed, inject } from '@angular/core';
 import { MatTabsModule } from '@angular/material/tabs';
 import { BalanceChart } from '../../scenario/balance-chart';
 import { ComparisonTable } from '../../scenario/comparison-table';
-import { DirectComparison } from '../../scenario/direct-comparison';
 import { HistogramChart } from '../../scenario/histogram-chart';
 import { ReturnsChart } from '../../scenario/returns-chart';
 import { haveDifferentTiming, highestShare } from '../../scenario/scenario';
@@ -12,14 +11,7 @@ import { ScenarioStore } from '../../scenario/scenario-store';
 /** The results of all scenarios, with one tab for every question that the user can have. */
 @Component({
   selector: 'app-result-tabs',
-  imports: [
-    BalanceChart,
-    ComparisonTable,
-    DirectComparison,
-    HistogramChart,
-    MatTabsModule,
-    ReturnsChart,
-  ],
+  imports: [BalanceChart, ComparisonTable, HistogramChart, MatTabsModule, ReturnsChart],
   templateUrl: './result-tabs.html',
   styleUrl: './result-tabs.scss',
 })
