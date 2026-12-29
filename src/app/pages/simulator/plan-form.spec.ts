@@ -32,6 +32,7 @@ describe('PlanForm', () => {
     );
     fixture = TestBed.createComponent(PlanForm);
     fixture.componentRef.setInput('scenario', scenario);
+    fixture.componentRef.setInput('number', 1);
     await fixture.whenStable();
   });
 
@@ -63,6 +64,14 @@ describe('PlanForm', () => {
     expect(fixture.componentInstance.isValid()).toBe(false);
     expect(fixture.nativeElement.textContent).toContain(message);
     expect(scenario.settings().horizonYears).toBe(10);
+  });
+
+  it('marks the results as outdated while the plan is invalid', async () => {
+    expect(scenario.isOutdated()).toBe(false);
+    await enter(2, '0');
+    expect(scenario.isOutdated()).toBe(true);
+    await enter(2, '12');
+    expect(scenario.isOutdated()).toBe(false);
   });
 
   it('shows amounts with thousands separators', async () => {

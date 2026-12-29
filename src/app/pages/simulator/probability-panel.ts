@@ -63,6 +63,7 @@ export class ProbabilityPanel {
       if (!outcome) return [];
       return {
         id: scenario.id,
+        isOutdated: scenario.isOutdated(),
         title: scenario.title(),
         color: colors[scenario.colorSlot],
         text: question ? describeAnswer(outcome, question) : '–',

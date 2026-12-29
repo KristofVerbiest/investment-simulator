@@ -23,12 +23,20 @@ table {
 
 th,
 td {
-  padding: 10px 8px;
+  padding: 6px 8px;
   text-align: right;
 }
 
 tr {
   border-bottom: 1px solid var(--app-border);
+}
+
+tbody tr {
+  transition: opacity 0.2s;
+
+  &.outdated {
+    opacity: 0.4;
+  }
 }
 
 tbody tr:last-child {

@@ -56,6 +56,7 @@ export class ComparisonTable {
       return {
         id: scenario.id,
         color: colors[scenario.colorSlot],
+        isOutdated: scenario.isOutdated(),
         title: scenario.title(),
         median: formatPercent(median),
         chanceOfLoss: formatPercent(1 - shareAtLeast(outcome.returns, 0)),

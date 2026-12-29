@@ -1,46 +1,86 @@
-<form (submit)="$event.preventDefault()">
-  <mat-form-field appearance="outline" hideRequiredMarker>
-    <mat-label>Start savings</mat-label>
-    <span matTextPrefix>$&nbsp;</span>
-    <input
-      matInput
-      type="text"
-      inputmode="decimal"
-      autocomplete="off"
-      [formField]="planForm.startSavings"
-      (blur)="formatAmount('startSavings')"
-    />
-    @for (error of planForm.startSavings().errors(); track error.kind) {
-      <mat-error>{{ error.message }}</mat-error>
-    }
-  </mat-form-field>
+<form role="group" [attr.aria-label]="'Simulation ' + number()" (submit)="$event.preventDefault()">
+  <span class="dot" [style.background-color]="color()"></span>
 
-  <mat-form-field appearance="outline" hideRequiredMarker>
-    <mat-label>Monthly savings</mat-label>
-    <span matTextPrefix>$&nbsp;</span>
-    <input
-      matInput
-      type="text"
-      inputmode="decimal"
-      autocomplete="off"
-      [formField]="planForm.monthlySavings"
-      (blur)="formatAmount('monthlySavings')"
-    />
-    @for (error of planForm.monthlySavings().errors(); track error.kind) {
-      <mat-error>{{ error.message }}</mat-error>
-    }
-  </mat-form-field>
+  <div class="start">
+    <label [for]="scenario().id + '-start'">Start savings</label>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" hideRequiredMarker>
+      <span matTextPrefix>$&nbsp;</span>
+      <input
+        matInput
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        [id]="scenario().id + '-start'"
+        [formField]="planForm.startSavings"
+        (blur)="formatAmount('startSavings')"
+      />
+      @for (error of planForm.startSavings().errors(); track error.kind) {
+        <mat-error>{{ error.message }}</mat-error>
+      }
+    </mat-form-field>
+  </div>
 
-  <mat-form-field appearance="outline" hideRequiredMarker>
-    <mat-label>Investment horizon (years)</mat-label>
-    <input matInput type="number" inputmode="numeric" [formField]="planForm.horizonYears" />
-    @for (error of planForm.horizonYears().errors(); track error.kind) {
-      <mat-error>{{ error.message }}</mat-error>
-    }
-  </mat-form-field>
+  <div class="monthly">
+    <label [for]="scenario().id + '-monthly'">Monthly savings</label>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" hideRequiredMarker>
+      <span matTextPrefix>$&nbsp;</span>
+      <input
+        matInput
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        [id]="scenario().id + '-monthly'"
+        [formField]="planForm.monthlySavings"
+        (blur)="formatAmount('monthlySavings')"
+      />
+      @for (error of planForm.monthlySavings().errors(); track error.kind) {
+        <mat-error>{{ error.message }}</mat-error>
+      }
+    </mat-form-field>
+  </div>
 
-  <div class="options">
-    <mat-checkbox [formField]="planForm.withDividends">Reinvest dividends</mat-checkbox>
-    <mat-checkbox [formField]="planForm.afterInflation">Adjust for inflation</mat-checkbox>
+  <div class="horizon">
+    <label [for]="scenario().id + '-horizon'">Horizon (years)</label>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" hideRequiredMarker>
+      <input
+        matInput
+        type="number"
+        inputmode="numeric"
+        [id]="scenario().id + '-horizon'"
+        [formField]="planForm.horizonYears"
+      />
+      @for (error of planForm.horizonYears().errors(); track error.kind) {
+        <mat-error>{{ error.message }}</mat-error>
+      }
+    </mat-form-field>
+  </div>
+
+  <mat-checkbox class="dividends" [formField]="planForm.withDividends">
+    <span class="label">Reinvest dividends</span>
+  </mat-checkbox>
+  <mat-checkbox class="inflation" [formField]="planForm.afterInflation">
+    <span class="label">Adjust for inflation</span>
+  </mat-checkbox>
+
+  <div class="actions">
+    <button
+      matIconButton
+      type="button"
+      title="Duplicate"
+      [attr.aria-label]="'Duplicate simulation ' + number()"
+      [disabled]="!canDuplicate()"
+      (click)="duplicated.emit()"
+    >
+      <mat-icon svgIcon="copy" />
+    </button>
+    <button
+      matIconButton
+      type="button"
+      title="Remove"
+      [attr.aria-label]="'Remove simulation ' + number()"
+      (click)="removed.emit()"
+    >
+      <mat-icon svgIcon="close" />
+    </button>
   </div>
 </form>

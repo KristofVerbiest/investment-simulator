@@ -24,7 +24,7 @@
   </thead>
   <tbody role="rowgroup">
     @for (row of rows(); track row.id) {
-      <tr role="row">
+      <tr role="row" [class.outdated]="row.isOutdated">
         <th role="rowheader" scope="row" class="name">
           <div>
             <span class="dot" [style.background-color]="row.color"></span>

@@ -30,7 +30,7 @@
 
 <ul>
   @for (answer of answers(); track answer.id) {
-    <li>
+    <li [class.outdated]="answer.isOutdated">
       <span class="dot" [style.background-color]="answer.color"></span>
       <div>
         <div class="answer">{{ answer.text }}</div>

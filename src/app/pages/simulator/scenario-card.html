@@ -2,15 +2,10 @@
   <header>
     <span class="dot" [style.background-color]="color()"></span>
     <h2>{{ scenario().title() }}</h2>
-    <button matIconButton aria-label="Remove simulation" title="Remove" (click)="removed.emit()">
-      <mat-icon svgIcon="close" />
-    </button>
   </header>
 
-  <app-plan-form #planForm [scenario]="scenario()" />
-
   @if (scenario().outcome()) {
-    <div class="results" [class.outdated]="!planForm.isValid()">
+    <div class="results" [class.outdated]="scenario().isOutdated()">
       <p class="period">{{ period() }}</p>
       <dl>
         @for (figure of figures(); track figure.label) {

@@ -44,6 +44,16 @@ describe('ScenarioStore', () => {
     expect(first.settings().horizonYears).toBe(5);
   });
 
+  it('duplicates a scenario next to the original', () => {
+    store.add();
+    const [first, second] = store.scenarios();
+    first.settings.update((settings) => ({ ...settings, horizonYears: 5 }));
+    store.duplicate(first);
+    expect(store.scenarios().map(({ settings }) => settings().horizonYears)).toEqual([5, 5, 10]);
+    expect(store.scenarios()[2]).toBe(second);
+    expect(store.scenarios().map(({ colorSlot }) => colorSlot)).toEqual([0, 2, 1]);
+  });
+
   it('adds the default scenario when there is nothing to copy', () => {
     store.remove(store.scenarios()[0]);
     store.add();

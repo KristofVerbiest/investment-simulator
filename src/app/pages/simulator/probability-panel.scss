@@ -76,6 +76,11 @@ ul {
 li {
   display: flex;
   gap: 12px;
+  transition: opacity 0.2s;
+
+  &.outdated {
+    opacity: 0.4;
+  }
 }
 
 .dot {

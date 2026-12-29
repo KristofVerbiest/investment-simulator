@@ -7,15 +7,19 @@
 </div>
 
 @if (marketData.dataSets()) {
-  @if (store.scenarios().length > 0) {
-    <section class="card">
-      <app-probability-panel [question]="store.question" [scenarios]="store.scenarios()" />
-    </section>
-  }
+  <section class="card">
+    <app-plan-list />
+  </section>
 
   @if (store.scenarios().length > 1) {
     <section class="card">
       <app-comparison-table [scenarios]="store.scenarios()" />
+    </section>
+  }
+
+  @if (store.scenarios().length > 0) {
+    <section class="card">
+      <app-probability-panel [question]="store.question" [scenarios]="store.scenarios()" />
     </section>
   }
 
@@ -25,19 +29,8 @@
       [returnRange]="store.returnRange()"
       [returnThreshold]="store.question.returnThreshold()"
       (returnThresholdChange)="store.question.askReturn($event)"
-      (removed)="store.remove(scenario)"
     />
   }
-
-  <div class="add">
-    <button matButton="filled" [disabled]="store.freeSlots() === 0" (click)="store.add()">
-      <mat-icon svgIcon="add" />
-      Add simulation
-    </button>
-    @if (store.freeSlots() === 0) {
-      <span>Remove a simulation to add another one.</span>
-    }
-  </div>
 
   @if (store.scenarios().length > 0) {
     <section class="card">

@@ -1,6 +1,4 @@
-import { Component, computed, inject, input, model, output } from '@angular/core';
-import { MatIconButton } from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
+import { Component, computed, inject, input, model } from '@angular/core';
 import { MatTabsModule } from '@angular/material/tabs';
 import { formatMonth, formatNumber, formatPercent } from '../../core/format';
 import { Theme } from '../../core/theme';
@@ -8,12 +6,11 @@ import { shareAtLeast } from '../../domain/statistics';
 import { BalanceChart } from '../../scenario/balance-chart';
 import { HistogramChart } from '../../scenario/histogram-chart';
 import { ReturnRange, Scenario } from '../../scenario/scenario';
-import { PlanForm } from './plan-form';
 
-/** The settings and the results of one scenario. */
+/** The results of one scenario. */
 @Component({
   selector: 'app-scenario-card',
-  imports: [BalanceChart, HistogramChart, MatIcon, MatIconButton, MatTabsModule, PlanForm],
+  imports: [BalanceChart, HistogramChart, MatTabsModule],
   templateUrl: './scenario-card.html',
   styleUrl: './scenario-card.scss',
 })
@@ -21,7 +18,6 @@ export class ScenarioCard {
   readonly scenario = input.required<Scenario>();
   readonly returnRange = input.required<ReturnRange>();
   readonly returnThreshold = model.required<number>();
-  readonly removed = output<void>();
 
   private readonly theme = inject(Theme);
 

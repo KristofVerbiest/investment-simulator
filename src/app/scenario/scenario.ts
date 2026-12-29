@@ -24,6 +24,11 @@ export class Scenario {
   /** Unique, unlike the title. */
   readonly id = `scenario-${nextId++}`;
   readonly settings;
+  /**
+   * Whether the plan is being edited and isn't valid at the moment. The outcome is still the one of
+   * the last valid settings.
+   */
+  readonly isOutdated = signal(false);
 
   constructor(
     settings: ScenarioSettings,
