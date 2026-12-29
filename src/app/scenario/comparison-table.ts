@@ -122,7 +122,7 @@ export class ComparisonTable {
 
   protected readonly rows = computed(() => {
     const colors = this.theme.chartPalette().series;
-    const names = nameScenarios(this.scenarios()).byScenario;
+    const names = nameScenarios(this.scenarios());
     const { format, figuresOf } = this.measure();
     const threshold = this.threshold().value();
     return this.results().map(({ scenario, outcome, values, median, usual }) => ({

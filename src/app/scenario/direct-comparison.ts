@@ -18,7 +18,7 @@ export class DirectComparison {
   readonly scenarios = input.required<readonly Scenario[]>();
 
   private readonly theme = inject(Theme);
-  private readonly names = computed(() => nameScenarios(this.scenarios()).byScenario);
+  private readonly names = computed(() => nameScenarios(this.scenarios()));
 
   /** The scenarios that can be compared with at least one other scenario. */
   protected readonly options = computed(() =>

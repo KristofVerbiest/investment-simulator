@@ -40,14 +40,14 @@ export class ReturnsChart {
   readonly heading = input('How the return depends on the timing');
   readonly height = input(280);
   readonly showSlider = input(false);
-  /** Only mentions the differences, for pages that show the common part themselves. */
+  /** Only mentions the differences between the scenarios, instead of their full titles. */
   readonly showShortNames = input(false);
 
   private readonly theme = inject(Theme);
   private readonly marketData = inject(MarketData);
 
   private readonly series = computed(() => {
-    const names = this.showShortNames() ? nameScenarios(this.scenarios()).byScenario : undefined;
+    const names = this.showShortNames() ? nameScenarios(this.scenarios()) : undefined;
     return this.scenarios().map((scenario, index, scenarios) => ({
       id: scenario.id,
       name: names?.get(scenario) ?? scenario.title(),

@@ -44,7 +44,7 @@ export class BalanceChart {
   private readonly cache = new WeakMap<readonly SimulationRun[], Float64Array[]>();
 
   protected readonly items = computed(() => {
-    const names = nameScenarios(this.scenarios()).byScenario;
+    const names = nameScenarios(this.scenarios());
     return this.scenarios().flatMap((scenario) => {
       const runs = scenario.outcome()?.runs;
       if (!runs) return [];

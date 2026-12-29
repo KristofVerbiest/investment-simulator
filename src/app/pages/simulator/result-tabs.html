@@ -1,7 +1,3 @@
-@if (names().common; as common) {
-  <p class="common">All simulations: {{ common }}</p>
-}
-
 <mat-tab-group #tabs mat-stretch-tabs="false" animationDuration="0">
   <mat-tab label="Returns">
     <ng-template matTabContent>
@@ -21,7 +17,7 @@
           @for (scenario of store.scenarios(); track scenario) {
             <app-histogram-chart
               [class.outdated]="scenario.isOutdated()"
-              [heading]="names().byScenario.get(scenario) ?? ''"
+              [heading]="names().get(scenario) ?? ''"
               [scenario]="scenario"
               [range]="store.returnRange()"
               [highestShare]="highestShare()"
