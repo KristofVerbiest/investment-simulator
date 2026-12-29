@@ -1,4 +1,8 @@
 import { ChartPalette } from '../core/palette';
+import { MS_PER_DAY, Sample } from '../domain/sample';
+
+/** Enough gridlines to have one every 10 years when the whole period is shown. */
+const TIME_GRIDLINE_COUNT = 16;
 
 /** Building blocks that give all charts the same look. */
 export const axisStyle = ({ mutedInk, axis, grid }: ChartPalette) => ({
@@ -6,6 +10,23 @@ export const axisStyle = ({ mutedInk, axis, grid }: ChartPalette) => ({
   axisLine: { lineStyle: { color: axis } },
   axisTick: { show: false },
   splitLine: { lineStyle: { color: grid } },
+});
+
+/** ECharts counts the gridlines from the start of the axis, so that should be a round year. */
+export function startOfDecade(date: number): number {
+  return Date.UTC(Math.floor(new Date(date).getUTCFullYear() / 10) * 10, 0, 1);
+}
+
+/** A time axis for the period of the samples, with gridlines that adapt to the zoom level. */
+export const timeAxis = (palette: ChartPalette, samples: readonly Sample[]) => ({
+  ...axisStyle(palette),
+  type: 'time' as const,
+  min: samples.length > 0 ? startOfDecade(samples[0].date) : undefined,
+  max: samples.at(-1)?.date,
+  splitNumber: TIME_GRIDLINE_COUNT,
+  // The data is monthly, so there's no need for gridlines within a month.
+  minInterval: 31 * MS_PER_DAY,
+  splitLine: { ...axisStyle(palette).splitLine, show: true },
 });
 
 export const legendStyle = ({ mutedInk, axis }: ChartPalette) => ({

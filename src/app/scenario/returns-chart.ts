@@ -3,6 +3,7 @@ import { ChartFigure, FigureTable } from '../charts/chart-figure';
 import {
   axisStyle,
   legendStyle,
+  timeAxis,
   tooltipContent,
   TooltipRow,
   tooltipStyle,
@@ -90,11 +91,7 @@ export class ReturnsChart {
         },
       },
       xAxis: {
-        ...axisStyle(palette),
-        type: 'time',
-        min: samples[0]?.date,
-        max: samples.at(-1)?.date,
-        splitLine: { show: false },
+        ...timeAxis(palette, samples),
         axisLine: { ...axisStyle(palette).axisLine, onZero: false },
       },
       yAxis: {
