@@ -2,6 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { SERIES_COLOR_COUNT } from '../core/palette';
 import { MarketData } from '../data/market-data';
 import { commonReturnRange, Scenario, ScenarioSettings } from './scenario';
+import { SharedQuestion } from './shared-question';
 
 const DEFAULT_SETTINGS: ScenarioSettings = {
   withDividends: true,
@@ -21,8 +22,7 @@ export class ScenarioStore {
   /** Every scenario has its own color, so there can't be more scenarios than colors. */
   readonly freeSlots = computed(() => SERIES_COLOR_COUNT - this._scenarios().length);
   readonly returnRange = computed(() => commonReturnRange(this._scenarios()));
-  /** The return that splits the histograms in two; shared, to be able to compare scenarios. */
-  readonly returnThreshold = signal(0);
+  readonly question = new SharedQuestion();
 
   constructor() {
     this.add();

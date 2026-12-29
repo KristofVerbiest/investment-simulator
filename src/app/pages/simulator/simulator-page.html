@@ -7,6 +7,12 @@
 </div>
 
 @if (marketData.dataSets()) {
+  @if (store.scenarios().length > 0) {
+    <section class="card">
+      <app-probability-panel [question]="store.question" [scenarios]="store.scenarios()" />
+    </section>
+  }
+
   @if (store.scenarios().length > 1) {
     <section class="card">
       <app-comparison-table [scenarios]="store.scenarios()" />
@@ -17,7 +23,8 @@
     <app-scenario-card
       [scenario]="scenario"
       [returnRange]="store.returnRange()"
-      [(returnThreshold)]="store.returnThreshold"
+      [returnThreshold]="store.question.returnThreshold()"
+      (returnThresholdChange)="store.question.askReturn($event)"
       (removed)="store.remove(scenario)"
     />
   }

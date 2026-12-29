@@ -2,7 +2,7 @@ import { Component, computed, inject, input, model } from '@angular/core';
 import { ChartFigure, FigureTable } from '../charts/chart-figure';
 import { axisStyle, tooltipContent, tooltipStyle } from '../charts/chart-options';
 import { EChartsOption } from '../charts/echarts';
-import { formatNumber, formatPercent } from '../core/format';
+import { formatNumber, formatPercent, formatShortPercent } from '../core/format';
 import { Theme } from '../core/theme';
 import { HistogramBin, shareAtLeast } from '../domain/statistics';
 import { ReturnRange, Scenario } from './scenario';
@@ -21,9 +21,8 @@ const BAR_GAP = 2;
       [height]="height()"
       (xSelected)="threshold.set(roundToPercent($event / 100))"
     >
-      {{ percent(shares().below) }} of the simulations returned less than
-      {{ percent(threshold()) }} a year, {{ percent(shares().above) }} returned
-      {{ percent(threshold()) }} or more.
+      {{ percent(shares().below) }} of the simulations returned less than {{ thresholdLabel() }} a
+      year, {{ percent(shares().above) }} returned {{ thresholdLabel() }} or more.
       @if (showHint()) {
         Click in the chart to move the line.
       }
@@ -41,6 +40,8 @@ export class HistogramChart {
   private readonly theme = inject(Theme);
   private readonly returns = computed(() => this.scenario().outcome()?.returns ?? []);
   private readonly bins = computed(() => this.scenario().outcome()?.histogram ?? []);
+
+  protected readonly thresholdLabel = computed(() => formatShortPercent(this.threshold()));
 
   protected readonly shares = computed(() => {
     const above = shareAtLeast(this.returns(), this.threshold());
@@ -108,9 +109,10 @@ export class HistogramChart {
         markLine: {
           silent: true,
           symbol: 'none',
-          data: [{ xAxis: threshold * 100 }],
+          // An entered threshold can be far outside of the chart.
+          data: threshold >= min && threshold <= max ? [{ xAxis: threshold * 100 }] : [],
           lineStyle: { color: palette.mutedInk, width: 1.5, type: [6, 4] },
-          label: { formatter: formatPercent(threshold, 0), color: palette.ink, fontSize: 12 },
+          label: { formatter: this.thresholdLabel(), color: palette.ink, fontSize: 12 },
         },
       },
     };

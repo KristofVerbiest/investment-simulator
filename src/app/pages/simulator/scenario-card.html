@@ -9,7 +9,7 @@
 
   <app-plan-form #planForm [scenario]="scenario()" />
 
-  @if (scenario().outcome(); as outcome) {
+  @if (scenario().outcome()) {
     <div class="results" [class.outdated]="!planForm.isValid()">
       <p class="period">{{ period() }}</p>
       <dl>
@@ -20,8 +20,6 @@
           </div>
         }
       </dl>
-
-      <app-probability-calculator [outcome]="outcome" />
 
       <mat-tab-group mat-stretch-tabs="false" animationDuration="0">
         <mat-tab label="Returns">

@@ -9,20 +9,11 @@ import { BalanceChart } from '../../scenario/balance-chart';
 import { HistogramChart } from '../../scenario/histogram-chart';
 import { ReturnRange, Scenario } from '../../scenario/scenario';
 import { PlanForm } from './plan-form';
-import { ProbabilityCalculator } from './probability-calculator';
 
 /** The settings and the results of one scenario. */
 @Component({
   selector: 'app-scenario-card',
-  imports: [
-    BalanceChart,
-    HistogramChart,
-    MatIcon,
-    MatIconButton,
-    MatTabsModule,
-    PlanForm,
-    ProbabilityCalculator,
-  ],
+  imports: [BalanceChart, HistogramChart, MatIcon, MatIconButton, MatTabsModule, PlanForm],
   templateUrl: './scenario-card.html',
   styleUrl: './scenario-card.scss',
 })
