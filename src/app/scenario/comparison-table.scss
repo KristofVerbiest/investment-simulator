@@ -15,6 +15,10 @@ p {
   font-size: 0.875rem;
 }
 
+app-goal-input {
+  margin-bottom: 12px;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -83,6 +87,10 @@ tbody .name {
   text-align: left;
 }
 
+.wide-bars .range {
+  width: 52%;
+}
+
 .axis {
   position: relative;
   height: 1.5em;
@@ -136,47 +144,6 @@ tbody .name {
   }
 }
 
-.threshold {
-  width: 120px;
-}
-
-.entry {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-  justify-content: flex-end;
-  margin-top: 4px;
-}
-
-input {
-  box-sizing: border-box;
-  width: 88px;
-  min-width: 0;
-  padding: 4px 8px;
-  border: 1px solid var(--app-input-border);
-  border-radius: 8px;
-  background: var(--app-surface);
-  color: var(--app-ink);
-  font: inherit;
-  font-size: 1rem;
-  font-weight: 600;
-  text-align: right;
-
-  &:focus {
-    border-color: var(--mat-sys-primary);
-    outline: 1px solid var(--mat-sys-primary);
-  }
-
-  &[aria-invalid='true'] {
-    border-color: var(--mat-sys-error);
-    outline-color: var(--mat-sys-error);
-  }
-}
-
-.error {
-  color: var(--mat-sys-error);
-}
-
 // On a phone: the name, the numbers and the bar below each other.
 @media (width < 720px) {
   table,
@@ -211,16 +178,9 @@ input {
     align-self: end;
   }
 
-  .threshold {
-    width: auto;
-  }
-
-  .entry {
-    justify-content: flex-start;
-  }
-
-  .range {
-    grid-row: 4;
+  .range,
+  .wide-bars .range {
+    order: 1;
     grid-column: 1 / -1;
     width: auto;
     margin-top: 8px;

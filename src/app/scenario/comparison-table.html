@@ -4,8 +4,10 @@
   median.
 </p>
 
+<app-goal-input [kind]="show()" [goal]="goal()" />
+
 <!-- The roles are repeated, because browsers drop them when the layout changes on a phone. -->
-<table role="table">
+<table role="table" [class.wide-bars]="measure().columns.length === 0">
   <thead role="rowgroup">
     <tr role="row">
       <th role="columnheader" scope="col" class="name">Simulation</th>
@@ -20,26 +22,7 @@
       @for (column of measure().columns; track column) {
         <th role="columnheader" scope="col">{{ column }}</th>
       }
-      <th role="columnheader" scope="col" class="threshold">
-        Chance of at least
-        <div class="entry">
-          {{ measure().prefix }}
-          <input
-            type="text"
-            inputmode="decimal"
-            autocomplete="off"
-            [attr.aria-label]="measure().inputLabel"
-            [attr.aria-invalid]="threshold().value() === undefined"
-            [value]="threshold().text()"
-            (input)="enter($event)"
-            (blur)="formatThreshold()"
-          />
-          {{ measure().suffix }}
-        </div>
-        <div class="error" aria-live="polite">
-          {{ threshold().value() === undefined ? measure().error : '' }}
-        </div>
-      </th>
+      <th role="columnheader" scope="col">Chance to reach my goal</th>
     </tr>
   </thead>
   <tbody role="rowgroup">

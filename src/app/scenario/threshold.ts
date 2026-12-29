@@ -1,6 +1,7 @@
 import { computed, linkedSignal, signal } from '@angular/core';
-import { formatNumber } from '../core/format';
+import { formatNumber, formatPercent } from '../core/format';
 import { parseAmount, parseNumber } from '../core/parse';
+import { shareAtLeast } from '../domain/statistics';
 
 /** A result that the user is interested in: how often did the scenarios achieve at least that? */
 export class Threshold {
@@ -55,3 +56,9 @@ export const createBalanceThreshold = () =>
     },
     (value) => formatNumber(value, 2),
   );
+
+/** How often the results were at least as good as the threshold. */
+export function formatChance(results: readonly number[], threshold: Threshold): string {
+  const value = threshold.value();
+  return value === undefined ? '–' : formatPercent(shareAtLeast(results, value));
+}

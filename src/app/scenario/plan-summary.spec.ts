@@ -33,50 +33,39 @@ const createScenario = (
 describe('PlanSummary', () => {
   let fixture: ComponentFixture<PlanSummary>;
 
-  const linesFor = async (...scenarios: Scenario[]) => {
+  const rowsFor = async (...scenarios: Scenario[]) => {
     fixture.componentRef.setInput('scenarios', scenarios);
     await fixture.whenStable();
-    return [...(fixture.nativeElement as HTMLElement).querySelectorAll('li')].map(
-      ({ textContent }) => textContent?.replace(/\s+/g, ' ').trim(),
+    return [...(fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr')].map(
+      ({ children }) => [...children].map(({ textContent }) => textContent?.trim()),
     );
   };
 
   beforeEach(() => (fixture = TestBed.createComponent(PlanSummary)));
 
-  it('describes the usual result, the chance of a loss and the worst case', async () => {
+  it('shows the investment, the median, the worst result and the chance of a loss', async () => {
     // 1 of the 4 periods ends in the last month: 50 / (100 * 2^(3/12)).
-    expect(await linesFor(createScenario())).toEqual([
-      '$1,000 for 1 year typically became $2,000. ' +
-        'It made a loss in 25 of 100 cases; the worst result was $420.',
+    expect(await rowsFor(createScenario())).toEqual([
+      ['Lump sum of $1,000, 1 year', '$1,000', '$2,000', '$420', '25.0%'],
     ]);
   });
 
-  it('describes a plan that never made a loss', async () => {
-    const [line] = await linesFor(createScenario({}, createMarketData(16)));
-    expect(line).toContain('It never made a loss: the worst result was $2,000.');
+  it('adds a row for every scenario, and keeps the other names', async () => {
+    const rows = await rowsFor(createScenario(), createScenario({ startSavings: 500 }));
+    expect(rows.map(([name]) => name)).toEqual([
+      'Lump sum of $1,000, 1 year',
+      'Lump sum of $500, 1 year',
+    ]);
   });
 
-  it('adds a line for every plan', async () => {
-    const lines = await linesFor(createScenario(), createScenario({ startSavings: 500 }));
-    expect(lines).toHaveLength(2);
-    expect(lines[1]).toContain('$500 for 1 year typically became $1,000.');
-  });
-
-  it('mentions the total of monthly savings', async () => {
-    const [monthly, combined] = await linesFor(
-      createScenario({ startSavings: 0, monthlySavings: 50 }),
-      createScenario({ monthlySavings: 50 }),
-    );
-    expect(monthly).toContain('$50 a month for 1 year ($600 in total) typically');
-    expect(combined).toContain(
-      '$1,000 and then $50 a month for 1 year ($1,600 in total) typically',
-    );
+  it('shows the total of monthly savings', async () => {
+    const [[name, invested]] = await rowsFor(createScenario({ monthlySavings: 50 }));
+    expect(name).toBe('$1,000 + $50 a month, 1 year');
+    expect(invested).toBe('$1,600');
   });
 
   it('mentions the choices for dividends and inflation', async () => {
-    const [line] = await linesFor(createScenario({ withDividends: false, afterInflation: true }));
-    expect(line).toContain(
-      '$1,000 for 1 year without dividends typically became $2,000 after inflation.',
-    );
+    const [[name]] = await rowsFor(createScenario({ withDividends: false, afterInflation: true }));
+    expect(name).toBe('Lump sum of $1,000, 1 year, without dividends, after inflation');
   });
 });

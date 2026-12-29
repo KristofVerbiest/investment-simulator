@@ -2,11 +2,11 @@ import { Component, computed, inject, input } from '@angular/core';
 import { axisTicks } from '../charts/chart-options';
 import { formatCompactMoney, formatMoney, formatPercent } from '../core/format';
 import { Theme } from '../core/theme';
-import { totalInvestment } from '../domain/simulation';
 import { percentile, shareAtLeast, summarize } from '../domain/statistics';
+import { GoalInput } from './goal-input';
 import { Outcome, Scenario } from './scenario';
 import { nameScenarios } from './scenario-names';
-import { Threshold } from './threshold';
+import { formatChance, Threshold } from './threshold';
 
 /** What is compared, and how it's shown. */
 interface Measure {
@@ -15,16 +15,11 @@ interface Measure {
   /** The size of one unit of the axis: the labels are multiples of it. */
   readonly unit: number;
   readonly columns: readonly string[];
-  /** For the threshold, that is entered in the header of the last column. */
-  readonly prefix: string;
-  readonly suffix: string;
-  readonly inputLabel: string;
-  readonly error: string;
   readonly valuesOf: (outcome: Outcome) => readonly number[];
   readonly format: (value: number) => string;
   readonly formatTick: (value: number) => string;
   /** The numbers in the columns. */
-  readonly figuresOf: (scenario: Scenario, outcome: Outcome, median: number) => readonly string[];
+  readonly figuresOf: (outcome: Outcome, median: number) => readonly string[];
 }
 
 const MEASURES = {
@@ -33,14 +28,10 @@ const MEASURES = {
     axisLabel: 'Return per year',
     unit: 0.01,
     columns: ['Median', 'Worst', 'Chance of a loss'],
-    prefix: '',
-    suffix: '%',
-    inputLabel: 'Return per year in percent',
-    error: 'Enter a percentage.',
     valuesOf: ({ returns }) => returns,
     format: (value) => formatPercent(value),
     formatTick: (value) => formatPercent(value, 0),
-    figuresOf: (_, { returns, summary }, median) => [
+    figuresOf: ({ returns, summary }, median) => [
       formatPercent(median),
       formatPercent(summary.min),
       formatPercent(1 - shareAtLeast(returns, 0)),
@@ -50,19 +41,12 @@ const MEASURES = {
     heading: 'How much money do you end up with?',
     axisLabel: 'Final balance',
     unit: 1,
-    columns: ['Invested', 'Median', 'Worst'],
-    prefix: '$',
-    suffix: '',
-    inputLabel: 'Final balance in dollars',
-    error: 'Enter an amount of more than 0.',
+    // The summary already shows them.
+    columns: [],
     valuesOf: ({ runsByEndValue }) => runsByEndValue.map(({ endValue }) => endValue),
     format: formatMoney,
     formatTick: formatCompactMoney,
-    figuresOf: (scenario, { runsByEndValue }, median) => [
-      formatMoney(totalInvestment(scenario.settings())),
-      formatMoney(median),
-      formatMoney(runsByEndValue[0].endValue),
-    ],
+    figuresOf: () => [],
   },
 } satisfies Record<string, Measure>;
 
@@ -81,13 +65,14 @@ interface UsualValues {
  */
 @Component({
   selector: 'app-comparison-table',
+  imports: [GoalInput],
   templateUrl: './comparison-table.html',
   styleUrl: './comparison-table.scss',
 })
 export class ComparisonTable {
   readonly scenarios = input.required<readonly Scenario[]>();
-  /** The result whose probability is shown; must be of the same kind as `show`. */
-  readonly threshold = input.required<Threshold>();
+  /** The result that the user wants to achieve; must be of the same kind as `show`. */
+  readonly goal = input.required<Threshold>();
   readonly show = input<keyof typeof MEASURES>('annualizedReturn');
 
   private readonly theme = inject(Theme);
@@ -124,16 +109,12 @@ export class ComparisonTable {
     const colors = this.theme.chartPalette().series;
     const names = nameScenarios(this.scenarios());
     const { format, figuresOf } = this.measure();
-    const threshold = this.threshold().value();
     return this.results().map(({ scenario, outcome, values, median, usual }) => ({
       id: scenario.id,
       color: colors[scenario.colorSlot],
       isOutdated: scenario.isOutdated(),
       name: names.get(scenario),
-      figures: [
-        ...figuresOf(scenario, outcome, median),
-        threshold === undefined ? '–' : formatPercent(shareAtLeast(values, threshold)),
-      ],
+      figures: [...figuresOf(outcome, median), formatChance(values, this.goal())],
       medianPosition: this.position(median),
       line: this.span(usual.p10, usual.p90),
       bar: this.span(usual.p25, usual.p75),
@@ -142,16 +123,6 @@ export class ComparisonTable {
         `Middle 50%: ${format(usual.p25)} to ${format(usual.p75)}.`,
     }));
   });
-
-  protected enter(event: Event): void {
-    this.threshold().enter((event.target as HTMLInputElement).value);
-  }
-
-  /** Adds the thousands separators when the user is done; while typing, the cursor would jump. */
-  protected formatThreshold(): void {
-    const value = this.threshold().value();
-    if (value !== undefined) this.threshold().set(value);
-  }
 
   /** The distance from the start of the axis, as a percentage of its length. */
   private position(value: number): number {

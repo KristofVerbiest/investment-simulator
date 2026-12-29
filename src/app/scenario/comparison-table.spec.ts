@@ -42,15 +42,9 @@ describe('ComparisonTable', () => {
     input().dispatchEvent(new Event('input'));
     await fixture.whenStable();
   };
-  const showBalances = async () => {
-    fixture.componentRef.setInput('show', 'balance');
-    fixture.componentRef.setInput('threshold', createBalanceThreshold());
-    await fixture.whenStable();
-  };
-
   beforeEach(async () => {
     fixture = TestBed.createComponent(ComparisonTable);
-    fixture.componentRef.setInput('threshold', createReturnThreshold());
+    fixture.componentRef.setInput('goal', createReturnThreshold());
     fixture.componentRef.setInput('scenarios', [createScenario(1, 0), createScenario(2, 1)]);
     await fixture.whenStable();
   });
@@ -74,13 +68,15 @@ describe('ComparisonTable', () => {
     expect(parseFloat(second[2] ?? '')).toBeCloseTo(-20.3, 0);
   });
 
-  it('shows the investment, the median and the worst final balance', async () => {
-    await showBalances();
+  it('only shows the chance next to the bars of the final balances', async () => {
+    fixture.componentRef.setInput('show', 'balance');
+    fixture.componentRef.setInput('goal', createBalanceThreshold());
+    await fixture.whenStable();
     await enter('1200');
-    // 1.01^12 and 1.01^24; the worst period ends with the crash.
+    // 1.01^12 and 1.01^24.
     expect(rows()).toEqual([
-      ['1 year', '$1,000', '$1,127', '$563', '0.0%'],
-      ['2 years', '$1,000', '$1,270', '$635', '97.3%'],
+      ['1 year', '0.0%'],
+      ['2 years', '97.3%'],
     ]);
   });
 
@@ -90,17 +86,6 @@ describe('ComparisonTable', () => {
 
     await enter('abc');
     expect(rows().map((row) => row.at(-1))).toEqual(['–', '–']);
-    expect(input().getAttribute('aria-invalid')).toBe('true');
-    expect(fixture.nativeElement.textContent).toContain('Enter a percentage.');
-  });
-
-  it('adds thousands separators when the user is done', async () => {
-    await showBalances();
-    await enter('1250');
-    expect(input().value).toBe('1250');
-    input().dispatchEvent(new Event('blur'));
-    await fixture.whenStable();
-    expect(input().value).toBe('1,250');
   });
 
   it('describes the bars for screen readers', () => {

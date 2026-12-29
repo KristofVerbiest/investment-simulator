@@ -5,7 +5,7 @@
         <app-comparison-table
           show="balance"
           [scenarios]="store.scenarios()"
-          [threshold]="store.balanceThreshold"
+          [goal]="store.balanceThreshold"
         />
         <app-direct-comparison [scenarios]="store.scenarios()" />
       </div>
@@ -23,7 +23,7 @@
   <mat-tab label="Returns">
     <ng-template matTabContent>
       <div class="tab">
-        <app-comparison-table [scenarios]="store.scenarios()" [threshold]="store.returnThreshold" />
+        <app-comparison-table [scenarios]="store.scenarios()" [goal]="store.returnThreshold" />
         @if (haveDifferentTiming()) {
           <p class="notice">
             Be careful when you compare these returns: they only count money from the moment that
