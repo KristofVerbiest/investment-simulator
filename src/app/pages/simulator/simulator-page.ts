@@ -2,13 +2,14 @@ import { afterNextRender, Component, ElementRef, inject, Injector, viewChild } f
 import { MatButton } from '@angular/material/button';
 import { DataStatus } from '../../data/data-status';
 import { MarketData } from '../../data/market-data';
+import { PlanSummary } from '../../scenario/plan-summary';
 import { ScenarioStore } from '../../scenario/scenario-store';
 import { PlanList } from './plan-list';
-import { Results } from './results';
+import { ResultTabs } from './result-tabs';
 
 @Component({
   selector: 'app-simulator-page',
-  imports: [DataStatus, MatButton, PlanList, Results],
+  imports: [DataStatus, MatButton, PlanList, PlanSummary, ResultTabs],
   templateUrl: './simulator-page.html',
   styleUrl: './simulator-page.scss',
 })

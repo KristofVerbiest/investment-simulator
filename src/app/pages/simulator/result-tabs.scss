@@ -10,7 +10,12 @@ section {
   gap: 24px;
 }
 
+// The minimum is the height of the growth chart: if the page became shorter, it would jump when the
+// user opens another tab.
 .tab {
+  box-sizing: border-box;
+  align-content: start;
+  min-height: 450px;
   padding-top: 20px;
 }
 

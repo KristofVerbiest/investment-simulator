@@ -11,8 +11,9 @@
     <section #plans class="card" tabindex="-1" aria-label="Your simulations">
       <app-plan-list />
     </section>
-    <section class="card">
-      <app-results />
+    <section class="card results">
+      <app-plan-summary [scenarios]="store.scenarios()" />
+      <app-result-tabs />
     </section>
   } @else {
     <button matButton="filled" class="start" (click)="start()">Start a simulation</button>

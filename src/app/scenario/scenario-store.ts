@@ -28,8 +28,6 @@ export class ScenarioStore {
   /** The results that the user asks about; they are kept, like the scenarios. */
   readonly returnThreshold = createReturnThreshold();
   readonly balanceThreshold = createBalanceThreshold();
-  /** Whether the user asked for all details, instead of the summary only. */
-  readonly showsAllResults = signal(false);
 
   /** Adds a copy of the last scenario, so that only the differences have to be filled in. */
   add(): void {

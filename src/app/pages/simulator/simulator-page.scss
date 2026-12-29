@@ -7,6 +7,12 @@ section:focus {
   justify-self: start;
 }
 
+.results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
 :host {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
