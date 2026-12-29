@@ -13,6 +13,10 @@ const compactMoney = new Intl.NumberFormat(LOCALE, {
 });
 const month = new Intl.DateTimeFormat(LOCALE, { year: 'numeric', month: 'short', timeZone: 'UTC' });
 
+/** 1234.5 → 1,235, or 1,234.5 with at most 2 decimals */
+export const formatNumber = (value: number, maxDecimals = 0) =>
+  value.toLocaleString(LOCALE, { maximumFractionDigits: maxDecimals });
+
 /** 1234.5 → $1,235 */
 export const formatMoney = (value: number) => money.format(value);
 

@@ -2,7 +2,14 @@
   <mat-form-field appearance="outline" hideRequiredMarker>
     <mat-label>Start savings</mat-label>
     <span matTextPrefix>$&nbsp;</span>
-    <input matInput type="number" inputmode="decimal" [formField]="planForm.startSavings" />
+    <input
+      matInput
+      type="text"
+      inputmode="decimal"
+      autocomplete="off"
+      [formField]="planForm.startSavings"
+      (blur)="formatAmount('startSavings')"
+    />
     @for (error of planForm.startSavings().errors(); track error.kind) {
       <mat-error>{{ error.message }}</mat-error>
     }
@@ -11,7 +18,14 @@
   <mat-form-field appearance="outline" hideRequiredMarker>
     <mat-label>Monthly savings</mat-label>
     <span matTextPrefix>$&nbsp;</span>
-    <input matInput type="number" inputmode="decimal" [formField]="planForm.monthlySavings" />
+    <input
+      matInput
+      type="text"
+      inputmode="decimal"
+      autocomplete="off"
+      [formField]="planForm.monthlySavings"
+      (blur)="formatAmount('monthlySavings')"
+    />
     @for (error of planForm.monthlySavings().errors(); track error.kind) {
       <mat-error>{{ error.message }}</mat-error>
     }

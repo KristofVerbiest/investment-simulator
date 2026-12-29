@@ -2,7 +2,7 @@ import { Component, computed, inject, input, model } from '@angular/core';
 import { ChartFigure, FigureTable } from '../charts/chart-figure';
 import { axisStyle, tooltipContent, tooltipStyle } from '../charts/chart-options';
 import { EChartsOption } from '../charts/echarts';
-import { formatPercent } from '../core/format';
+import { formatNumber, formatPercent } from '../core/format';
 import { Theme } from '../core/theme';
 import { HistogramBin, shareAtLeast } from '../domain/statistics';
 import { ReturnRange, Scenario } from './scenario';
@@ -121,7 +121,7 @@ export class HistogramChart {
     rows: this.bins().map((bin) => [
       this.describe(bin),
       formatPercent(this.shareOf(bin)),
-      String(bin.count),
+      formatNumber(bin.count),
     ]),
   }));
 

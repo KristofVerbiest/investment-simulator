@@ -1,4 +1,6 @@
 import { Component, computed, input, signal } from '@angular/core';
+import { formatNumber } from '../../core/format';
+import { parseAmount, parseNumber } from '../../core/parse';
 import { answerProbability, ProbabilityQuestion } from '../../domain/probability';
 import { Outcome } from '../../scenario/scenario';
 
@@ -37,7 +39,7 @@ export class ProbabilityCalculator {
     const answer = this.answer();
     return {
       probability: answer ? (answer.probability * 100).toFixed(0) : '',
-      balance: answer?.balance?.toFixed(0) ?? '',
+      balance: answer?.balance === undefined ? '' : formatNumber(answer.balance),
       annualizedReturn:
         answer?.annualizedReturn === undefined ? '' : (answer.annualizedReturn * 100).toFixed(2),
       [field]: text,
@@ -65,6 +67,13 @@ export class ProbabilityCalculator {
   protected enter(field: Field, event: Event): void {
     this.entered.set({ field, text: (event.target as HTMLInputElement).value });
   }
+
+  /** Adds the thousands separators when the user is done; while typing, the cursor would jump. */
+  protected formatBalance(): void {
+    const question = this.question();
+    if (question?.given !== 'balance') return;
+    this.entered.set({ field: 'balance', text: formatNumber(question.value, 2) });
+  }
 }
 
 function parseQuestion(given: Field, text: string): ProbabilityQuestion | undefined {
@@ -77,23 +86,4 @@ function parseQuestion(given: Field, text: string): ProbabilityQuestion | undefi
     case 'annualizedReturn':
       return Number.isFinite(value) ? { given, value: value / 100 } : undefined;
   }
-}
-
-/** Accepts both decimal separators: 7.5 or 7,5. */
-export function parseNumber(text: string): number {
-  const trimmed = text.trim();
-  return trimmed === '' ? NaN : Number(trimmed.replace(',', '.'));
-}
-
-/**
- * Also accepts thousands separators: 1,500 or 1.500 or 1,250.50. A single separator that is followed
- * by three digits is read as a thousands separator, so this isn't suitable for percentages.
- */
-export function parseAmount(text: string): number {
-  const grouped = /^([1-9]\d{0,2}(?:([.,\s])\d{3})(?:\2\d{3})*)(?:(?!\2)[.,](\d+))?$/.exec(
-    text.trim(),
-  );
-  if (!grouped) return parseNumber(text);
-  const [, whole, , decimals = '0'] = grouped;
-  return Number(`${whole.replace(/[.,\s]/g, '')}.${decimals}`);
 }

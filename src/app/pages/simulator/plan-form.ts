@@ -1,18 +1,20 @@
 import { Component, computed, effect, input, linkedSignal, untracked } from '@angular/core';
-import { form, FormField, max, min, required, validate } from '@angular/forms/signals';
+import { form, FormField, max, min, required, SchemaPath, validate } from '@angular/forms/signals';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatError, MatFormField, MatLabel, MatPrefix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
+import { formatNumber } from '../../core/format';
+import { parseAmount } from '../../core/parse';
 import { Scenario } from '../../scenario/scenario';
 
 export const MAX_HORIZON_YEARS = 40;
 
-/** The values as they are being edited; an empty field is null. */
+/** The values as they are being edited. Amounts are text, to be able to show thousands separators. */
 interface PlanFormModel {
   withDividends: boolean;
   afterInflation: boolean;
-  startSavings: number | null;
-  monthlySavings: number | null;
+  startSavings: string;
+  monthlySavings: string;
   horizonYears: number | null;
 }
 
@@ -31,20 +33,24 @@ export class PlanForm {
     const { withDividends, afterInflation, startSavings, monthlySavings, horizonYears } = untracked(
       scenario.settings,
     );
-    return { withDividends, afterInflation, startSavings, monthlySavings, horizonYears };
+    return {
+      withDividends,
+      afterInflation,
+      startSavings: formatNumber(startSavings, 2),
+      monthlySavings: formatNumber(monthlySavings, 2),
+      horizonYears,
+    };
   });
 
   protected readonly planForm = form(this.model, (path) => {
-    required(path.startSavings, { message: 'Enter an amount.' });
-    min(path.startSavings, 0, { message: "The amount can't be negative." });
+    validateAmount(path.startSavings);
     validate(path.startSavings, ({ value, valueOf }) =>
-      value() === 0 && !valueOf(path.monthlySavings)
+      parseAmount(value()) === 0 && parseAmount(valueOf(path.monthlySavings)) === 0
         ? { kind: 'nothingInvested', message: 'Invest more than 0.' }
         : undefined,
     );
 
-    required(path.monthlySavings, { message: 'Enter an amount.' });
-    min(path.monthlySavings, 0, { message: "The amount can't be negative." });
+    validateAmount(path.monthlySavings);
 
     required(path.horizonYears, { message: 'Enter a number of years.' });
     min(path.horizonYears, 1, { message: 'At least 1 year.' });
@@ -62,16 +68,30 @@ export class PlanForm {
     effect(() => {
       const { withDividends, afterInflation, startSavings, monthlySavings, horizonYears } =
         this.model();
-      if (!this.isValid()) return;
-      if (startSavings === null || monthlySavings === null || horizonYears === null) return;
+      if (!this.isValid() || horizonYears === null) return;
 
       this.scenario().settings.set({
         withDividends,
         afterInflation,
-        startSavings,
-        monthlySavings,
+        startSavings: parseAmount(startSavings),
+        monthlySavings: parseAmount(monthlySavings),
         horizonYears,
       });
     });
   }
+
+  /** Adds the thousands separators when the user is done; while typing, the cursor would jump. */
+  protected formatAmount(field: 'startSavings' | 'monthlySavings'): void {
+    const amount = parseAmount(this.model()[field]);
+    if (!Number.isFinite(amount)) return;
+    this.model.update((model) => ({ ...model, [field]: formatNumber(amount, 2) }));
+  }
+}
+
+function validateAmount(path: SchemaPath<string>): void {
+  validate(path, ({ value }) => {
+    const amount = parseAmount(value());
+    if (!Number.isFinite(amount)) return { kind: 'amount', message: 'Enter an amount.' };
+    return amount < 0 ? { kind: 'negative', message: "The amount can't be negative." } : undefined;
+  });
 }

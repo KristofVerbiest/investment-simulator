@@ -2,7 +2,7 @@ import { Component, computed, inject, input, model, output } from '@angular/core
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
-import { formatMonth, formatPercent } from '../../core/format';
+import { formatMonth, formatNumber, formatPercent } from '../../core/format';
 import { Theme } from '../../core/theme';
 import { shareAtLeast } from '../../domain/statistics';
 import { BalanceChart } from '../../scenario/balance-chart';
@@ -42,7 +42,7 @@ export class ScenarioCard {
     const runs = this.scenario().outcome()?.runs ?? [];
     if (runs.length === 0) return '';
     const [first, last] = [runs[0], runs[runs.length - 1]].map((run) => formatMonth(run.beginDate));
-    return `Based on ${runs.length} simulations, starting every month from ${first} to ${last}.`;
+    return `Based on ${formatNumber(runs.length)} simulations, starting every month from ${first} to ${last}.`;
   });
 
   protected readonly figures = computed(() => {

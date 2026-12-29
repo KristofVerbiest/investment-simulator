@@ -11,7 +11,7 @@
     />%
   </span>
   probability of ending with at least
-  <span class="value">
+  <span class="value balance">
     $<input
       type="text"
       inputmode="decimal"
@@ -19,6 +19,7 @@
       [value]="texts().balance"
       [attr.aria-invalid]="invalidField() === 'balance'"
       (input)="enter('balance', $event)"
+      (blur)="formatBalance()"
     />
   </span>
   and an annualized return of at least

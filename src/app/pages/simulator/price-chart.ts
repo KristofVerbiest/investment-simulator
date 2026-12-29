@@ -9,7 +9,7 @@ import {
   zoomBehavior,
 } from '../../charts/chart-options';
 import { EChartsOption } from '../../charts/echarts';
-import { formatMonth } from '../../core/format';
+import { formatMonth, formatNumber } from '../../core/format';
 import { Theme } from '../../core/theme';
 import { DataSet, MarketData } from '../../data/market-data';
 import { MS_PER_DAY } from '../../domain/sample';
@@ -17,7 +17,6 @@ import { MS_PER_DAY } from '../../domain/sample';
 /** A dashed line of 16 by 3 pixels, the size of the other legend icons. */
 const DASHED_ICON = 'path://M0,0h6v3h-6zM10,0h6v3h-6z';
 
-const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 const axisFormat = new Intl.NumberFormat('en-US', { notation: 'compact' });
 
 /** The historical data that the simulations are based on. */
@@ -98,7 +97,7 @@ export class PriceChart {
             items.map(({ seriesName = '', seriesIndex = 0, value }) => ({
               color: colorOf(dataSets[seriesIndex]),
               label: seriesName,
-              value: numberFormat.format((value as [number, number])[1]),
+              value: formatNumber((value as [number, number])[1]),
             })),
           );
         },
@@ -147,7 +146,7 @@ export class PriceChart {
       columns: ['Date', ...dataSets.map(({ name }) => name)],
       rows: [...(lastSamples[0]?.entries() ?? [])].map(([year, { date }]) => [
         formatMonth(date),
-        ...lastSamples.map((byYear) => numberFormat.format(byYear.get(year)?.value ?? NaN)),
+        ...lastSamples.map((byYear) => formatNumber(byYear.get(year)?.value ?? NaN)),
       ]),
     };
   });

@@ -65,6 +65,30 @@ describe('PlanForm', () => {
     expect(scenario.settings().horizonYears).toBe(10);
   });
 
+  it('shows amounts with thousands separators', async () => {
+    const amounts = () =>
+      [...(fixture.nativeElement as HTMLElement).querySelectorAll('input')]
+        .slice(0, 2)
+        .map(({ value }) => value);
+    expect(amounts()).toEqual(['1,000', '100']);
+
+    await enter(0, '60000');
+    await enter(1, '1,250.5');
+    expect(amounts()).toEqual(['60,000', '1,250.5']);
+    expect(scenario.settings()).toMatchObject({ startSavings: 60_000, monthlySavings: 1250.5 });
+  });
+
+  it.each([
+    ['', 'Enter an amount.'],
+    ['abc', 'Enter an amount.'],
+    ['-1,500', "The amount can't be negative."],
+  ])('rejects an amount of "%s"', async (text, message) => {
+    await enter(0, text);
+    expect(fixture.componentInstance.isValid()).toBe(false);
+    expect(fixture.nativeElement.textContent).toContain(message);
+    expect(scenario.settings().startSavings).toBe(1000);
+  });
+
   it('requires that something is invested', async () => {
     await enter(0, '0');
     expect(fixture.componentInstance.isValid()).toBe(true);
