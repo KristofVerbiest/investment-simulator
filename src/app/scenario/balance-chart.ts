@@ -1,6 +1,12 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { ChartFigure, FigureTable } from '../charts/chart-figure';
-import { axisStyle, tooltipContent, TooltipRow, tooltipStyle } from '../charts/chart-options';
+import {
+  axisStyle,
+  axisTicks,
+  tooltipContent,
+  TooltipRow,
+  tooltipStyle,
+} from '../charts/chart-options';
 import { EChartsOption } from '../charts/echarts';
 import { formatCompactMoney, formatMoney, formatYears } from '../core/format';
 import { Theme } from '../core/theme';
@@ -72,17 +78,16 @@ export class BalanceChart {
     const months = Array.from(byLength[0].balances[0], (_, month) => month);
     const years = (months.length - 1) / 12;
     const monthsPerLabel = 12 * (years <= 10 ? 1 : years <= 20 ? 2 : 5);
-    const highest = Math.max(
-      ...items.map((item) => Math.max(...item.balances[MEDIAN])),
-      ...balances[HIGHEST],
-    );
+    // The scale covers the spread of every scenario, so that it doesn't change with the selection.
+    const ticks = axisTicks(items.map((item) => Math.max(...item.balances[HIGHEST])));
+    const highest = ticks[ticks.length - 1];
     const formatAxis = highest >= 10_000 ? formatCompactMoney : formatMoney;
     // Halfway the chart, the labels would be on top of the lines of the longer scenarios.
     const hasLabels = balances[0].length === months.length;
 
     return {
       animation: false,
-      grid: { left: 60, right: hasLabels ? 104 : 16, top: 12, bottom: 44 },
+      grid: { left: 60, right: 104, top: 12, bottom: 44 },
       tooltip: {
         ...tooltipStyle(palette),
         formatter: (params) => {
@@ -117,6 +122,8 @@ export class BalanceChart {
       yAxis: {
         ...axisStyle(palette),
         type: 'value',
+        max: highest,
+        interval: ticks[1],
         axisLabel: { ...axisStyle(palette).axisLabel, formatter: formatAxis },
       },
       series: [

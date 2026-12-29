@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Chart } from '../charts/chart';
 import { Component, input } from '@angular/core';
+import { EChartsOption } from '../charts/echarts';
+import { By } from '@angular/platform-browser';
 import { ChartFigure } from '../charts/chart-figure';
 import { MarketData } from '../data/market-data';
 import { Sample } from '../domain/sample';
@@ -57,6 +59,26 @@ describe('BalanceChart', () => {
   it('shows all medians, also when the horizons differ', async () => {
     await show(createScenario(1000, 1, 0), createScenario(500, 2, 1));
     expect(texts('tbody tr:last-child td')).toEqual(['2', '–', '–', '–', '$500']);
+  });
+
+  it('keeps the same scale when another scenario is selected', async () => {
+    fixture.componentRef.setInput('scenarios', [
+      createScenario(1000, 1, 0),
+      createScenario(5000, 2, 1),
+    ]);
+    await fixture.whenStable();
+    const scale = () => {
+      const chart = fixture.debugElement.query(By.directive(FakeChart));
+      const { grid, yAxis } = (chart.componentInstance as FakeChart).option() as EChartsOption;
+      const { max, interval } = yAxis as { max: number; interval: number };
+      return { grid, max, interval };
+    };
+    const before = scale();
+    expect(before).toMatchObject({ max: 5000, interval: 1000 });
+
+    element().querySelectorAll<HTMLButtonElement>('.legend button')[1].click();
+    await fixture.whenStable();
+    expect(scale()).toEqual(before);
   });
 
   it('shows the spread of the scenario that was clicked, or else of the first one', async () => {

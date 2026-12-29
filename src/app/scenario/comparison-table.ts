@@ -1,4 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
+import { axisTicks } from '../charts/chart-options';
 import { formatCompactMoney, formatMoney, formatPercent } from '../core/format';
 import { Theme } from '../core/theme';
 import { totalInvestment } from '../domain/simulation';
@@ -6,8 +7,6 @@ import { percentile, shareAtLeast, summarize } from '../domain/statistics';
 import { Outcome, Scenario } from './scenario';
 import { nameScenarios } from './scenario-names';
 import { Threshold } from './threshold';
-
-const MAX_TICK_INTERVALS = 6;
 
 /** What is compared, and how it's shown. */
 interface Measure {
@@ -171,23 +170,4 @@ function usualValues(values: readonly number[]): UsualValues {
   const sorted = [...values].sort((a, b) => a - b);
   const [p10, p25, p75, p90] = [10, 25, 75, 90].map((percentage) => percentile(sorted, percentage));
   return { p10, p25, p75, p90 };
-}
-
-/**
- * Round, whole numbers at equal distances, that include 0 and cover all values. The distance is 1, 2
- * or 5, or one of those numbers followed by zeros.
- */
-export function axisTicks(values: readonly number[]): number[] {
-  const min = Math.min(0, ...values);
-  const max = Math.max(0, ...values);
-  for (let power = 1; ; power *= 10) {
-    for (const step of [power, 2 * power, 5 * power]) {
-      const first = Math.floor(min / step);
-      // At least one interval, also when all values are 0.
-      const last = Math.max(Math.ceil(max / step), first + 1);
-      if (last - first <= MAX_TICK_INTERVALS) {
-        return Array.from({ length: last - first + 1 }, (_, index) => (first + index) * step);
-      }
-    }
-  }
 }
