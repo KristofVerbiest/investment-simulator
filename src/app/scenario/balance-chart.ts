@@ -28,7 +28,7 @@ const [LOWEST, MEDIAN, HIGHEST] = [10, 50, 90].map((percentile) => PERCENTILES.i
 
 /**
  * How the portfolio balance evolves during the investment. Shows the median of every scenario, but
- * the spread between the bad and the good periods of only one: several areas would be unreadable.
+ * the spread between the bad and the good periods of at most one: several areas would be unreadable.
  */
 @Component({
   selector: 'app-balance-chart',
@@ -62,17 +62,18 @@ export class BalanceChart {
 
   /** The scenario whose spread the user wants to see. */
   protected readonly chosen = signal<Scenario | undefined>(undefined);
-  protected readonly selected = computed(
-    () => this.items().find(({ scenario }) => scenario === this.chosen()) ?? this.items().at(0),
-  );
+  /** A single scenario always shows its spread. */
+  protected readonly selected = computed(() => {
+    const items = this.items();
+    return items.length === 1 ? items[0] : items.find(({ scenario }) => scenario === this.chosen());
+  });
 
   protected readonly option = computed<EChartsOption>(() => {
     const palette = this.theme.chartPalette();
     const items = this.items();
     const selected = this.selected();
-    if (!selected) return {};
+    if (items.length === 0) return {};
 
-    const { balances, color } = selected;
     // The longest one comes first, because the tooltip looks up the month in the first line.
     const byLength = [...items].sort((a, b) => b.balances[0].length - a.balances[0].length);
     const months = Array.from(byLength[0].balances[0], (_, month) => month);
@@ -82,8 +83,6 @@ export class BalanceChart {
     const ticks = axisTicks(items.map((item) => Math.max(...item.balances[HIGHEST])));
     const highest = ticks[ticks.length - 1];
     const formatAxis = highest >= 10_000 ? formatCompactMoney : formatMoney;
-    // Halfway the chart, the labels would be on top of the lines of the longer scenarios.
-    const hasLabels = balances[0].length === months.length;
 
     return {
       animation: false,
@@ -96,9 +95,9 @@ export class BalanceChart {
             `After ${describeDuration(month)}`,
             items.length === 1
               ? TOOLTIP_PERCENTILES.map((percentile) => ({
-                  color,
+                  color: items[0].color,
                   label: LABELS.get(percentile) ?? `${percentile}th percentile`,
-                  value: formatMoney(balances[PERCENTILES.indexOf(percentile)][month]),
+                  value: formatMoney(items[0].balances[PERCENTILES.indexOf(percentile)][month]),
                 }))
               : items.flatMap((item) => this.describeMonth(item, month)),
           );
@@ -135,29 +134,10 @@ export class BalanceChart {
           z: item === selected ? 4 : 3,
           data: Array.from(item.balances[MEDIAN]),
         })),
-        // The areas are stacked on top of the lowest percentile, which itself is invisible.
-        ...PERCENTILES.map((_, index) => ({
-          type: 'line' as const,
-          stack: 'percentiles',
-          silent: true,
-          symbol: 'none',
-          color,
-          lineStyle: { opacity: 0 },
-          areaStyle: { opacity: index === 0 ? 0 : BAND_OPACITIES[index - 1] },
-          data: Array.from(balances[index], (balance, month) =>
-            index === 0 ? balance : balance - balances[index - 1][month],
-          ),
-        })),
-        // Invisible lines, that only hold the labels.
-        ...[...LABELS].map(([percentile, label]) => ({
-          type: 'line' as const,
-          silent: true,
-          symbol: 'none',
-          color,
-          lineStyle: { opacity: 0 },
-          endLabel: { show: hasLabels, formatter: label, color: palette.mutedInk, fontSize: 12 },
-          data: Array.from(balances[PERCENTILES.indexOf(percentile)]),
-        })),
+        // Halfway the chart, the labels would be on top of the lines of the longer scenarios.
+        ...(selected
+          ? spreadSeries(selected, selected.balances[0].length === months.length, palette.mutedInk)
+          : []),
       ],
     };
   });
@@ -191,6 +171,11 @@ export class BalanceChart {
     };
   });
 
+  /** Shows the spread of the scenario, or hides it if it's already shown. */
+  protected toggle(scenario: Scenario): void {
+    this.chosen.update((chosen) => (chosen === scenario ? undefined : scenario));
+  }
+
   /** The median, and also the spread if it's shown. Empty if the investment has already ended. */
   private describeMonth(
     item: { scenario: Scenario; name: string; color: string; balances: readonly Float64Array[] },
@@ -217,6 +202,38 @@ export class BalanceChart {
     }
     return balances;
   }
+}
+
+/** The areas between the percentiles, and their labels. */
+function spreadSeries(
+  { color, balances }: { color: string; balances: readonly Float64Array[] },
+  hasLabels: boolean,
+  labelColor: string,
+) {
+  const hiddenLine = {
+    type: 'line' as const,
+    silent: true,
+    symbol: 'none',
+    color,
+    lineStyle: { opacity: 0 },
+  };
+  return [
+    // The areas are stacked on top of the lowest percentile, which itself is invisible.
+    ...PERCENTILES.map((_, index) => ({
+      ...hiddenLine,
+      stack: 'percentiles',
+      areaStyle: { opacity: index === 0 ? 0 : BAND_OPACITIES[index - 1] },
+      data: Array.from(balances[index], (balance, month) =>
+        index === 0 ? balance : balance - balances[index - 1][month],
+      ),
+    })),
+    // Invisible lines, that only hold the labels.
+    ...[...LABELS].map(([percentile, label]) => ({
+      ...hiddenLine,
+      endLabel: { show: hasLabels, formatter: label, color: labelColor, fontSize: 12 },
+      data: Array.from(balances[PERCENTILES.indexOf(percentile)]),
+    })),
+  ];
 }
 
 function describeDuration(months: number): string {

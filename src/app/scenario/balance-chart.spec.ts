@@ -58,7 +58,7 @@ describe('BalanceChart', () => {
 
   it('shows all medians, also when the horizons differ', async () => {
     await show(createScenario(1000, 1, 0), createScenario(500, 2, 1));
-    expect(texts('tbody tr:last-child td')).toEqual(['2', '–', '–', '–', '$500']);
+    expect(texts('tbody tr:last-child td')).toEqual(['2', '–', '$500']);
   });
 
   it('keeps the same scale when another scenario is selected', async () => {
@@ -81,15 +81,22 @@ describe('BalanceChart', () => {
     expect(scale()).toEqual(before);
   });
 
-  it('shows the spread of the scenario that was clicked, or else of the first one', async () => {
+  it('only shows the spread of the scenario that was clicked', async () => {
     const [first, second] = [createScenario(1000, 1, 0), createScenario(500, 2, 1)];
     await show(first, second);
-    expect(texts('.legend [aria-pressed=true]')).toEqual(['Lump sum of $1,000, 1 year']);
+    const click = async () => {
+      element().querySelectorAll<HTMLButtonElement>('.legend button')[1].click();
+      await fixture.whenStable();
+    };
+    expect(texts('.legend [aria-pressed=true]')).toEqual([]);
+    expect(texts('thead th')).toHaveLength(3);
 
-    element().querySelectorAll<HTMLButtonElement>('.legend button')[1].click();
-    await fixture.whenStable();
+    await click();
     expect(texts('.legend [aria-pressed=true]')).toEqual(['Lump sum of $500, 2 years']);
     expect(texts('thead th').at(-1)).toBe('90th percentile');
+
+    await click();
+    expect(texts('.legend [aria-pressed=true]')).toEqual([]);
 
     fixture.componentRef.setInput('scenarios', [first]);
     await fixture.whenStable();
