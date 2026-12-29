@@ -56,11 +56,11 @@ describe('HistogramChart', () => {
     expect(fixture.componentInstance.threshold()).toBe(0.03);
   });
 
-  it('splits the final balances by the threshold', async () => {
+  it('can leave out the shares', async () => {
+    fixture.componentRef.setInput('showShares', false);
+    fixture.componentRef.setInput('hint', 'Click to change your goal.');
     await show('balance', 1500);
-    expect(text()).toContain(
-      '25% of the simulations ended with less than $1,500, 75% ended with $1,500 or more.',
-    );
+    expect(text()?.trim()).toBe('Click to change your goal.');
   });
 
   it('moves the threshold to the edge of a bar of $100', async () => {

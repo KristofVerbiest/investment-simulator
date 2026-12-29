@@ -18,9 +18,6 @@ const BAR_GAP = 2;
 /** What is counted, and how it's shown. */
 interface Kind {
   readonly name: string;
-  /** For the sentence "10% of the simulations returned less than 5% a year". */
-  readonly verb: string;
-  readonly suffix: string;
   /** The number of units on the axis for a value of 1. */
   readonly scale: number;
   readonly valuesOf: (outcome: Outcome) => readonly number[];
@@ -34,8 +31,6 @@ const endValuesOf = ({ runsByEndValue }: Outcome) => runsByEndValue.map(({ endVa
 const KINDS = {
   annualizedReturn: {
     name: 'Annualized return',
-    verb: 'returned',
-    suffix: ' a year',
     scale: 100,
     valuesOf: ({ returns }) => returns,
     binsOf: ({ histogram }) => histogram,
@@ -44,8 +39,6 @@ const KINDS = {
   },
   balance: {
     name: 'Final balance',
-    verb: 'ended with',
-    suffix: '',
     scale: 1,
     valuesOf: endValuesOf,
     binsOf: (outcome) => moneyHistogram(endValuesOf(outcome)),
@@ -69,12 +62,11 @@ const KINDS = {
       [height]="height()"
       (xSelected)="moveThreshold($event)"
     >
-      {{ percent(shares().below) }} of the simulations {{ texts().verb }} less than
-      {{ thresholdLabel() }}{{ texts().suffix }}, {{ percent(shares().above) }} {{ texts().verb }}
-      {{ thresholdLabel() }} or more.
-      @if (showHint()) {
-        Click in the chart to move the line.
+      @if (showShares()) {
+        {{ percent(shares().below) }} of the simulations returned less than {{ thresholdLabel() }} a
+        year, {{ percent(shares().above) }} returned {{ thresholdLabel() }} or more.
       }
+      {{ hint() }}
       <ng-content select="[figureLegend]" ngProjectAs="[figureLegend]" />
     </app-chart-figure>
   `,
@@ -87,24 +79,25 @@ export class HistogramChart {
   readonly threshold = model(0);
   readonly heading = input('How often did each return occur?');
   readonly height = input(240);
-  readonly showHint = input(true);
+  /** What a click in the chart does; empty if that isn't useful. */
+  readonly hint = input('Click in the chart to move the line.');
+  /** Mentions how many returns are below and above the threshold. Not available for balances. */
+  readonly showShares = input(true);
   /** The share (0-1) that must fit in the chart, to give several histograms the same height. */
   readonly highestShare = input<number>();
 
   private readonly theme = inject(Theme);
-  protected readonly texts = computed<Kind>(() => KINDS[this.show()]);
+  private readonly kind = computed<Kind>(() => KINDS[this.show()]);
   private readonly values = computed(() => {
     const outcome = this.scenario().outcome();
-    return outcome ? this.texts().valuesOf(outcome) : [];
+    return outcome ? this.kind().valuesOf(outcome) : [];
   });
   private readonly bins = computed(() => {
     const outcome = this.scenario().outcome();
-    return outcome ? this.texts().binsOf(outcome) : [];
+    return outcome ? this.kind().binsOf(outcome) : [];
   });
 
-  protected readonly thresholdLabel = computed(() =>
-    this.texts().formatThreshold(this.threshold()),
-  );
+  protected readonly thresholdLabel = computed(() => this.kind().formatThreshold(this.threshold()));
 
   protected readonly shares = computed(() => {
     const above = shareAtLeast(this.values(), this.threshold());
@@ -140,7 +133,7 @@ export class HistogramChart {
     const color = palette.series[this.scenario().colorSlot];
     const threshold = this.threshold();
     const bins = this.bins();
-    const { scale, name } = this.texts();
+    const { scale, name } = this.kind();
     const { min, max, interval, format, showsEnds } = this.axis();
     const highestShare = this.highestShare();
     // A multiple of 3, to divide the axis in three round intervals.
@@ -215,7 +208,7 @@ export class HistogramChart {
   });
 
   protected readonly table = computed<FigureTable>(() => ({
-    columns: [this.texts().name, 'Share of the simulations', 'Number of simulations'],
+    columns: [this.kind().name, 'Share of the simulations', 'Number of simulations'],
     rows: this.bins().map((bin) => [
       this.describe(bin),
       formatPercent(this.shareOf(bin)),
@@ -239,7 +232,7 @@ export class HistogramChart {
   }
 
   private describe({ from, to }: HistogramBin): string {
-    const { formatEdge } = this.texts();
+    const { formatEdge } = this.kind();
     return `${formatEdge(from)} to ${formatEdge(to)}`;
   }
 

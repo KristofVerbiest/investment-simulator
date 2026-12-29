@@ -21,6 +21,8 @@
             [class.outdated]="scenario.isOutdated()"
             heading="How often did each final balance occur?"
             [scenario]="scenario"
+            [showShares]="false"
+            hint="Click in the chart to change your goal."
             [threshold]="store.balanceThreshold.lastValidValue()"
             (thresholdChange)="store.balanceThreshold.set($event)"
           >
@@ -57,6 +59,8 @@
             [class.outdated]="scenario.isOutdated()"
             heading="How often did each return occur?"
             [scenario]="scenario"
+            [showShares]="false"
+            hint="Click in the chart to change your goal."
             [range]="store.returnRange()"
             [highestShare]="highestShare()"
             [threshold]="store.returnThreshold.lastValidValue()"
