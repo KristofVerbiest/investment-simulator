@@ -65,11 +65,40 @@
     </li>
     <li>
       <strong>How the return depends on the timing</strong> shows which periods were good and which
-      were bad. It zooms together with the historical data below it.
+      were bad. Use the slider to zoom in.
     </li>
     <li>Every chart can also be shown as a table.</li>
   </ul>
 
+  <h2>The data</h2>
+  <p>
+    The simulations are based on the S&amp;P 500 index, which follows the largest companies in the
+    US. The chart shows the four versions of the data that a simulation can use: with or without
+    dividends, and with or without an adjustment for inflation. The values are index points, not
+    dollars.
+  </p>
+  <p>
+    <strong>Watch out: the scale is logarithmic.</strong> Every horizontal line is ten times as high
+    as the one below it, so the same distance is always the same change in percent. That makes it
+    possible to compare the growth in 1900 with the growth today, but it also makes big changes look
+    small. The dip after 1929, for example, was a drop in price of about 85%.
+  </p>
+</article>
+
+@if (marketData.dataSets()) {
+  <!-- The chart library is much larger than the rest of this page. -->
+  @defer (on viewport) {
+    <section class="card">
+      <app-price-chart />
+    </section>
+  } @placeholder {
+    <div class="card placeholder"></div>
+  }
+} @else {
+  <app-data-status />
+}
+
+<article class="prose">
   <h2>Keep in mind</h2>
   <ul>
     <li>Results from the past don't guarantee anything about the future.</li>

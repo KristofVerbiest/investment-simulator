@@ -25,9 +25,3 @@
   align-items: center;
   color: var(--app-muted);
 }
-
-.history {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 32px;
-}

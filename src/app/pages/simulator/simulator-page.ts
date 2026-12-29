@@ -5,12 +5,11 @@ import { DataStatus } from '../../data/data-status';
 import { MarketData } from '../../data/market-data';
 import { ReturnsChart } from '../../scenario/returns-chart';
 import { ScenarioStore } from '../../scenario/scenario-store';
-import { PriceChart } from './price-chart';
 import { ScenarioCard } from './scenario-card';
 
 @Component({
   selector: 'app-simulator-page',
-  imports: [DataStatus, MatButton, MatIcon, PriceChart, ReturnsChart, ScenarioCard],
+  imports: [DataStatus, MatButton, MatIcon, ReturnsChart, ScenarioCard],
   templateUrl: './simulator-page.html',
   styleUrl: './simulator-page.scss',
 })

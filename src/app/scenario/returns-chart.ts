@@ -22,16 +22,13 @@ const DASH_LENGTH = 10;
   selector: 'app-returns-chart',
   imports: [ChartFigure],
   template: `
-    <app-chart-figure
-      [heading]="heading()"
-      [option]="option()"
-      [table]="table"
-      [height]="height()"
-      [group]="group()"
-    >
+    <app-chart-figure [heading]="heading()" [option]="option()" [table]="table" [height]="height()">
       The annualized return of every simulated period, by the date on which that period ended.
       @if (hasSharedLines()) {
         Simulations with the same returns share one line with alternating colors.
+      }
+      @if (showSlider()) {
+        Drag to scroll; zoom with the slider or with Ctrl + mouse wheel.
       }
     </app-chart-figure>
   `,
@@ -40,8 +37,7 @@ export class ReturnsChart {
   readonly scenarios = input.required<readonly Scenario[]>();
   readonly heading = input('How the return depends on the timing');
   readonly height = input(280);
-  /** Charts in the same group are zoomed and scrolled together. */
-  readonly group = input<string>();
+  readonly showSlider = input(false);
 
   private readonly theme = inject(Theme);
   private readonly marketData = inject(MarketData);
@@ -70,17 +66,18 @@ export class ReturnsChart {
     const samples = this.marketData.dataSets()?.[0].monthlySamples ?? [];
     const series = this.series();
     const hasLegend = series.length > 1;
+    const showSlider = this.showSlider();
 
     return {
       useUTC: true,
       animation: false,
-      grid: { left: 52, right: 16, top: hasLegend ? 36 : 12, bottom: 28 },
+      grid: { left: 52, right: 16, top: hasLegend ? 36 : 12, bottom: showSlider ? 64 : 28 },
       legend: {
         ...legendStyle(palette),
         show: hasLegend,
         formatter: (id) => series.find((item) => item.id === id)?.name ?? '',
       },
-      dataZoom: zoomBehavior(palette, { showSlider: false }),
+      dataZoom: zoomBehavior(palette, { showSlider }),
       tooltip: {
         ...tooltipStyle(palette),
         formatter: (params) => {

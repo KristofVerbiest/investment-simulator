@@ -21,6 +21,6 @@ use([
   TooltipComponent,
 ]);
 
-export { connect, init } from 'echarts/core';
+export { init } from 'echarts/core';
 export type { ECharts } from 'echarts/core';
 export type { EChartsOption } from 'echarts';

@@ -25,7 +25,6 @@ export class ChartFigure {
   /** Passed as a signal, because it's only needed when the user asks for the table. */
   readonly table = input.required<Signal<FigureTable>>();
   readonly height = input(280);
-  readonly group = input<string>();
   readonly xSelected = output<number>();
 
   protected readonly isTableShown = signal(false);

@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, viewChild } from '@angular/core';
+import { Component, computed, inject, viewChild } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { ChartFigure, FigureTable } from '../../charts/chart-figure';
 import {
@@ -25,16 +25,13 @@ const axisFormat = new Intl.NumberFormat('en-US', { notation: 'compact' });
   imports: [ChartFigure, MatButton],
   template: `
     <app-chart-figure
-      heading="Historical data"
+      heading="Historical data, on a logarithmic scale"
       [option]="option()"
       [table]="table"
       [height]="320"
-      [group]="group()"
     >
-      The S&amp;P 500 index follows the largest companies in the US. The values from before 1957
-      come from its predecessors. All values are monthly averages. The scale is logarithmic: the
-      same distance is always the same change in percent. Drag to scroll; zoom with the slider or
-      with Ctrl + mouse wheel.
+      Every horizontal line is ten times as high as the one below it. Drag to scroll; zoom with the
+      slider or with Ctrl + mouse wheel.
       <ng-container figureActions>
         @for (years of [1, 5, 10]; track years) {
           <button
@@ -60,9 +57,6 @@ const axisFormat = new Intl.NumberFormat('en-US', { notation: 'compact' });
   `,
 })
 export class PriceChart {
-  /** Charts in the same group are zoomed and scrolled together. */
-  readonly group = input<string>();
-
   private readonly theme = inject(Theme);
   private readonly marketData = inject(MarketData);
   private readonly figure = viewChild.required(ChartFigure);

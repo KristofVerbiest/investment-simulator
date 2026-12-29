@@ -9,7 +9,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { connect, ECharts, EChartsOption, init } from './echarts';
+import { ECharts, EChartsOption, init } from './echarts';
 
 /** Thin wrapper around ECharts. The host element determines the size of the chart. */
 @Component({
@@ -26,8 +26,6 @@ export class Chart {
   readonly option = input.required<EChartsOption>();
   /** Describes the chart to people who can't see it. */
   readonly label = input.required<string>();
-  /** Charts in the same group are zoomed and scrolled together. */
-  readonly group = input<string>();
   /** The horizontal position in the chart that was clicked, in the unit of the x-axis. */
   readonly xSelected = output<number>();
 
@@ -40,11 +38,6 @@ export class Chart {
 
     afterNextRender(() => {
       const chart = init(this.element);
-      const group = this.group();
-      if (group) {
-        chart.group = group;
-        connect(group);
-      }
       chart.getZr().on('click', ({ offsetX, offsetY }) => {
         const point = [offsetX, offsetY];
         if (chart.containPixel('grid', point)) {

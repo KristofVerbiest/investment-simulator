@@ -26,12 +26,11 @@
     }
   </div>
 
-  <section class="card history">
-    @if (store.scenarios().length > 0) {
-      <app-returns-chart [scenarios]="store.scenarios()" group="history" />
-    }
-    <app-price-chart group="history" />
-  </section>
+  @if (store.scenarios().length > 0) {
+    <section class="card">
+      <app-returns-chart [scenarios]="store.scenarios()" [height]="320" [showSlider]="true" />
+    </section>
+  }
 } @else {
   <app-data-status />
 }
