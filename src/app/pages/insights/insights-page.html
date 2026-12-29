@@ -35,12 +35,15 @@
       </p>
     </div>
     <app-histogram-chart
-      heading="Returns of a one-year investment"
+      heading="Returns of a one-year investment, with dividends"
       [scenario]="oneYear"
       [range]="horizonRange()"
       [showHint]="false"
     />
-    <app-returns-chart heading="One-year returns over time" [scenarios]="[oneYear]" />
+    <app-returns-chart
+      heading="One-year returns over time, with dividends"
+      [scenarios]="[oneYear]"
+    />
   </section>
 
   <section class="card">
@@ -78,7 +81,10 @@
         [showHint]="false"
       />
     }
-    <app-returns-chart heading="Longer investments are less volatile" [scenarios]="horizons" />
+    <app-returns-chart
+      heading="Longer investments are less volatile (with dividends)"
+      [scenarios]="horizons"
+    />
   </section>
 
   <section class="card">
@@ -103,7 +109,7 @@
       </p>
     </div>
     <app-histogram-chart
-      heading="Returns of a 20-year investment, compared to 4% interest"
+      heading="Returns of a 20-year investment with dividends, compared to 4% interest"
       [scenario]="twentyYears"
       [range]="twentyYearRange()"
       [threshold]="0.04"
