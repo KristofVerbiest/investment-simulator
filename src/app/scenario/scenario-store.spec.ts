@@ -33,9 +33,23 @@ describe('ScenarioStore', () => {
     expect(scenario.outcome()?.summary.median).toBeCloseTo(0.127, 2);
   });
 
-  it('adds a lump sum with another horizon than the first one', () => {
-    store.addDefault('lumpSum');
-    expect(store.scenarios().map((scenario) => scenario.settings().horizonYears)).toEqual([10, 20]);
+  it('adds a copy of the last scenario, that can be changed separately', () => {
+    const [first] = store.scenarios();
+    first.settings.update((settings) => ({ ...settings, monthlySavings: 50, horizonYears: 5 }));
+    store.add();
+    const [, second] = store.scenarios();
+    expect(second.settings()).toEqual(first.settings());
+
+    second.settings.update((settings) => ({ ...settings, horizonYears: 8 }));
+    expect(first.settings().horizonYears).toBe(5);
+  });
+
+  it('adds the default scenario when there is nothing to copy', () => {
+    store.remove(store.scenarios()[0]);
+    store.add();
+    expect(store.scenarios().map((scenario) => scenario.title())).toEqual([
+      'Lump sum of $1,000, 10 years, with dividends',
+    ]);
   });
 
   it('recalculates the outcome when the settings change', () => {
@@ -58,7 +72,7 @@ describe('ScenarioStore', () => {
   });
 
   it('recognizes scenarios with the same returns, whatever the amount', () => {
-    store.addDefault('lumpSum');
+    store.add();
     const [first, second] = store.scenarios();
     second.settings.update((settings) => ({ ...settings, startSavings: 777, horizonYears: 10 }));
     expect(haveSameReturns(first, second)).toBe(true);
@@ -68,17 +82,17 @@ describe('ScenarioStore', () => {
   });
 
   it('keeps the colors of the other scenarios when one is removed', () => {
-    store.addDefault('monthly');
-    store.addDefault('monthly');
+    store.add();
+    store.add();
     store.remove(store.scenarios()[1]);
     expect(store.scenarios().map(({ colorSlot }) => colorSlot)).toEqual([0, 2]);
 
-    store.addDefault('lumpSum');
+    store.add();
     expect(store.scenarios().map(({ colorSlot }) => colorSlot)).toEqual([0, 2, 1]);
   });
 
   it('never has more scenarios than there are colors', () => {
-    for (let i = 0; i < 20; i++) store.addDefault('lumpSum');
+    for (let i = 0; i < 20; i++) store.add();
     expect(store.scenarios()).toHaveLength(8);
     expect(store.freeSlots()).toBe(0);
   });

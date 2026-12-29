@@ -4,11 +4,7 @@ import { DataOptions, MarketData } from '../data/market-data';
 import { InvestmentPlan, simulate, SimulationRun } from '../domain/simulation';
 import { HistogramBin, percentHistogram, summarize, Summary } from '../domain/statistics';
 
-export type ScenarioKind = 'lumpSum' | 'monthly';
-
-export interface ScenarioSettings extends InvestmentPlan, DataOptions {
-  readonly kind: ScenarioKind;
-}
+export interface ScenarioSettings extends InvestmentPlan, DataOptions {}
 
 /** The results of all simulated periods of a scenario. */
 export interface Outcome {
@@ -39,10 +35,10 @@ export class Scenario {
   }
 
   readonly title = computed(() => {
-    const { kind, startSavings, monthlySavings, horizonYears, withDividends, afterInflation } =
+    const { startSavings, monthlySavings, horizonYears, withDividends, afterInflation } =
       this.settings();
     const amount =
-      kind === 'lumpSum'
+      monthlySavings === 0
         ? `Lump sum of ${formatMoney(startSavings)}`
         : startSavings > 0
           ? `${formatMoney(startSavings)} + ${formatMoney(monthlySavings)} a month`

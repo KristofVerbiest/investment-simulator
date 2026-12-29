@@ -21,7 +21,6 @@ describe('PlanForm', () => {
     TestBed.configureTestingModule({ providers: [{ provide: MarketData, useValue: marketData }] });
     scenario = new Scenario(
       {
-        kind: 'monthly',
         withDividends: true,
         afterInflation: false,
         startSavings: 1000,
@@ -71,5 +70,11 @@ describe('PlanForm', () => {
     expect(fixture.componentInstance.isValid()).toBe(true);
     await enter(1, '0');
     expect(fixture.componentInstance.isValid()).toBe(false);
+  });
+
+  it('turns savings into a lump sum when nothing is added every month', async () => {
+    expect(scenario.title()).toBe('$1,000 + $100 a month, 10 years, with dividends');
+    await enter(1, '0');
+    expect(scenario.title()).toBe('Lump sum of $1,000, 10 years, with dividends');
   });
 });

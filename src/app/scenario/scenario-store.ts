@@ -1,25 +1,14 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { SERIES_COLOR_COUNT } from '../core/palette';
 import { MarketData } from '../data/market-data';
-import { commonReturnRange, Scenario, ScenarioKind, ScenarioSettings } from './scenario';
+import { commonReturnRange, Scenario, ScenarioSettings } from './scenario';
 
-const DEFAULT_SETTINGS: Record<ScenarioKind, ScenarioSettings> = {
-  lumpSum: {
-    kind: 'lumpSum',
-    withDividends: true,
-    afterInflation: false,
-    startSavings: 1000,
-    monthlySavings: 0,
-    horizonYears: 20,
-  },
-  monthly: {
-    kind: 'monthly',
-    withDividends: true,
-    afterInflation: false,
-    startSavings: 1000,
-    monthlySavings: 100,
-    horizonYears: 10,
-  },
+const DEFAULT_SETTINGS: ScenarioSettings = {
+  withDividends: true,
+  afterInflation: false,
+  startSavings: 1000,
+  monthlySavings: 0,
+  horizonYears: 10,
 };
 
 /** The scenarios that are shown in the simulator. They are kept when the user visits other pages. */
@@ -36,22 +25,19 @@ export class ScenarioStore {
   readonly returnThreshold = signal(0);
 
   constructor() {
-    // Shorter than the default, so that adding a lump sum immediately shows a different result.
-    this.add({ ...DEFAULT_SETTINGS.lumpSum, horizonYears: 10 });
+    this.add();
   }
 
-  addDefault(kind: ScenarioKind): void {
-    this.add(DEFAULT_SETTINGS[kind]);
+  /** Adds a copy of the last scenario, so that only the differences have to be filled in. */
+  add(): void {
+    if (this.freeSlots() === 0) return;
+    const settings = this._scenarios().at(-1)?.settings() ?? DEFAULT_SETTINGS;
+    const scenario = new Scenario(settings, this.findFreeColorSlot(), this.marketData);
+    this._scenarios.update((scenarios) => [...scenarios, scenario]);
   }
 
   remove(scenario: Scenario): void {
     this._scenarios.update((scenarios) => scenarios.filter((other) => other !== scenario));
-  }
-
-  private add(settings: ScenarioSettings): void {
-    if (this.freeSlots() === 0) return;
-    const scenario = new Scenario(settings, this.findFreeColorSlot(), this.marketData);
-    this._scenarios.update((scenarios) => [...scenarios, scenario]);
   }
 
   private findFreeColorSlot(): number {

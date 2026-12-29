@@ -145,10 +145,8 @@ export class InsightsPage {
     horizonYears: number,
     afterInflation = false,
   ): Scenario {
-    const kind = monthlySavings > 0 ? 'monthly' : 'lumpSum';
     return new Scenario(
       {
-        kind,
         withDividends: true,
         afterInflation,
         startSavings,

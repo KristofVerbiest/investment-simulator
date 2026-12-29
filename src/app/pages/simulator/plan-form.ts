@@ -26,8 +26,6 @@ interface PlanFormModel {
 export class PlanForm {
   readonly scenario = input.required<Scenario>();
 
-  protected readonly isMonthly = computed(() => this.scenario().settings().kind === 'monthly');
-
   private readonly model = linkedSignal<PlanFormModel>(() => {
     const scenario = this.scenario();
     const { withDividends, afterInflation, startSavings, monthlySavings, horizonYears } = untracked(
@@ -67,14 +65,13 @@ export class PlanForm {
       if (!this.isValid()) return;
       if (startSavings === null || monthlySavings === null || horizonYears === null) return;
 
-      this.scenario().settings.update(({ kind }) => ({
-        kind,
+      this.scenario().settings.set({
         withDividends,
         afterInflation,
         startSavings,
         monthlySavings,
         horizonYears,
-      }));
+      });
     });
   }
 }
