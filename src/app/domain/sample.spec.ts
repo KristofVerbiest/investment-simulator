@@ -36,4 +36,10 @@ describe('adjustForInflation', () => {
     const prices = parseSamples('date,value\n2000-02-01,100\n2000-03-01,200');
     expect(adjustForInflation(samples, prices).map(({ value }) => value)).toEqual([10, 5, 5]);
   });
+
+  it('uses the price index of the same day', () => {
+    const samples = parseSamples('date,value\n2000-02-01,10\n2000-03-01,10');
+    const prices = parseSamples('date,value\n2000-02-01,100\n2000-03-01,200');
+    expect(adjustForInflation(samples, prices).map(({ value }) => value)).toEqual([10, 5]);
+  });
 });
