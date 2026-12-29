@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SimulationRun } from '../../domain/simulation';
 import { Outcome } from '../../scenario/scenario';
-import { parseNumber, ProbabilityCalculator } from './probability-calculator';
+import { parseAmount, parseNumber, ProbabilityCalculator } from './probability-calculator';
 
 const outcomeWith = (...endValues: number[]) =>
   ({
@@ -41,6 +41,13 @@ describe('ProbabilityCalculator', () => {
     expect(values()).toEqual(['75', '1100', '5,5']);
   });
 
+  it('only accepts thousands separators in the balance', async () => {
+    await enter(1, '1,250.50');
+    expect(values()).toEqual(['25', '1,250.50', '30.00']);
+    await enter(2, '5.125');
+    expect(values()).toEqual(['75', '1100', '5.125']);
+  });
+
   it('keeps the entered value when the simulation changes', async () => {
     await enter(1, '1250');
     fixture.componentRef.setInput('outcome', outcomeWith(1000, 2000));
@@ -64,13 +71,32 @@ describe('parseNumber', () => {
     ['7.5', 7.5],
     ['7,5', 7.5],
     ['-3', -3],
-    ['1,500', 1500],
-    ['1.500', 1500],
-    ['1,234,567', 1234567],
-    ['0.125', 0.125],
+    ['5.125', 5.125],
+    ['5,125', 5.125],
+    ['1,250.50', NaN],
     ['', NaN],
     ['abc', NaN],
   ])('reads "%s" as %d', (text, expected) => {
     expect(parseNumber(text)).toBe(expected);
+  });
+});
+
+describe('parseAmount', () => {
+  it.each([
+    ['1500', 1500],
+    ['1,500', 1500],
+    ['1.500', 1500],
+    ['1 500', 1500],
+    ['1,234,567', 1234567],
+    ['1,250.50', 1250.5],
+    ['1.250,50', 1250.5],
+    ['1,234,567.125', 1234567.125],
+    ['7,5', 7.5],
+    ['0.125', 0.125],
+    ['1,250,50', NaN],
+    ['1,234.567.890', NaN],
+    ['', NaN],
+  ])('reads "%s" as %d', (text, expected) => {
+    expect(parseAmount(text)).toBe(expected);
   });
 });

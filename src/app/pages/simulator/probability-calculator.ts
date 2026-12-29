@@ -68,7 +68,7 @@ export class ProbabilityCalculator {
 }
 
 function parseQuestion(given: Field, text: string): ProbabilityQuestion | undefined {
-  const value = parseNumber(text);
+  const value = given === 'balance' ? parseAmount(text) : parseNumber(text);
   switch (given) {
     case 'probability':
       return value >= 1 && value <= 100 ? { given, value: value / 100 } : undefined;
@@ -79,10 +79,21 @@ function parseQuestion(given: Field, text: string): ProbabilityQuestion | undefi
   }
 }
 
-/** Accepts thousands separators (1,500 or 1.500) and both decimal separators (7.5 or 7,5). */
+/** Accepts both decimal separators: 7.5 or 7,5. */
 export function parseNumber(text: string): number {
   const trimmed = text.trim();
-  if (trimmed === '') return NaN;
-  const isGrouped = /^-?[1-9]\d{0,2}([.,\s]\d{3})+$/.test(trimmed);
-  return Number(isGrouped ? trimmed.replace(/[.,\s]/g, '') : trimmed.replace(',', '.'));
+  return trimmed === '' ? NaN : Number(trimmed.replace(',', '.'));
+}
+
+/**
+ * Also accepts thousands separators: 1,500 or 1.500 or 1,250.50. A single separator that is followed
+ * by three digits is read as a thousands separator, so this isn't suitable for percentages.
+ */
+export function parseAmount(text: string): number {
+  const grouped = /^([1-9]\d{0,2}(?:([.,\s])\d{3})(?:\2\d{3})*)(?:(?!\2)[.,](\d+))?$/.exec(
+    text.trim(),
+  );
+  if (!grouped) return parseNumber(text);
+  const [, whole, , decimals = '0'] = grouped;
+  return Number(`${whole.replace(/[.,\s]/g, '')}.${decimals}`);
 }
