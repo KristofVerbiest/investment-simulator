@@ -24,6 +24,19 @@ describe('answerProbability', () => {
     expect(answerProbability(fiveRuns, { given: 'probability', value: 0.8 }).balance).toBe(110);
   });
 
+  it('counts all returns that are high enough, even if the balances are in another order', () => {
+    const unordered = [
+      { endValue: 100, annualizedReturn: 0.02 },
+      { endValue: 110, annualizedReturn: 0.01 },
+      { endValue: 120, annualizedReturn: 0.03 },
+    ] as SimulationRun[];
+    expect(answerProbability(unordered, { given: 'annualizedReturn', value: 0.02 })).toEqual({
+      probability: 2 / 3,
+      balance: 110,
+      annualizedReturn: 0.02,
+    });
+  });
+
   it('finds the probability of a balance or a return', () => {
     expect(answerProbability(runs, { given: 'balance', value: 105 }).probability).toBe(0.75);
     expect(answerProbability(runs, { given: 'annualizedReturn', value: 0.3 }).probability).toBe(

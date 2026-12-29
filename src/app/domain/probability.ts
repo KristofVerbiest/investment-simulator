@@ -22,34 +22,37 @@ const ROUNDING_TOLERANCE = 1e-9;
 /**
  * Given one of the three values, looks up the other two in the simulation results.
  *
+ * Balances and returns are ranked separately: the periods don't all have the same number of days, so
+ * the run with the higher balance doesn't always have the higher return.
+ *
  * @param runs At least one run, sorted from the lowest to the highest end value.
  */
 export function answerProbability(
   runs: readonly SimulationRun[],
-  question: ProbabilityQuestion,
+  { given, value }: ProbabilityQuestion,
 ): ProbabilityAnswer {
-  const index = findRun(runs, question);
-  if (index === -1) return { probability: 0 };
+  const balances = runs.map((run) => run.endValue);
+  const returns = runs.map((run) => run.annualizedReturn).sort((a, b) => a - b);
+  const count = runs.length;
 
-  const { endValue, annualizedReturn } = runs[index];
-  return {
-    probability:
-      question.given === 'probability' ? question.value : (runs.length - index) / runs.length,
-    balance: endValue,
-    annualizedReturn,
-  };
-}
-
-/** The index of the worst run that is still good enough, or -1 if there is none. */
-function findRun(runs: readonly SimulationRun[], { given, value }: ProbabilityQuestion): number {
+  /** The rank of the worst result that is still good enough, or -1 if there is none. */
+  let rank: number;
   switch (given) {
-    case 'probability': {
-      const index = Math.floor(runs.length * (1 - value) + ROUNDING_TOLERANCE);
-      return Math.min(Math.max(index, 0), runs.length - 1);
-    }
+    case 'probability':
+      rank = Math.min(Math.floor(count * (1 - value) + ROUNDING_TOLERANCE), count - 1);
+      break;
     case 'balance':
-      return runs.findIndex((run) => run.endValue >= value);
+      rank = balances.findIndex((balance) => balance >= value);
+      break;
     case 'annualizedReturn':
-      return runs.findIndex((run) => run.annualizedReturn >= value);
+      rank = returns.findIndex((annualizedReturn) => annualizedReturn >= value);
+      break;
   }
+  if (rank === -1) return { probability: 0 };
+
+  return {
+    probability: given === 'probability' ? value : (count - rank) / count,
+    balance: balances[rank],
+    annualizedReturn: returns[rank],
+  };
 }
