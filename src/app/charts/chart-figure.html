@@ -19,6 +19,8 @@
     </div>
   </figcaption>
 
+  <ng-content select="[figureLegend]" />
+
   @if (isTableShown()) {
     <!-- Focusable, so that it can be scrolled with the keyboard. -->
     <div

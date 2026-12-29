@@ -4,11 +4,11 @@ import { DataStatus } from '../../data/data-status';
 import { MarketData } from '../../data/market-data';
 import { ScenarioStore } from '../../scenario/scenario-store';
 import { PlanList } from './plan-list';
-import { ResultTabs } from './result-tabs';
+import { Results } from './results';
 
 @Component({
   selector: 'app-simulator-page',
-  imports: [DataStatus, MatButton, PlanList, ResultTabs],
+  imports: [DataStatus, MatButton, PlanList, Results],
   templateUrl: './simulator-page.html',
   styleUrl: './simulator-page.scss',
 })

@@ -11,7 +11,8 @@ export interface FigureTable {
 
 /**
  * A chart with a heading and a description, that can also be shown as a table. The description is
- * passed as content; extra buttons can be added with the `figureActions` attribute.
+ * passed as content; extra buttons can be added with the `figureActions` attribute, and a legend above
+ * the chart with the `figureLegend` attribute.
  */
 @Component({
   selector: 'app-chart-figure',

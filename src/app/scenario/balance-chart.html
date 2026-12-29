@@ -1,28 +1,23 @@
-@if (scenarios().length > 1) {
-  <div class="legend" role="group" aria-label="Show the spread of">
-    @for (item of items(); track item.scenario) {
-      <button
-        type="button"
-        [attr.aria-pressed]="item === selected()"
-        (click)="chosen.set(item.scenario)"
-      >
-        <span class="key" [style.background-color]="item.color"></span>
-        {{ item.name }}
-      </button>
-    }
-  </div>
-}
-
 <app-chart-figure
   heading="How does the balance grow over time?"
   [option]="option()"
   [table]="table"
   [height]="320"
 >
+  {{ scenarios().length > 1 ? 'The lines are the medians.' : 'The line is the median.' }}
+
   @if (scenarios().length > 1) {
-    The lines are the medians. The colored area covers the middle 80% of one simulation: click on
-    another name to see its spread.
-  } @else {
-    The colored area covers the middle 80% of the simulations; the line in the center is the median.
+    <div figureLegend class="legend" role="group" aria-label="Show the spread of">
+      @for (item of items(); track item.scenario) {
+        <button
+          type="button"
+          [attr.aria-pressed]="item === selected()"
+          (click)="chosen.set(item.scenario)"
+        >
+          <span class="key" [style.background-color]="item.color"></span>
+          {{ item.name }}
+        </button>
+      }
+    </div>
   }
 </app-chart-figure>
