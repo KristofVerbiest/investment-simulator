@@ -120,6 +120,13 @@ export class InsightsPage {
     return this.percentOf(scenario, ({ returns }) => shareAtLeast(returns, annualizedReturn));
   }
 
+  /** How many periods that don't overlap fit in the data. */
+  protected separatePeriods(scenario: Scenario): number {
+    const settings = scenario.settings();
+    const samples = this.marketData.dataSet(settings)?.monthlySamples ?? [];
+    return Math.floor((samples.length - 1) / (settings.horizonYears * 12));
+  }
+
   protected openInSimulator(...scenarios: Scenario[]): void {
     this.store.add(...scenarios.map((scenario) => scenario.settings()));
     void this.router.navigateByUrl('/');

@@ -71,6 +71,11 @@
         simulations, $1,000 became {{ usualBalances(oneYear) }} after one year, but
         {{ usualBalances(twentyYears) }} after twenty years.
       </p>
+      <p>
+        Be careful with the percentages for the long horizons. The simulated periods overlap, and
+        the data only has room for {{ separatePeriods(twentyYears) }} separate periods of twenty
+        years. That something almost never happened in the past doesn't mean that it can't happen.
+      </p>
     </div>
     @for (scenario of horizons; track scenario) {
       <app-histogram-chart
@@ -102,6 +107,10 @@
         for 20 years returned at least the 4% interest. This depends heavily on the interest rate:
         if it's 8%, investing was better in {{ chanceOfAtLeast(twentyYears, 0.08) }} of the
         simulations.
+      </p>
+      <p>
+        These percentages are also based on only {{ separatePeriods(twentyYears) }} separate periods
+        of 20 years, so they are less certain than they look.
       </p>
       <p>
         This is only the mathematical side. The decision also depends on many other factors,
