@@ -1,0 +1,73 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MarketData } from '../data/market-data';
+import { firstSampleOfEachMonth, Sample } from '../domain/sample';
+import { axisTicks, ComparisonTable } from './comparison-table';
+import { Scenario } from './scenario';
+
+/** Prices that rise by 1% a month, and halve at the end. */
+const samples: Sample[] = Array.from({ length: 61 }, (_, month) => ({
+  date: Date.UTC(2000, month, 1),
+  value: 100 * Math.pow(1.01, month) * (month === 60 ? 0.5 : 1),
+}));
+const marketData = {
+  dataSet: () => ({ samples, monthlySamples: firstSampleOfEachMonth(samples) }),
+} as unknown as MarketData;
+
+const createScenario = (horizonYears: number, colorSlot: number) =>
+  new Scenario(
+    {
+      withDividends: false,
+      afterInflation: false,
+      startSavings: 1000,
+      monthlySavings: 0,
+      horizonYears,
+    },
+    colorSlot,
+    marketData,
+  );
+
+describe('axisTicks', () => {
+  it('uses round values that cover all values', () => {
+    expect(axisTicks([-0.03, 0.17])).toEqual([-0.05, 0, 0.05, 0.1, 0.15, 0.2]);
+  });
+
+  it('always includes 0', () => {
+    expect(axisTicks([0.071, 0.112])).toEqual([0, 0.02, 0.04, 0.06, 0.08, 0.1, 0.12]);
+    expect(axisTicks([-0.4, -0.1])).toEqual([-0.4, -0.3, -0.2, -0.1, 0]);
+  });
+
+  it('has a length, even if all values are 0', () => {
+    expect(axisTicks([0, 0])).toEqual([0, 0.01]);
+  });
+});
+
+describe('ComparisonTable', () => {
+  let fixture: ComponentFixture<ComparisonTable>;
+
+  const rows = () =>
+    [...(fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr')].map((row) =>
+      [...row.querySelectorAll('th, td:not(.range)')].map((cell) => cell.textContent?.trim()),
+    );
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(ComparisonTable);
+    fixture.componentRef.setInput('scenarios', [createScenario(1, 0), createScenario(2, 1)]);
+    await fixture.whenStable();
+  });
+
+  it('shows the median, the chance of a loss and the worst return of every scenario', () => {
+    const [first, second] = rows();
+    // 1 of the 49 periods of a year ends with the crash, and 1 of the 37 periods of two years.
+    expect(first.slice(0, 3)).toEqual(['Lump sum of $1,000, 1 year', '12.7%', '2.0%']);
+    expect(second.slice(0, 3)).toEqual(['Lump sum of $1,000, 2 years', '12.7%', '2.7%']);
+    expect(parseFloat(first[3] ?? '')).toBeCloseTo(-43.7, 0);
+    expect(parseFloat(second[3] ?? '')).toBeCloseTo(-20.3, 0);
+  });
+
+  it('describes the bars for screen readers', () => {
+    const plot = (fixture.nativeElement as HTMLElement).querySelector('.plot');
+    expect(plot?.getAttribute('aria-label')).toMatch(
+      /^Middle 80%: 12\.\d% to 12\.\d%\. Middle 50%/,
+    );
+  });
+});

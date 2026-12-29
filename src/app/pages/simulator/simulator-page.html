@@ -7,6 +7,12 @@
 </div>
 
 @if (marketData.dataSets()) {
+  @if (store.scenarios().length > 1) {
+    <section class="card">
+      <app-comparison-table [scenarios]="store.scenarios()" />
+    </section>
+  }
+
   @for (scenario of store.scenarios(); track scenario) {
     <app-scenario-card
       [scenario]="scenario"

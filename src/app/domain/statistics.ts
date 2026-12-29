@@ -19,6 +19,11 @@ export function summarize(values: readonly number[]): Summary {
   };
 }
 
+/** The value that the given percentage (0 up to, not including, 100) of the values stays below. */
+export function percentile(sortedValues: ArrayLike<number>, percentage: number): number {
+  return sortedValues[Math.floor((sortedValues.length * percentage) / 100)];
+}
+
 /** The part (0-1) of the values that is at least as high as the threshold. */
 export function shareAtLeast(values: readonly number[], threshold: number): number {
   return values.filter((value) => value >= threshold).length / values.length;

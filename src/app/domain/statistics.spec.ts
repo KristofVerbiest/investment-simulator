@@ -1,4 +1,4 @@
-import { percentHistogram, shareAtLeast, summarize } from './statistics';
+import { percentHistogram, percentile, shareAtLeast, summarize } from './statistics';
 
 describe('summarize', () => {
   it('summarizes an odd number of unsorted values', () => {
@@ -10,6 +10,20 @@ describe('summarize', () => {
 
   it('uses the average of the middle two values as the median of an even number of values', () => {
     expect(summarize([10, 1, 4, 2]).median).toBe(3);
+  });
+});
+
+describe('percentile', () => {
+  const values = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+  it('picks the value that a percentage of the values stays below', () => {
+    expect([0, 10, 25, 50, 90].map((percentage) => percentile(values, percentage))).toEqual([
+      1, 2, 3, 6, 10,
+    ]);
+  });
+
+  it('always picks one of the values, also when there are few', () => {
+    expect([10, 90].map((percentage) => percentile([1, 2], percentage))).toEqual([1, 2]);
   });
 });
 

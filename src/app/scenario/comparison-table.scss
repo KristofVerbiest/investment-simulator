@@ -1,0 +1,176 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+p {
+  margin: 4px 0 12px;
+  color: var(--app-muted);
+  font-size: 0.875rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 10px 8px;
+  text-align: right;
+}
+
+tr {
+  border-bottom: 1px solid var(--app-border);
+}
+
+tbody tr:last-child {
+  border-bottom: 0;
+}
+
+thead th {
+  color: var(--app-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  vertical-align: bottom;
+}
+
+td {
+  font-weight: 600;
+}
+
+.name {
+  padding-left: 0;
+  text-align: left;
+
+  div {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+}
+
+tbody .name {
+  font-weight: 500;
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+// The padding leaves room for the first and the last label of the axis.
+.range {
+  width: 45%;
+  padding: 0 24px;
+  text-align: left;
+}
+
+.axis {
+  position: relative;
+  height: 1.5em;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  font-weight: 400;
+
+  span {
+    position: absolute;
+    transform: translateX(-50%);
+  }
+}
+
+.plot {
+  position: relative;
+  height: 56px;
+
+  span {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .grid {
+    width: 1px;
+    height: 100%;
+    margin-left: -0.5px;
+    background: var(--app-border);
+  }
+
+  .zero {
+    background: var(--app-muted);
+  }
+
+  .line {
+    height: 2px;
+  }
+
+  .bar {
+    height: 14px;
+    border-radius: 3px;
+  }
+
+  // The outline separates the mark from the bar, whatever its color.
+  .median {
+    width: 3px;
+    height: 22px;
+    margin-left: -1.5px;
+    outline: 1px solid var(--app-surface);
+    background: var(--app-ink);
+  }
+}
+
+// On a phone: the name, the numbers and the bar below each other.
+@media (width < 720px) {
+  table,
+  thead,
+  tbody {
+    display: block;
+  }
+
+  tr {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 1fr;
+    column-gap: 12px;
+    padding: 12px 0;
+  }
+
+  th,
+  td {
+    padding: 0;
+    text-align: left;
+  }
+
+  .name {
+    grid-column: 1 / -1;
+    margin-bottom: 4px;
+  }
+
+  thead .name {
+    display: none;
+  }
+
+  thead th {
+    align-self: end;
+  }
+
+  .range {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    width: auto;
+    margin-top: 8px;
+    padding: 0 16px;
+  }
+
+  .plot {
+    height: 32px;
+  }
+}

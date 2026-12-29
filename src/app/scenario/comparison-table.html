@@ -1,0 +1,69 @@
+<h2>How do the simulations compare?</h2>
+<p>
+  The thin line shows the middle 80% of the returns, the thick bar the middle 50%, and the mark the
+  median.
+</p>
+
+<!-- The roles are repeated, because browsers drop them when the layout changes on a phone. -->
+<table role="table">
+  <thead role="rowgroup">
+    <tr role="row">
+      <th role="columnheader" scope="col" class="name">Simulation</th>
+      <th role="columnheader" scope="col" class="range">
+        Return per year
+        <div class="axis" aria-hidden="true">
+          @for (tick of ticks(); track tick.value) {
+            <span [style.left.%]="tick.position">{{ tick.label }}</span>
+          }
+        </div>
+      </th>
+      <th role="columnheader" scope="col">Median</th>
+      <th role="columnheader" scope="col">Chance of a loss</th>
+      <th role="columnheader" scope="col">Worst</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    @for (row of rows(); track row.id) {
+      <tr role="row">
+        <th role="rowheader" scope="row" class="name">
+          <div>
+            <span class="dot" [style.background-color]="row.color"></span>
+            {{ row.title }}
+          </div>
+        </th>
+        <td role="cell" class="range">
+          <div
+            class="plot"
+            role="img"
+            [attr.aria-label]="row.description"
+            [title]="row.description"
+          >
+            @for (tick of ticks(); track tick.value) {
+              <span
+                class="grid"
+                [class.zero]="tick.value === 0"
+                [style.left.%]="tick.position"
+              ></span>
+            }
+            <span
+              class="line"
+              [style.background-color]="row.color"
+              [style.left.%]="row.line.left"
+              [style.width.%]="row.line.width"
+            ></span>
+            <span
+              class="bar"
+              [style.background-color]="row.color"
+              [style.left.%]="row.bar.left"
+              [style.width.%]="row.bar.width"
+            ></span>
+            <span class="median" [style.left.%]="row.medianPosition"></span>
+          </div>
+        </td>
+        <td role="cell">{{ row.median }}</td>
+        <td role="cell">{{ row.chanceOfLoss }}</td>
+        <td role="cell">{{ row.worst }}</td>
+      </tr>
+    }
+  </tbody>
+</table>

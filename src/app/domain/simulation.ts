@@ -1,5 +1,6 @@
 import { annualizedReturn, CashFlow } from './annualized-return';
 import { Sample } from './sample';
+import { percentile } from './statistics';
 
 /** How somebody invests. A lump sum investment is a plan without monthly savings. */
 export interface InvestmentPlan {
@@ -81,8 +82,8 @@ export function balancePercentiles(
   for (let month = 0; month < months; month++) {
     runs.forEach((run, index) => (balances[index] = run.balances[month]));
     balances.sort();
-    percentiles.forEach((percentile, index) => {
-      result[index][month] = balances[Math.floor((balances.length * percentile) / 100)];
+    percentiles.forEach((percentage, index) => {
+      result[index][month] = percentile(balances, percentage);
     });
   }
   return result;
