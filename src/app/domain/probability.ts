@@ -16,6 +16,9 @@ export interface ProbabilityAnswer {
   readonly annualizedReturn?: number;
 }
 
+/** Absorbs floating-point errors: 5 * (1 - 0.8) is slightly less than 1. */
+const ROUNDING_TOLERANCE = 1e-9;
+
 /**
  * Given one of the three values, looks up the other two in the simulation results.
  *
@@ -41,7 +44,7 @@ export function answerProbability(
 function findRun(runs: readonly SimulationRun[], { given, value }: ProbabilityQuestion): number {
   switch (given) {
     case 'probability': {
-      const index = Math.floor(runs.length * (1 - value));
+      const index = Math.floor(runs.length * (1 - value) + ROUNDING_TOLERANCE);
       return Math.min(Math.max(index, 0), runs.length - 1);
     }
     case 'balance':

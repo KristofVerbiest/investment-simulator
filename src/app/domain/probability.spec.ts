@@ -19,6 +19,11 @@ describe('answerProbability', () => {
     expect(answerProbability(runs, { given: 'probability', value: 0.001 }).balance).toBe(130);
   });
 
+  it('is not affected by floating-point errors', () => {
+    const fiveRuns = [...runs, { endValue: 140, annualizedReturn: 0.4 } as SimulationRun];
+    expect(answerProbability(fiveRuns, { given: 'probability', value: 0.8 }).balance).toBe(110);
+  });
+
   it('finds the probability of a balance or a return', () => {
     expect(answerProbability(runs, { given: 'balance', value: 105 }).probability).toBe(0.75);
     expect(answerProbability(runs, { given: 'annualizedReturn', value: 0.3 }).probability).toBe(
