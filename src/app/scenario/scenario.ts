@@ -75,6 +75,21 @@ export class Scenario {
   });
 }
 
+/**
+ * Whether two scenarios have the same return in every period. That doesn't require the same
+ * settings: the return of a lump sum doesn't depend on the amount, for example.
+ */
+export function haveSameReturns(a: Scenario, b: Scenario): boolean {
+  const returns = a.outcome()?.returns;
+  const others = b.outcome()?.returns;
+  return (
+    !!returns &&
+    returns.length === others?.length &&
+    // Different amounts lead to different rounding errors.
+    returns.every((value, index) => Math.abs(value - others[index]) < 1e-6)
+  );
+}
+
 export interface ReturnRange {
   readonly min: number;
   readonly max: number;

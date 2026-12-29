@@ -12,7 +12,10 @@ import { EChartsOption } from '../charts/echarts';
 import { formatMonth, formatPercent } from '../core/format';
 import { Theme } from '../core/theme';
 import { MarketData } from '../data/market-data';
-import { Scenario } from './scenario';
+import { haveSameReturns, Scenario } from './scenario';
+
+/** The length of the dashes in a line that is shared by several scenarios. */
+const DASH_LENGTH = 10;
 
 /** The annualized return of the scenarios, by the month in which the investment ended. */
 @Component({
@@ -27,6 +30,9 @@ import { Scenario } from './scenario';
       [group]="group()"
     >
       The annualized return of every simulated period, by the date on which that period ended.
+      @if (hasSharedLines()) {
+        Simulations with the same returns share one line with alternating colors.
+      }
     </app-chart-figure>
   `,
 })
@@ -41,14 +47,22 @@ export class ReturnsChart {
   private readonly marketData = inject(MarketData);
 
   private readonly series = computed(() =>
-    this.scenarios().map((scenario) => ({
+    this.scenarios().map((scenario, index, scenarios) => ({
       id: scenario.id,
       name: scenario.title(),
       color: this.theme.chartPalette().series[scenario.colorSlot],
       returnByEndDate: new Map(
         scenario.outcome()?.runs.map((run) => [run.endDate, run.annualizedReturn]),
       ),
+      // The lines of these scenarios coincide, so the last one would hide the others.
+      sharedBy: scenarios.filter((other) => other === scenario || haveSameReturns(scenario, other))
+        .length,
+      sharedIndex: scenarios.slice(0, index).filter((other) => haveSameReturns(scenario, other))
+        .length,
     })),
+  );
+  protected readonly hasSharedLines = computed(() =>
+    this.series().some(({ sharedBy }) => sharedBy > 1),
   );
 
   protected readonly option = computed<EChartsOption>(() => {
@@ -94,7 +108,7 @@ export class ReturnsChart {
           formatter: (value: number) => formatPercent(value, 0),
         },
       },
-      series: series.map(({ id, color, returnByEndDate }, index) => ({
+      series: series.map(({ id, color, returnByEndDate, sharedBy, sharedIndex }, index) => ({
         type: 'line',
         // ECharts identifies legend entries by name, and scenarios can have the same title.
         name: id,
@@ -102,7 +116,18 @@ export class ReturnsChart {
         color,
         showSymbol: false,
         symbolSize: 8,
-        lineStyle: { width: 2, cap: 'round', join: 'round' },
+        lineStyle: {
+          width: 2,
+          join: 'round',
+          // The first line is solid; the dashes of the others are drawn next to each other on top.
+          ...(sharedIndex === 0
+            ? { cap: 'round' }
+            : {
+                cap: 'butt',
+                type: [DASH_LENGTH, DASH_LENGTH * (sharedBy - 1)],
+                dashOffset: -DASH_LENGTH * sharedIndex,
+              }),
+        },
         // Emphasizes the line between profit and loss.
         markLine:
           index === 0

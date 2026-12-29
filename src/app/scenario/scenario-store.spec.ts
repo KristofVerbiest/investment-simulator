@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { MarketData } from '../data/market-data';
 import { firstSampleOfEachMonth, Sample } from '../domain/sample';
+import { haveSameReturns } from './scenario';
 import { ScenarioStore } from './scenario-store';
 
 /** Prices that rise by 1% a month. */
@@ -49,6 +50,16 @@ describe('ScenarioStore', () => {
     expect(titleWith(true, true)).toBe(
       'Lump sum of $1,000, 10 years, with dividends, after inflation',
     );
+  });
+
+  it('recognizes scenarios with the same returns, whatever the amount', () => {
+    store.addDefault('lumpSum');
+    const [first, second] = store.scenarios();
+    second.settings.update((settings) => ({ ...settings, startSavings: 777 }));
+    expect(haveSameReturns(first, second)).toBe(true);
+
+    second.settings.update((settings) => ({ ...settings, horizonYears: 5 }));
+    expect(haveSameReturns(first, second)).toBe(false);
   });
 
   it('keeps the colors of the other scenarios when one is removed', () => {
