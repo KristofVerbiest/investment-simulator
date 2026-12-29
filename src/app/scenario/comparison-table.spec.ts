@@ -52,18 +52,8 @@ describe('ComparisonTable', () => {
   it('shows the returns of every scenario', () => {
     const [first, second] = rows();
     // 1 of the 49 periods of a year ends with the crash, and 1 of the 37 periods of two years.
-    expect([0, 1, 3, 4].map((column) => first[column])).toEqual([
-      '1 year',
-      '12.7%',
-      '2.0%',
-      '98.0%',
-    ]);
-    expect([0, 1, 3, 4].map((column) => second[column])).toEqual([
-      '2 years',
-      '12.7%',
-      '2.7%',
-      '97.3%',
-    ]);
+    expect([0, 1, 3].map((column) => first[column])).toEqual(['1 year', '12.7%', '98.0%']);
+    expect([0, 1, 3].map((column) => second[column])).toEqual(['2 years', '12.7%', '97.3%']);
     expect(parseFloat(first[2] ?? '')).toBeCloseTo(-43.7, 0);
     expect(parseFloat(second[2] ?? '')).toBeCloseTo(-20.3, 0);
   });

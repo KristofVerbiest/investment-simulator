@@ -52,7 +52,7 @@ describe('BalanceChart', () => {
 
   it('shows all percentiles of a single scenario', async () => {
     await show(createScenario(1000, 1, 0));
-    expect(texts('.legend button')).toEqual([]);
+    expect(texts('app-scenario-picker button')).toEqual([]);
     expect(texts('thead th')).toHaveLength(10);
   });
 
@@ -76,7 +76,7 @@ describe('BalanceChart', () => {
     const before = scale();
     expect(before).toMatchObject({ max: 5000, interval: 1000 });
 
-    element().querySelectorAll<HTMLButtonElement>('.legend button')[1].click();
+    element().querySelectorAll<HTMLButtonElement>('app-scenario-picker button')[1].click();
     await fixture.whenStable();
     expect(scale()).toEqual(before);
   });
@@ -85,18 +85,18 @@ describe('BalanceChart', () => {
     const [first, second] = [createScenario(1000, 1, 0), createScenario(500, 2, 1)];
     await show(first, second);
     const click = async () => {
-      element().querySelectorAll<HTMLButtonElement>('.legend button')[1].click();
+      element().querySelectorAll<HTMLButtonElement>('app-scenario-picker button')[1].click();
       await fixture.whenStable();
     };
-    expect(texts('.legend [aria-pressed=true]')).toEqual([]);
+    expect(texts('app-scenario-picker [aria-pressed=true]')).toEqual([]);
     expect(texts('thead th')).toHaveLength(3);
 
     await click();
-    expect(texts('.legend [aria-pressed=true]')).toEqual(['Lump sum of $500, 2 years']);
+    expect(texts('app-scenario-picker [aria-pressed=true]')).toEqual(['Lump sum of $500, 2 years']);
     expect(texts('thead th').at(-1)).toBe('90th percentile');
 
     await click();
-    expect(texts('.legend [aria-pressed=true]')).toEqual([]);
+    expect(texts('app-scenario-picker [aria-pressed=true]')).toEqual([]);
 
     fixture.componentRef.setInput('scenarios', [first]);
     await fixture.whenStable();

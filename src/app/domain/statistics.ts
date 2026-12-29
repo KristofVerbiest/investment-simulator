@@ -38,12 +38,40 @@ export interface HistogramBin {
 
 /** Counts the values per whole percentage point. Bins without any values are left out. */
 export function percentHistogram(values: readonly number[]): HistogramBin[] {
+  return countPerBin(values.map((value) => value * 100)).map(([percent, count]) => ({
+    from: percent / 100,
+    to: (percent + 1) / 100,
+    count,
+  }));
+}
+
+/** The maximum for `moneyHistogram`. */
+const MAX_MONEY_BINS = 50;
+
+/** Counts positive amounts per round number of dollars. Bins without any values are left out. */
+export function moneyHistogram(values: readonly number[]): HistogramBin[] {
+  const size = roundUp(Math.max(1, ...values) / MAX_MONEY_BINS);
+  return countPerBin(values.map((value) => value / size)).map(([bin, count]) => ({
+    from: bin * size,
+    to: (bin + 1) * size,
+    count,
+  }));
+}
+
+/** The number of values between every whole number and the next one, in order. */
+function countPerBin(values: readonly number[]): [number, number][] {
   const counts = new Map<number, number>();
   for (const value of values) {
-    const percent = Math.floor(value * 100);
-    counts.set(percent, (counts.get(percent) ?? 0) + 1);
+    const bin = Math.floor(value);
+    counts.set(bin, (counts.get(bin) ?? 0) + 1);
   }
-  return [...counts]
-    .sort(([a], [b]) => a - b)
-    .map(([percent, count]) => ({ from: percent / 100, to: (percent + 1) / 100, count }));
+  return [...counts].sort(([a], [b]) => a - b);
+}
+
+/** The first number that is 1, 2 or 5, or one of those numbers followed by zeros. */
+function roundUp(value: number): number {
+  for (let power = 1; ; power *= 10) {
+    const step = [power, 2 * power, 5 * power].find((candidate) => candidate >= value);
+    if (step) return step;
+  }
 }

@@ -2,7 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { axisTicks } from '../charts/chart-options';
 import { formatCompactMoney, formatMoney, formatPercent } from '../core/format';
 import { Theme } from '../core/theme';
-import { percentile, shareAtLeast, summarize } from '../domain/statistics';
+import { percentile, summarize } from '../domain/statistics';
 import { GoalInput } from './goal-input';
 import { Outcome, Scenario } from './scenario';
 import { nameScenarios } from './scenario-names';
@@ -27,15 +27,11 @@ const MEASURES = {
     heading: 'Which return can you expect?',
     axisLabel: 'Return per year',
     unit: 0.01,
-    columns: ['Median', 'Worst', 'Chance of a loss'],
+    columns: ['Median', 'Worst'],
     valuesOf: ({ returns }) => returns,
     format: (value) => formatPercent(value),
     formatTick: (value) => formatPercent(value, 0),
-    figuresOf: ({ returns, summary }, median) => [
-      formatPercent(median),
-      formatPercent(summary.min),
-      formatPercent(1 - shareAtLeast(returns, 0)),
-    ],
+    figuresOf: ({ summary }, median) => [formatPercent(median), formatPercent(summary.min)],
   },
   balance: {
     heading: 'How much money do you end up with?',

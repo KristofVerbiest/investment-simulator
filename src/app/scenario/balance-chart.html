@@ -11,17 +11,12 @@
   }}
 
   @if (scenarios().length > 1) {
-    <div figureLegend class="legend" role="group" aria-label="Show the spread of">
-      @for (item of items(); track item.scenario) {
-        <button
-          type="button"
-          [attr.aria-pressed]="item === selected()"
-          (click)="toggle(item.scenario)"
-        >
-          <span class="key" [style.background-color]="item.color"></span>
-          {{ item.name }}
-        </button>
-      }
-    </div>
+    <app-scenario-picker
+      figureLegend
+      aria-label="Show the percentiles of"
+      [scenarios]="scenarios()"
+      [selected]="selected()?.scenario"
+      (picked)="toggle($event)"
+    />
   }
 </app-chart-figure>

@@ -13,6 +13,7 @@ import { Theme } from '../core/theme';
 import { balancePercentiles, SimulationRun } from '../domain/simulation';
 import { Scenario } from './scenario';
 import { nameScenarios } from './scenario-names';
+import { ScenarioPicker } from './scenario-picker';
 
 const PERCENTILES = [10, 20, 30, 40, 50, 60, 70, 80, 90];
 /** Opacity of the areas between the percentiles: the closer to the median, the darker. */
@@ -32,7 +33,7 @@ const [LOWEST, MEDIAN, HIGHEST] = [10, 50, 90].map((percentile) => PERCENTILES.i
  */
 @Component({
   selector: 'app-balance-chart',
-  imports: [ChartFigure],
+  imports: [ChartFigure, ScenarioPicker],
   templateUrl: './balance-chart.html',
   styleUrl: './balance-chart.scss',
 })

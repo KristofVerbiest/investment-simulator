@@ -3,8 +3,7 @@
   min-width: 0;
 }
 
-.tab,
-section {
+.tab {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
@@ -17,12 +16,6 @@ section {
   align-content: start;
   min-height: 450px;
   padding-top: 20px;
-}
-
-h2 {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
 }
 
 app-histogram-chart {
