@@ -26,7 +26,6 @@
               [range]="store.returnRange()"
               [highestShare]="highestShare()"
               [height]="store.scenarios().length > 1 ? 160 : 240"
-              [showPeriod]="true"
               [showHint]="$first"
               [threshold]="store.returnThreshold.lastValidValue()"
               (thresholdChange)="store.returnThreshold.set($event)"
