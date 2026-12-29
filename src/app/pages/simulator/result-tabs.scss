@@ -9,12 +9,12 @@
   gap: 24px;
 }
 
-// The minimum is the height of the growth chart: if the page became shorter, it would jump when the
-// user opens another tab.
+// The minimum is the height of the tab "By date": if the page became shorter, it would jump when
+// the user opens another tab.
 .tab {
   box-sizing: border-box;
   align-content: start;
-  min-height: 450px;
+  min-height: 422px;
   padding-top: 20px;
 }
 

@@ -1,14 +1,13 @@
 <app-chart-figure
   heading="How does the balance grow over time?"
+  [showHeading]="false"
   [option]="option()"
   [table]="table"
   [height]="320"
 >
-  {{
-    scenarios().length > 1
-      ? 'The lines are the medians. Click a simulation to see all percentiles.'
-      : 'The line is the median.'
-  }}
+  @if (scenarios().length > 1) {
+    Click a simulation to see all percentiles.
+  }
 
   @if (scenarios().length > 1) {
     <app-scenario-picker
