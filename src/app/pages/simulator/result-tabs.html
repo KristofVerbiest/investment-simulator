@@ -1,15 +1,28 @@
-<mat-tab-group mat-stretch-tabs="false" animationDuration="0">
+@if (names().common; as common) {
+  <p class="common">All simulations: {{ common }}</p>
+}
+
+<mat-tab-group #tabs mat-stretch-tabs="false" animationDuration="0">
   <mat-tab label="Returns">
     <ng-template matTabContent>
       <div class="tab">
         <app-comparison-table [scenarios]="store.scenarios()" />
+        @if (haveDifferentTiming()) {
+          <p class="notice">
+            Be careful when you compare these returns: they only count money from the moment that
+            it's invested, and ignore the money that is still waiting.
+            <button type="button" (click)="tabs.selectedIndex = 1; tabs.focusTab(1)">
+              Compare the final balances
+            </button>
+          </p>
+        }
         <app-probability-panel [question]="store.question" [scenarios]="store.scenarios()" />
         <section>
           <h2>How often did each return occur?</h2>
           @for (scenario of store.scenarios(); track scenario) {
             <app-histogram-chart
               [class.outdated]="scenario.isOutdated()"
-              [heading]="scenario.title()"
+              [heading]="names().byScenario.get(scenario) ?? ''"
               [scenario]="scenario"
               [range]="store.returnRange()"
               [highestShare]="highestShare()"
@@ -29,6 +42,7 @@
     <ng-template matTabContent>
       <div class="tab">
         <app-comparison-table show="balance" [scenarios]="store.scenarios()" />
+        <app-direct-comparison [scenarios]="store.scenarios()" />
         <app-probability-panel [question]="store.question" [scenarios]="store.scenarios()" />
       </div>
     </ng-template>
@@ -45,7 +59,12 @@
   <mat-tab label="By date">
     <ng-template matTabContent>
       <div class="tab">
-        <app-returns-chart [scenarios]="store.scenarios()" [height]="320" [showSlider]="true" />
+        <app-returns-chart
+          [scenarios]="store.scenarios()"
+          [height]="320"
+          [showSlider]="true"
+          [showShortNames]="true"
+        />
       </div>
     </ng-template>
   </mat-tab>

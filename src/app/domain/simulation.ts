@@ -73,6 +73,23 @@ function simulateRun(
   };
 }
 
+/** Different ways to calculate the same balance lead to different rounding errors. */
+const ROUNDING_TOLERANCE = 1e-9;
+
+/**
+ * The part (0-1) of the starting months in which the first plan ended with more money than the
+ * other one. Both must have the same horizon, so that their runs cover the same periods.
+ */
+export function chanceOfMore(
+  runs: readonly SimulationRun[],
+  otherRuns: readonly SimulationRun[],
+): number {
+  const wins = runs.filter(
+    ({ endValue }, index) => endValue > otherRuns[index].endValue * (1 + ROUNDING_TOLERANCE),
+  );
+  return wins.length / runs.length;
+}
+
 /**
  * For each percentile (0-100), the balance that this percentage of the runs stayed below, by number
  * of elapsed months.

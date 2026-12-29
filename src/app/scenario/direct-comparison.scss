@@ -1,0 +1,78 @@
+:host {
+  display: block;
+  min-width: 0;
+
+  // Otherwise the gap around it would stay visible.
+  &:empty {
+    display: none;
+  }
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+p {
+  margin: 4px 0 12px;
+  color: var(--app-muted);
+  font-size: 0.875rem;
+}
+
+.sentence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+select {
+  box-sizing: border-box;
+  max-width: calc(100% - 22px);
+  padding: 6px 8px;
+  border: 1px solid var(--app-input-border);
+  border-radius: 8px;
+  background: var(--app-surface);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+
+  &:focus {
+    border-color: var(--mat-sys-primary);
+    outline: 1px solid var(--mat-sys-primary);
+  }
+}
+
+strong {
+  font-weight: 600;
+}
+
+ul {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0 0 0 22px;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  gap: 8px;
+  transition: opacity 0.2s;
+
+  .dot {
+    margin-top: 5px;
+  }
+
+  &.outdated {
+    opacity: 0.4;
+  }
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}

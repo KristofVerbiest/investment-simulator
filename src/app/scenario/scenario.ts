@@ -1,7 +1,7 @@
 import { computed, signal } from '@angular/core';
 import { formatMoney, formatYears } from '../core/format';
 import { DataOptions, MarketData } from '../data/market-data';
-import { InvestmentPlan, simulate, SimulationRun } from '../domain/simulation';
+import { InvestmentPlan, simulate, SimulationRun, totalInvestment } from '../domain/simulation';
 import { HistogramBin, percentHistogram, summarize, Summary } from '../domain/statistics';
 
 export interface ScenarioSettings extends InvestmentPlan, DataOptions {}
@@ -40,16 +40,10 @@ export class Scenario {
   }
 
   readonly title = computed(() => {
-    const { startSavings, monthlySavings, horizonYears, withDividends, afterInflation } =
-      this.settings();
-    const amount =
-      monthlySavings === 0
-        ? `Lump sum of ${formatMoney(startSavings)}`
-        : startSavings > 0
-          ? `${formatMoney(startSavings)} + ${formatMoney(monthlySavings)} a month`
-          : `${formatMoney(monthlySavings)} a month`;
+    const settings = this.settings();
+    const { horizonYears, withDividends, afterInflation } = settings;
     return [
-      amount,
+      describeAmount(settings),
       formatYears(horizonYears),
       ...(withDividends ? ['with dividends'] : []),
       ...(afterInflation ? ['after inflation'] : []),
@@ -74,6 +68,37 @@ export class Scenario {
       histogram: percentHistogram(returns),
     };
   });
+}
+
+export function describeAmount({ startSavings, monthlySavings }: InvestmentPlan): string {
+  if (monthlySavings === 0) return `Lump sum of ${formatMoney(startSavings)}`;
+  const monthly = `${formatMoney(monthlySavings)} a month`;
+  return startSavings > 0 ? `${formatMoney(startSavings)} + ${monthly}` : monthly;
+}
+
+/**
+ * Whether the final balances of two scenarios can be compared for every starting month: the same
+ * investment and horizon, in the same kind of dollars.
+ */
+export function haveComparableBalances(a: Scenario, b: Scenario): boolean {
+  const [plan, other] = [a.settings(), b.settings()];
+  return (
+    plan.horizonYears === other.horizonYears &&
+    plan.afterInflation === other.afterInflation &&
+    Math.abs(totalInvestment(plan) - totalInvestment(other)) < 0.005
+  );
+}
+
+/**
+ * Whether the scenarios invest another part of their money at the start. The return ignores the money
+ * that is still waiting to be invested, so it isn't a fair comparison between these scenarios.
+ */
+export function haveDifferentTiming(scenarios: readonly Scenario[]): boolean {
+  const shares = scenarios.map((scenario) => {
+    const settings = scenario.settings();
+    return settings.startSavings / totalInvestment(settings);
+  });
+  return shares.some((share) => Math.abs(share - shares[0]) > 1e-9);
 }
 
 /**

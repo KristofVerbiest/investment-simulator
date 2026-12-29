@@ -6,6 +6,7 @@ import { formatCompactMoney, formatMoney, formatYears } from '../core/format';
 import { Theme } from '../core/theme';
 import { balancePercentiles, SimulationRun } from '../domain/simulation';
 import { Scenario } from './scenario';
+import { nameScenarios } from './scenario-names';
 
 const PERCENTILES = [10, 20, 30, 40, 50, 60, 70, 80, 90];
 /** Opacity of the areas between the percentiles: the closer to the median, the darker. */
@@ -36,20 +37,22 @@ export class BalanceChart {
   /** The calculation is slow, and usually only one of the scenarios changes. */
   private readonly cache = new WeakMap<readonly SimulationRun[], Float64Array[]>();
 
-  protected readonly items = computed(() =>
-    this.scenarios().flatMap((scenario) => {
+  protected readonly items = computed(() => {
+    const names = nameScenarios(this.scenarios()).byScenario;
+    return this.scenarios().flatMap((scenario) => {
       const runs = scenario.outcome()?.runs;
       if (!runs) return [];
       return [
         {
           scenario,
+          name: names.get(scenario) ?? '',
           color: this.theme.chartPalette().series[scenario.colorSlot],
           /** For every percentile, the balance by number of elapsed months. */
           balances: this.percentilesOf(runs),
         },
       ];
-    }),
-  );
+    });
+  });
 
   /** The scenario whose spread the user wants to see. */
   protected readonly chosen = signal<Scenario | undefined>(undefined);
@@ -160,8 +163,8 @@ export class BalanceChart {
             label: LABELS.get(percentile) ?? `${percentile}th`,
             balances: items[0].balances[index],
           }))
-        : items.flatMap(({ scenario, balances }) => [
-            { label: `${scenario.title()}: median`, balances: balances[MEDIAN] },
+        : items.flatMap(({ scenario, name, balances }) => [
+            { label: `${name}: median`, balances: balances[MEDIAN] },
             ...(scenario === this.selected()?.scenario
               ? [
                   { label: '10th percentile', balances: balances[LOWEST] },
@@ -183,16 +186,16 @@ export class BalanceChart {
 
   /** The median, and also the spread if it's shown. Empty if the investment has already ended. */
   private describeMonth(
-    item: { scenario: Scenario; color: string; balances: readonly Float64Array[] },
+    item: { scenario: Scenario; name: string; color: string; balances: readonly Float64Array[] },
     month: number,
   ): TooltipRow[] {
-    const { scenario, color, balances } = item;
+    const { scenario, name, color, balances } = item;
     if (month >= balances[0].length) return [];
     const [low, median, high] = [LOWEST, MEDIAN, HIGHEST].map((index) =>
       formatMoney(balances[index][month]),
     );
     return [
-      { color, label: scenario.title(), value: median },
+      { color, label: name, value: median },
       ...(scenario === this.selected()?.scenario
         ? [{ label: 'Middle 80%', value: `${low} to ${high}` }]
         : []),

@@ -13,6 +13,7 @@ const scenarioWith = (id: string, ...endValues: number[]) => {
     id,
     colorSlot: 0,
     title: signal(id),
+    settings: signal({ startSavings: 1000, monthlySavings: 0, horizonYears: endValues.length }),
     isOutdated: signal(false),
     outcome: signal({ runsByEndValue } as unknown as Outcome),
   } as unknown as Scenario;

@@ -1,4 +1,4 @@
-import { highestShare, Scenario } from './scenario';
+import { haveDifferentTiming, highestShare, Scenario } from './scenario';
 
 const scenarioWith = (returns: number, ...counts: number[]) =>
   ({
@@ -16,5 +16,21 @@ describe('highestShare', () => {
 
   it('is 0 without scenarios', () => {
     expect(highestShare([])).toBe(0);
+  });
+});
+
+describe('haveDifferentTiming', () => {
+  const plan = (startSavings: number, monthlySavings: number, horizonYears: number) =>
+    ({ settings: () => ({ startSavings, monthlySavings, horizonYears }) }) as unknown as Scenario;
+
+  it('recognizes plans that invest another part of the money later', () => {
+    expect(haveDifferentTiming([plan(1200, 0, 1), plan(0, 100, 1)])).toBe(true);
+    expect(haveDifferentTiming([plan(0, 100, 1), plan(1000, 100, 1)])).toBe(true);
+  });
+
+  it('accepts other amounts and horizons', () => {
+    expect(haveDifferentTiming([plan(1200, 0, 1), plan(500, 0, 9)])).toBe(false);
+    expect(haveDifferentTiming([plan(0, 100, 1), plan(0, 70, 30)])).toBe(false);
+    expect(haveDifferentTiming([])).toBe(false);
   });
 });

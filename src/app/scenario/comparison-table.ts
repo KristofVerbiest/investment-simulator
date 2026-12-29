@@ -4,6 +4,7 @@ import { Theme } from '../core/theme';
 import { totalInvestment } from '../domain/simulation';
 import { percentile, shareAtLeast, summarize } from '../domain/statistics';
 import { Outcome, Scenario } from './scenario';
+import { nameScenarios } from './scenario-names';
 
 const MAX_TICK_INTERVALS = 6;
 
@@ -104,12 +105,13 @@ export class ComparisonTable {
 
   protected readonly rows = computed(() => {
     const colors = this.theme.chartPalette().series;
+    const names = nameScenarios(this.scenarios()).byScenario;
     const { format, figuresOf } = this.measure();
     return this.results().map(({ scenario, outcome, median, usual }) => ({
       id: scenario.id,
       color: colors[scenario.colorSlot],
       isOutdated: scenario.isOutdated(),
-      title: scenario.title(),
+      name: names.get(scenario),
       figures: figuresOf(scenario, outcome, median),
       medianPosition: this.position(median),
       line: this.span(usual.p10, usual.p90),

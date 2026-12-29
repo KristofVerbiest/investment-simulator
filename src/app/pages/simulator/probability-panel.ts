@@ -3,6 +3,7 @@ import { formatMoney, formatPercent } from '../../core/format';
 import { Theme } from '../../core/theme';
 import { answerProbability, ProbabilityQuestion } from '../../domain/probability';
 import { Outcome, Scenario } from '../../scenario/scenario';
+import { nameScenarios } from '../../scenario/scenario-names';
 import { QuestionKind, SharedQuestion } from '../../scenario/shared-question';
 
 interface KindOption {
@@ -58,13 +59,14 @@ export class ProbabilityPanel {
   protected readonly answers = computed(() => {
     const question = this.question().question();
     const colors = this.theme.chartPalette().series;
+    const names = nameScenarios(this.scenarios()).byScenario;
     return this.scenarios().flatMap((scenario) => {
       const outcome = scenario.outcome();
       if (!outcome) return [];
       return {
         id: scenario.id,
         isOutdated: scenario.isOutdated(),
-        title: scenario.title(),
+        name: names.get(scenario),
         color: colors[scenario.colorSlot],
         text: question ? describeAnswer(outcome, question) : '–',
       };

@@ -14,6 +14,7 @@ import { formatMonth, formatPercent } from '../core/format';
 import { Theme } from '../core/theme';
 import { MarketData } from '../data/market-data';
 import { haveSameReturns, Scenario } from './scenario';
+import { nameScenarios } from './scenario-names';
 
 /** The length of the dashes in a line that is shared by several scenarios. */
 const DASH_LENGTH = 10;
@@ -39,14 +40,17 @@ export class ReturnsChart {
   readonly heading = input('How the return depends on the timing');
   readonly height = input(280);
   readonly showSlider = input(false);
+  /** Only mentions the differences, for pages that show the common part themselves. */
+  readonly showShortNames = input(false);
 
   private readonly theme = inject(Theme);
   private readonly marketData = inject(MarketData);
 
-  private readonly series = computed(() =>
-    this.scenarios().map((scenario, index, scenarios) => ({
+  private readonly series = computed(() => {
+    const names = this.showShortNames() ? nameScenarios(this.scenarios()).byScenario : undefined;
+    return this.scenarios().map((scenario, index, scenarios) => ({
       id: scenario.id,
-      name: scenario.title(),
+      name: names?.get(scenario) ?? scenario.title(),
       color: this.theme.chartPalette().series[scenario.colorSlot],
       returnByEndDate: new Map(
         scenario.outcome()?.runs.map((run) => [run.endDate, run.annualizedReturn]),
@@ -56,8 +60,8 @@ export class ReturnsChart {
         .length,
       sharedIndex: scenarios.slice(0, index).filter((other) => haveSameReturns(scenario, other))
         .length,
-    })),
-  );
+    }));
+  });
   protected readonly hasSharedLines = computed(() =>
     this.series().some(({ sharedBy }) => sharedBy > 1),
   );

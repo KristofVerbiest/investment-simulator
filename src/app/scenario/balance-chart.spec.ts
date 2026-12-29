@@ -62,11 +62,11 @@ describe('BalanceChart', () => {
   it('shows the spread of the scenario that was clicked, or else of the first one', async () => {
     const [first, second] = [createScenario(1000, 1, 0), createScenario(500, 2, 1)];
     await show(first, second);
-    expect(texts('.legend [aria-pressed=true]')).toEqual([first.title()]);
+    expect(texts('.legend [aria-pressed=true]')).toEqual(['Lump sum of $1,000, 1 year']);
 
     element().querySelectorAll<HTMLButtonElement>('.legend button')[1].click();
     await fixture.whenStable();
-    expect(texts('.legend [aria-pressed=true]')).toEqual([second.title()]);
+    expect(texts('.legend [aria-pressed=true]')).toEqual(['Lump sum of $500, 2 years']);
     expect(texts('thead th').at(-1)).toBe('90th percentile');
 
     fixture.componentRef.setInput('scenarios', [first]);

@@ -62,8 +62,8 @@ describe('ComparisonTable', () => {
   it('shows the median, the chance of a loss and the worst return of every scenario', () => {
     const [first, second] = rows();
     // 1 of the 49 periods of a year ends with the crash, and 1 of the 37 periods of two years.
-    expect(first.slice(0, 3)).toEqual(['Lump sum of $1,000, 1 year', '12.7%', '2.0%']);
-    expect(second.slice(0, 3)).toEqual(['Lump sum of $1,000, 2 years', '12.7%', '2.7%']);
+    expect(first.slice(0, 3)).toEqual(['1 year', '12.7%', '2.0%']);
+    expect(second.slice(0, 3)).toEqual(['2 years', '12.7%', '2.7%']);
     expect(parseFloat(first[3] ?? '')).toBeCloseTo(-43.7, 0);
     expect(parseFloat(second[3] ?? '')).toBeCloseTo(-20.3, 0);
   });
@@ -73,8 +73,8 @@ describe('ComparisonTable', () => {
     await fixture.whenStable();
     // 1.01^12 and 1.01^24; the worst period ends with the crash.
     expect(rows()).toEqual([
-      ['Lump sum of $1,000, 1 year', '$1,000', '$1,127', '$563'],
-      ['Lump sum of $1,000, 2 years', '$1,000', '$1,270', '$635'],
+      ['1 year', '$1,000', '$1,127', '$563'],
+      ['2 years', '$1,000', '$1,270', '$635'],
     ]);
   });
 
