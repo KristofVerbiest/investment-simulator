@@ -1,13 +1,11 @@
-<h2>{{ measure().heading }}</h2>
-<p>
-  The thin line shows the middle 80% of the results, the thick bar the middle 50%, and the mark the
-  median.
-</p>
-
 <app-goal-input [kind]="show()" [goal]="goal()" />
 
 <!-- The roles are repeated, because browsers drop them when the layout changes on a phone. -->
-<table role="table" [class.wide-bars]="measure().columns.length === 0">
+<table
+  role="table"
+  [attr.aria-label]="measure().label"
+  [class.wide-bars]="measure().columns.length === 0"
+>
   <thead role="rowgroup">
     <tr role="row">
       <th role="columnheader" scope="col" class="name">Simulation</th>
@@ -70,3 +68,8 @@
     }
   </tbody>
 </table>
+
+<p>
+  The thin line shows the middle 80% of the results, and the thick bar shows the middle 50%. The
+  vertical mark is the median.
+</p>

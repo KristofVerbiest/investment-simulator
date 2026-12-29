@@ -10,7 +10,8 @@ import { formatChance, Threshold } from './threshold';
 
 /** What is compared, and how it's shown. */
 interface Measure {
-  readonly heading: string;
+  /** Describes the table to people who can't see it. */
+  readonly label: string;
   readonly axisLabel: string;
   /** The size of one unit of the axis: the labels are multiples of it. */
   readonly unit: number;
@@ -24,7 +25,7 @@ interface Measure {
 
 const MEASURES = {
   annualizedReturn: {
-    heading: 'Which return can you expect?',
+    label: 'Which return can you expect?',
     axisLabel: 'Return per year',
     unit: 0.01,
     columns: ['Median', 'Worst'],
@@ -34,7 +35,7 @@ const MEASURES = {
     figuresOf: ({ summary }, median) => [formatPercent(median), formatPercent(summary.min)],
   },
   balance: {
-    heading: 'How much money do you end up with?',
+    label: 'How much money do you end up with?',
     axisLabel: 'Final balance',
     unit: 1,
     // The summary already shows them.
