@@ -28,6 +28,8 @@ export class Chart {
   readonly label = input.required<string>();
   /** The horizontal position in the chart that was clicked, in the unit of the x-axis. */
   readonly xSelected = output<number>();
+  /** For every name in the legend, whether it's shown; after a click on one of them. */
+  readonly legendChanged = output<Record<string, boolean>>();
 
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly chart = signal<ECharts | undefined>(undefined);
@@ -44,6 +46,10 @@ export class Chart {
           this.xSelected.emit(chart.convertFromPixel('grid', point)[0]);
         }
       });
+
+      chart.on('legendselectchanged', (event) =>
+        this.legendChanged.emit((event as { selected: Record<string, boolean> }).selected),
+      );
 
       const resizeObserver = new ResizeObserver(() => chart.resize());
       resizeObserver.observe(this.element);

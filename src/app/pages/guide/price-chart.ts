@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal, viewChild } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { ChartFigure, FigureTable } from '../../charts/chart-figure';
@@ -30,13 +30,15 @@ const axisFormat = new Intl.NumberFormat('en-US', { notation: 'compact' });
       [option]="option()"
       [table]="table"
       [height]="320"
+      (legendChanged)="shownNames.set($event)"
     >
       @if (isLogarithmic()) {
         Every horizontal line is ten times as high as the one below it.
       } @else {
-        The highest values make the others look flat. Click on a name to hide its line.
+        The recent values are so high that the older ones look flat.
       }
-      Drag to scroll; zoom with the slider or with Ctrl + mouse wheel.
+      Click on a name to show or hide its line. Drag to scroll; zoom with the slider or with Ctrl +
+      mouse wheel.
       <ng-container figureActions>
         <mat-checkbox [checked]="isLogarithmic()" (change)="isLogarithmic.set($event.checked)">
           Logarithmic scale
@@ -72,6 +74,19 @@ export class PriceChart {
   private readonly figure = viewChild.required(ChartFigure);
   private readonly dataSets = computed(() => this.marketData.dataSets() ?? []);
 
+  /**
+   * Which lines are shown, by name; at first only the one that the simulator starts with. It's kept
+   * here, because the chart forgets it when the other options change.
+   */
+  protected readonly shownNames = linkedSignal<Record<string, boolean>>(() =>
+    Object.fromEntries(
+      this.dataSets().map(({ name, withDividends, afterInflation }) => [
+        name,
+        withDividends && !afterInflation,
+      ]),
+    ),
+  );
+
   protected readonly option = computed<EChartsOption>(() => {
     const palette = this.theme.chartPalette();
     // The color tells whether dividends are included, the dashes whether inflation is.
@@ -86,6 +101,7 @@ export class PriceChart {
       grid: { left: 52, right: 16, top: 36, bottom: 64 },
       legend: {
         ...legendStyle(palette),
+        selected: this.shownNames(),
         data: dataSets.map(({ name, afterInflation }) =>
           afterInflation ? { name, icon: DASHED_ICON } : { name },
         ),

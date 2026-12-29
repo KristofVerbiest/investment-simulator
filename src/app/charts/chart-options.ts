@@ -17,6 +17,8 @@ export const legendStyle = ({ mutedInk, axis }: ChartPalette) => ({
   itemHeight: 3,
   itemGap: 20,
   textStyle: { color: mutedInk, fontSize: 12 },
+  // Clearly different from the names that are shown, but still readable.
+  inactiveColor: `${mutedInk}99`,
   pageTextStyle: { color: mutedInk },
   pageIconColor: mutedInk,
   pageIconInactiveColor: axis,

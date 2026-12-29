@@ -26,6 +26,7 @@ export class ChartFigure {
   readonly table = input.required<Signal<FigureTable>>();
   readonly height = input(280);
   readonly xSelected = output<number>();
+  readonly legendChanged = output<Record<string, boolean>>();
 
   protected readonly isTableShown = signal(false);
   private readonly chart = viewChild(Chart);
