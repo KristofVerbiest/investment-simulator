@@ -23,6 +23,7 @@ describe('PlanList', () => {
     });
     store = TestBed.inject(ScenarioStore);
     store.add();
+    store.add();
     store.scenarios()[1].settings.update((settings) => ({ ...settings, horizonYears: 20 }));
     fixture = TestBed.createComponent(PlanList);
     await fixture.whenStable();

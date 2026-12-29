@@ -1,14 +1,12 @@
-@if (store.scenarios().length > 0) {
-  <!-- The fields have their own labels for screen readers. -->
-  <div class="labels" aria-hidden="true">
-    <span></span>
-    <span>Start savings</span>
-    <span>Monthly savings</span>
-    <span>Horizon (years)</span>
-    <span>Reinvest dividends</span>
-    <span>Adjust for inflation</span>
-  </div>
-}
+<!-- The fields have their own labels for screen readers. -->
+<div class="labels" aria-hidden="true">
+  <span></span>
+  <span>Start savings</span>
+  <span>Monthly savings</span>
+  <span>Horizon (years)</span>
+  <span>Reinvest dividends</span>
+  <span>Adjust for inflation</span>
+</div>
 
 @for (scenario of store.scenarios(); track scenario) {
   <app-plan-form
@@ -23,7 +21,7 @@
 <div class="add">
   <button matButton="tonal" [disabled]="store.freeSlots() === 0" (click)="store.add()">
     <mat-icon svgIcon="add" />
-    Add simulation
+    Add another simulation
   </button>
   @if (store.freeSlots() === 0) {
     <span>Remove a simulation to add another one.</span>

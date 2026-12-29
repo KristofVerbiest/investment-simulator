@@ -1,3 +1,12 @@
+// Only gets the focus when the simulation starts, because the button disappears.
+section:focus {
+  outline: none;
+}
+
+.start {
+  justify-self: start;
+}
+
 :host {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

@@ -12,7 +12,10 @@ const DEFAULT_SETTINGS: ScenarioSettings = {
   horizonYears: 10,
 };
 
-/** The scenarios that are shown in the simulator. They are kept when the user visits other pages. */
+/**
+ * The scenarios that are shown in the simulator. There are none until the user starts one. They are
+ * kept when the user visits other pages.
+ */
 @Injectable({ providedIn: 'root' })
 export class ScenarioStore {
   private readonly marketData = inject(MarketData);
@@ -25,10 +28,6 @@ export class ScenarioStore {
   /** The results that the user asks about; they are kept, like the scenarios. */
   readonly returnThreshold = createReturnThreshold();
   readonly balanceThreshold = createBalanceThreshold();
-
-  constructor() {
-    this.add();
-  }
 
   /** Adds a copy of the last scenario, so that only the differences have to be filled in. */
   add(): void {

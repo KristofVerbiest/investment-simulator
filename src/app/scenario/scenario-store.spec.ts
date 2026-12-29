@@ -24,6 +24,13 @@ describe('ScenarioStore', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [{ provide: MarketData, useValue: marketData }] });
     store = TestBed.inject(ScenarioStore);
+    store.add();
+  });
+
+  it('is empty until the user adds a scenario', () => {
+    store.remove(store.scenarios()[0]);
+    expect(store.scenarios()).toEqual([]);
+    expect(store.returnRange()).toEqual({ min: 0, max: 0 });
   });
 
   it('starts with a lump sum of 10 years', () => {
