@@ -23,6 +23,25 @@ describe('simulate', () => {
     expect(run.balances).toHaveLength(13);
   });
 
+  it('spreads the interest on the waiting money over the remaining deposits', () => {
+    const flat = samples.map(({ date }) => ({ date, value: 100 }));
+    const [run] = simulate(flat, {
+      startSavings: 0,
+      monthlySavings: 100,
+      horizonYears: 1,
+      waitingInterest: 0.12,
+    });
+    let waiting = 1200;
+    let invested = 0;
+    for (let month = 1; month <= 12; month++) {
+      waiting *= 1.01;
+      const deposit = waiting / (13 - month);
+      waiting -= deposit;
+      invested += deposit;
+      expect(run.balances[month]).toBeCloseTo(invested, 9);
+    }
+  });
+
   it('has no runs when the horizon is longer than the available data', () => {
     expect(simulate(samples, { startSavings: 1, monthlySavings: 0, horizonYears: 2 })).toEqual([]);
   });

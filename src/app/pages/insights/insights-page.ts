@@ -6,6 +6,7 @@ import { formatMoney, formatPercent } from '../../core/format';
 import { DataStatus } from '../../data/data-status';
 import { MarketData } from '../../data/market-data';
 import { annualizedReturn } from '../../domain/annualized-return';
+import { simulate, SimulationRun } from '../../domain/simulation';
 import { shareAtLeast, summarize } from '../../domain/statistics';
 import { HistogramChart } from '../../scenario/histogram-chart';
 import { ReturnsChart } from '../../scenario/returns-chart';
@@ -40,6 +41,13 @@ export class InsightsPage {
   protected readonly allAtOnce = this.createScenario(0, 60_000, 0, 5);
   protected readonly gradually = this.createScenario(1, 0, 1000, 5);
   protected readonly timings = [this.allAtOnce, this.gradually];
+
+  /** The gradual investment, if the money that is still waiting earns 4% interest. */
+  protected readonly graduallyWithInterest = computed(() => {
+    const settings = this.gradually.settings();
+    const samples = this.marketData.dataSet(settings)?.monthlySamples;
+    return samples && simulate(samples, { ...settings, waitingInterest: 0.04 });
+  });
 
   protected readonly horizonRange = computed(() => commonReturnRange(this.horizons));
   protected readonly twentyYearRange = computed(() => commonReturnRange([this.twentyYears]));
@@ -91,11 +99,10 @@ export class InsightsPage {
   }
 
   /**
-   * How often the first scenario had the highest final balance. Both must have the same horizon, so
-   * that their runs cover the same periods.
+   * How often the scenario had a higher final balance than the other runs. Both must have the same
+   * horizon, so that their runs cover the same periods.
    */
-  protected chanceOfMore(scenario: Scenario, other: Scenario): string {
-    const otherRuns = other.outcome()?.runs;
+  protected chanceOfMore(scenario: Scenario, otherRuns?: readonly SimulationRun[]): string {
     if (!otherRuns) return '';
     return this.percentOf(
       scenario,

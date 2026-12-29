@@ -6,6 +6,11 @@ export interface InvestmentPlan {
   readonly startSavings: number;
   readonly monthlySavings: number;
   readonly horizonYears: number;
+  /**
+   * The yearly interest (0.04 means 4%) on money that is waiting to be invested. The waiting money is
+   * spread evenly over the remaining months, so every deposit is higher than the previous one.
+   */
+  readonly waitingInterest?: number;
 }
 
 /** What would have happened to a plan that started in one specific month. */
@@ -35,7 +40,7 @@ export function simulate(monthlySamples: readonly Sample[], plan: InvestmentPlan
 
 function simulateRun(
   samples: readonly Sample[],
-  { startSavings, monthlySavings }: InvestmentPlan,
+  { startSavings, monthlySavings, waitingInterest = 0 }: InvestmentPlan,
   start: number,
   months: number,
 ): SimulationRun {
@@ -45,9 +50,10 @@ function simulateRun(
 
   for (let month = 1; month <= months; month++) {
     const current = samples[start + month];
+    const deposit = monthlySavings * (1 + waitingInterest / 12) ** month;
     const growth = current.value / samples[start + month - 1].value;
-    balances[month] = balances[month - 1] * growth + monthlySavings;
-    if (monthlySavings > 0) cashFlows.push({ date: current.date, amount: monthlySavings });
+    balances[month] = balances[month - 1] * growth + deposit;
+    if (deposit > 0) cashFlows.push({ date: current.date, amount: deposit });
   }
 
   const endDate = samples[start + months].date;

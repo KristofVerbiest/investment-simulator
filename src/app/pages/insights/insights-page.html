@@ -145,11 +145,13 @@
       </p>
       <p>
         Investing all at once left you with more money in
-        {{ chanceOfMore(allAtOnce, gradually) }} of the simulations. The median final balance was
-        {{ medianBalance(allAtOnce) }}, compared to {{ medianBalance(gradually) }} when investing
-        gradually. That's because the stock market went up more often than down, and money that is
-        still waiting to be invested doesn't benefit from that. Any interest on the waiting money is
-        not included.
+        {{ chanceOfMore(allAtOnce, gradually.outcome()?.runs) }} of the simulations. The median
+        final balance was {{ medianBalance(allAtOnce) }}, compared to
+        {{ medianBalance(gradually) }} when investing gradually. That's because the stock market
+        went up more often than down, and money that is still waiting to be invested doesn't benefit
+        from that. These numbers don't include any interest on the waiting money. If it earned 4% a
+        year, investing all at once still won in
+        {{ chanceOfMore(allAtOnce, graduallyWithInterest()) }} of the simulations.
       </p>
       <p>
         In return, investing gradually made the result more predictable: the standard deviation of
