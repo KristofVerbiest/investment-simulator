@@ -34,7 +34,7 @@ describe('reinvestDividends', () => {
       monthlySavings: 0,
       horizonYears: 20,
     }).map((run) => run.annualizedReturn);
-    expect(shareAtLeast(returns, 0.04)).toBeCloseTo(1, 2);
-    expect(shareAtLeast(returns, 0.08)).toBeCloseTo(0.73, 2);
+    expect(shareAtLeast(returns, 0.04)).toBeCloseTo(0.99, 2);
+    expect(shareAtLeast(returns, 0.08)).toBeCloseTo(0.52, 2);
   });
 });

@@ -32,9 +32,10 @@ const axisFormat = new Intl.NumberFormat('en-US', { notation: 'compact' });
       [height]="320"
       [group]="group()"
     >
-      The S&amp;P 500 index follows the largest companies in the US. The values are monthly
-      averages. The scale is logarithmic: the same distance is always the same change in percent.
-      Drag to scroll; zoom with the slider or with Ctrl + mouse wheel.
+      The S&amp;P 500 index follows the largest companies in the US. The values from before 1957
+      come from its predecessors. All values are monthly averages. The scale is logarithmic: the
+      same distance is always the same change in percent. Drag to scroll; zoom with the slider or
+      with Ctrl + mouse wheel.
       <ng-container figureActions>
         @for (years of [1, 5, 10]; track years) {
           <button
