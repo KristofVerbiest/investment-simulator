@@ -81,6 +81,15 @@ export class InsightsPage {
     return summary ? formatMoney(summary.standardDeviation) : '';
   }
 
+  /** The range of the final balances, without the lowest 10% and the highest 10%. */
+  protected usualBalances(scenario: Scenario): string {
+    const runs = scenario.outcome()?.runsByEndValue;
+    if (!runs) return '';
+    const balanceAt = (share: number) =>
+      formatMoney(runs[Math.floor(runs.length * share)].endValue);
+    return `${balanceAt(0.1)} to ${balanceAt(0.9)}`;
+  }
+
   /**
    * How often the first scenario had the highest final balance. Both must have the same horizon, so
    * that their runs cover the same periods.

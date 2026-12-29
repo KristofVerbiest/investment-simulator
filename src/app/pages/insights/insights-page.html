@@ -53,7 +53,7 @@
 
   <section class="card">
     <div class="prose">
-      <h2>3. A longer investment horizon reduces the risk</h2>
+      <h2>3. A longer investment horizon reduces the chance of a loss</h2>
       <p>
         The longer the investment, the less the return varies. An investment of one year had a
         {{ chanceOfLoss(oneYear) }} chance of a loss. After ten years this was
@@ -64,6 +64,12 @@
         with more dollars that buy less. After inflation, the chance of a loss was
         {{ chanceOfLoss(oneYearReal) }} after one year, {{ chanceOfLoss(tenYearsReal) }} after ten
         years, and {{ chanceOfLoss(twentyYearsReal) }} after twenty years.
+      </p>
+      <p>
+        The yearly return becomes more predictable, but the final amount doesn't. Small differences
+        in the return add up over the years. If you ignore the best 10% and the worst 10% of the
+        simulations, $1,000 became {{ usualBalances(oneYear) }} after one year, but
+        {{ usualBalances(twentyYears) }} after twenty years.
       </p>
     </div>
     @for (scenario of horizons; track scenario) {
