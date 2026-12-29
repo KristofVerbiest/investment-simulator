@@ -71,3 +71,8 @@ repository, under **Pages**, set the source to **GitHub Actions**.
 ## History
 
 This is a port of a Silverlight application from 2012.
+
+## License
+
+The code is available under the [MIT license](LICENSE). This does not cover the files in
+`public/data`: see [Data](#data) for their origin and terms.
