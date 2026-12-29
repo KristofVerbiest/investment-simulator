@@ -31,12 +31,12 @@ npm run build      # production build in dist/
 | `src/app/pages`    | The pages: simulator, insights and how it works                                    |
 | `src/app/core`     | Theme, colors, icons and formatting                                                |
 
-To add a data set, extend `DataSetId` and `dataSets` in `src/app/data/market-data.ts`. It then
-appears in the simulator automatically.
+`src/app/data/market-data.ts` combines the files into four data sets: with or without dividends, and
+with or without an adjustment for inflation. Every scenario chooses one of them.
 
 ## Data
 
-Both files in `public/data` have a `date,value` header and one row per date, oldest first:
+The files in `public/data` have a `date,value` header and one row per date, oldest first:
 
 - `sp500.csv`: monthly average of the daily closing prices of the S&P 500 index, from January 1950 to
   November 2026. Dividends are not included. The data was prepared by
@@ -44,6 +44,10 @@ Both files in `public/data` have a `date,value` header and one row per date, old
   [DataHub copy](https://github.com/datasets/s-and-p-500). Its maintainer publishes it under the
   [PDDL](https://opendatacommons.org/licenses/pddl/), but notes that the original data has no exact
   license statement.
+- `dividends.csv`: the dividends of the S&P 500 index over the last twelve months, in index points,
+  for every month from January 1950 to September 2026. They come from the `Dividend` column of the
+  same DataHub file, where they are published later than the prices. The app reinvests one twelfth
+  every month, and uses the last known dividend for the months that are missing.
 - `cpi.csv`: monthly US consumer price index (source: Bureau of Labor Statistics), from January 1913
   to November 2026. October 2025 is missing, because it was never published.
 

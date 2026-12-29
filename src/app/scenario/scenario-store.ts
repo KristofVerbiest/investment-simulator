@@ -6,14 +6,16 @@ import { commonReturnRange, Scenario, ScenarioKind, ScenarioSettings } from './s
 const DEFAULT_SETTINGS: Record<ScenarioKind, ScenarioSettings> = {
   lumpSum: {
     kind: 'lumpSum',
-    dataSetId: 'sp500',
+    withDividends: true,
+    afterInflation: false,
     startSavings: 1000,
     monthlySavings: 0,
     horizonYears: 10,
   },
   monthly: {
     kind: 'monthly',
-    dataSetId: 'sp500',
+    withDividends: true,
+    afterInflation: false,
     startSavings: 1000,
     monthlySavings: 100,
     horizonYears: 10,

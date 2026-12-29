@@ -11,10 +11,14 @@ import {
 import { EChartsOption } from '../../charts/echarts';
 import { formatMonth } from '../../core/format';
 import { Theme } from '../../core/theme';
-import { MarketData } from '../../data/market-data';
+import { DataSet, MarketData } from '../../data/market-data';
 import { MS_PER_DAY } from '../../domain/sample';
 
+/** A dashed line of 16 by 3 pixels, the size of the other legend icons. */
+const DASHED_ICON = 'path://M0,0h6v3h-6zM10,0h6v3h-6z';
+
 const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+const axisFormat = new Intl.NumberFormat('en-US', { notation: 'compact' });
 
 /** The historical data that the simulations are based on. */
 @Component({
@@ -29,7 +33,8 @@ const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }
       [group]="group()"
     >
       The S&amp;P 500 index follows the largest companies in the US. The values are monthly
-      averages. Drag to scroll; zoom with the slider or with Ctrl + mouse wheel.
+      averages. The scale is logarithmic: the same distance is always the same change in percent.
+      Drag to scroll; zoom with the slider or with Ctrl + mouse wheel.
       <ng-container figureActions>
         @for (years of [1, 5, 10]; track years) {
           <button
@@ -65,7 +70,9 @@ export class PriceChart {
 
   protected readonly option = computed<EChartsOption>(() => {
     const palette = this.theme.chartPalette();
-    const colors = [palette.ink, palette.context];
+    // The color tells whether dividends are included, the dashes whether inflation is.
+    const colorOf = ({ withDividends }: DataSet) =>
+      withDividends ? palette.withDividends : palette.priceOnly;
     const dataSets = this.dataSets();
     const samples = dataSets[0]?.samples ?? [];
 
@@ -73,7 +80,12 @@ export class PriceChart {
       useUTC: true,
       animation: false,
       grid: { left: 52, right: 16, top: 36, bottom: 64 },
-      legend: legendStyle(palette),
+      legend: {
+        ...legendStyle(palette),
+        data: dataSets.map(({ name, afterInflation }) =>
+          afterInflation ? { name, icon: DASHED_ICON } : { name },
+        ),
+      },
       dataZoom: zoomBehavior(palette, { showSlider: true }),
       tooltip: {
         ...tooltipStyle(palette),
@@ -83,7 +95,7 @@ export class PriceChart {
           return tooltipContent(
             formatMonth(date),
             items.map(({ seriesName = '', seriesIndex = 0, value }) => ({
-              color: colors[seriesIndex],
+              color: colorOf(dataSets[seriesIndex]),
               label: seriesName,
               value: numberFormat.format((value as [number, number])[1]),
             })),
@@ -99,22 +111,26 @@ export class PriceChart {
       },
       yAxis: {
         ...axisStyle(palette),
-        type: 'value',
-        scale: true,
+        type: 'log',
         axisLabel: {
           ...axisStyle(palette).axisLabel,
-          formatter: (value: number) => numberFormat.format(value),
+          formatter: (value: number) => axisFormat.format(value),
         },
       },
-      series: dataSets.map(({ name, samples }, index) => ({
+      series: dataSets.map((dataSet) => ({
         type: 'line',
-        name,
-        data: samples.map(({ date, value }) => [date, value]),
-        color: colors[index],
+        name: dataSet.name,
+        data: dataSet.samples.map(({ date, value }) => [date, value]),
+        color: colorOf(dataSet),
         sampling: 'lttb',
         showSymbol: false,
         symbolSize: 8,
-        lineStyle: { width: 2, cap: 'round', join: 'round' },
+        lineStyle: {
+          width: 2,
+          cap: 'round',
+          join: 'round',
+          type: dataSet.afterInflation ? [6, 4] : 'solid',
+        },
       })),
     };
   });

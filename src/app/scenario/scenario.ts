@@ -1,14 +1,13 @@
 import { computed, signal } from '@angular/core';
 import { formatMoney, formatYears } from '../core/format';
-import { DataSetId, MarketData } from '../data/market-data';
+import { DataOptions, MarketData } from '../data/market-data';
 import { InvestmentPlan, simulate, SimulationRun } from '../domain/simulation';
 import { HistogramBin, percentHistogram, summarize, Summary } from '../domain/statistics';
 
 export type ScenarioKind = 'lumpSum' | 'monthly';
 
-export interface ScenarioSettings extends InvestmentPlan {
+export interface ScenarioSettings extends InvestmentPlan, DataOptions {
   readonly kind: ScenarioKind;
-  readonly dataSetId: DataSetId;
 }
 
 /** The results of all simulated periods of a scenario. */
@@ -40,21 +39,26 @@ export class Scenario {
   }
 
   readonly title = computed(() => {
-    const { kind, startSavings, monthlySavings, horizonYears, dataSetId } = this.settings();
+    const { kind, startSavings, monthlySavings, horizonYears, withDividends, afterInflation } =
+      this.settings();
     const amount =
       kind === 'lumpSum'
         ? `Lump sum of ${formatMoney(startSavings)}`
         : startSavings > 0
           ? `${formatMoney(startSavings)} + ${formatMoney(monthlySavings)} a month`
           : `${formatMoney(monthlySavings)} a month`;
-    const suffix = dataSetId === 'sp500Real' ? ', after inflation' : '';
-    return `${amount}, ${formatYears(horizonYears)}${suffix}`;
+    return [
+      amount,
+      formatYears(horizonYears),
+      ...(withDividends ? ['with dividends'] : []),
+      ...(afterInflation ? ['after inflation'] : []),
+    ].join(', ');
   });
 
   /** Undefined as long as the market data isn't loaded. */
   readonly outcome = computed<Outcome | undefined>(() => {
     const settings = this.settings();
-    const dataSet = this.marketData.dataSet(settings.dataSetId);
+    const dataSet = this.marketData.dataSet(settings);
     if (!dataSet) return undefined;
 
     const runs = simulate(dataSet.monthlySamples, settings);

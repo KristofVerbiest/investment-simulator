@@ -3,7 +3,8 @@
   <p>
     There is a lot of advice on investing, but is it based on facts or on gut feeling? With the
     simulator you can check it yourself. These are some conclusions that can be drawn from the
-    historical data.
+    historical data. The dividends are always reinvested, and the results are not adjusted for
+    inflation.
   </p>
   <p class="notice">
     The simulations only analyze the <strong>past</strong>. There is no guarantee whatsoever that
@@ -18,7 +19,7 @@
       <h2>1. A typical year returned about {{ median(oneYear) }}</h2>
       <p>
         That is the median return of an investment of one year: half of the simulations did better,
-        the other half did worse. Dividends are not included, so the actual return was higher.
+        the other half did worse.
       </p>
 
       <h2>2. The short-term risk is very high</h2>
@@ -80,8 +81,8 @@
         Imagine that you have a mortgage of 20 years with an interest rate of 4%. Should you use
         your extra savings to pay it off, or should you invest them? In
         {{ chanceOfAtLeast(twentyYears, 0.04) }} of the simulations, a lump sum that was invested
-        for 20 years returned more than the 4% interest. This depends heavily on the interest rate:
-        if it's 8%, investing was only better in {{ chanceOfAtLeast(twentyYears, 0.08) }} of the
+        for 20 years returned at least the 4% interest. This depends heavily on the interest rate:
+        if it's 8%, investing was better in {{ chanceOfAtLeast(twentyYears, 0.08) }} of the
         simulations.
       </p>
       <p>
@@ -126,7 +127,7 @@
       <p>
         In return, investing gradually made the result more predictable: the standard deviation of
         the final balance was {{ balanceSpread(gradually) }} instead of
-        {{ balanceSpread(allAtOnce) }}. The chance of a loss was
+        {{ balanceSpread(allAtOnce) }}. The chance of a loss hardly differed:
         {{ chanceOfLoss(gradually) }} instead of {{ chanceOfLoss(allAtOnce) }}.
       </p>
       <p>

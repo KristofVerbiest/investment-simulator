@@ -27,12 +27,8 @@
     }
   </mat-form-field>
 
-  <mat-form-field appearance="outline" hideRequiredMarker>
-    <mat-label>Historical data</mat-label>
-    <mat-select [formField]="planForm.dataSetId">
-      @for (dataSet of dataSets(); track dataSet.id) {
-        <mat-option [value]="dataSet.id">{{ dataSet.name }}</mat-option>
-      }
-    </mat-select>
-  </mat-form-field>
+  <div class="options">
+    <mat-checkbox [formField]="planForm.withDividends">Reinvest dividends</mat-checkbox>
+    <mat-checkbox [formField]="planForm.afterInflation">Adjust for inflation</mat-checkbox>
+  </div>
 </form>

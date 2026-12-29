@@ -8,8 +8,9 @@ export interface ChartPalette {
   readonly surface: string;
   readonly ink: string;
   readonly mutedInk: string;
-  /** For market data that is only shown as context. */
-  readonly context: string;
+  /** For the historical data. These differ from the colors of the scenarios. */
+  readonly priceOnly: string;
+  readonly withDividends: string;
   readonly grid: string;
   readonly axis: string;
 }
@@ -19,7 +20,8 @@ export const LIGHT_PALETTE: ChartPalette = {
   surface: '#ffffff',
   ink: '#191919',
   mutedInk: '#666666',
-  context: '#9a9a9a',
+  priceOnly: '#909240',
+  withDividends: '#2b33ce',
   grid: '#e7e7e7',
   axis: '#c2c2c2',
 };
@@ -29,7 +31,8 @@ export const DARK_PALETTE: ChartPalette = {
   surface: '#191919',
   ink: '#efefef',
   mutedInk: '#9c9c9c',
-  context: '#7d7d7d',
+  priceOnly: '#93a557',
+  withDividends: '#3e54ee',
   grid: '#303030',
   axis: '#474747',
 };

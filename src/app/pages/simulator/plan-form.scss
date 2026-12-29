@@ -3,3 +3,12 @@ form {
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 4px 16px;
 }
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  column-gap: 16px;
+  // Lines up the boxes with the fields: the touch target is larger than the box.
+  margin: -8px 0 8px -7px;
+}

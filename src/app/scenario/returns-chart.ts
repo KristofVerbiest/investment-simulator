@@ -53,7 +53,7 @@ export class ReturnsChart {
 
   protected readonly option = computed<EChartsOption>(() => {
     const palette = this.theme.chartPalette();
-    const samples = this.marketData.dataSet('sp500')?.monthlySamples ?? [];
+    const samples = this.marketData.dataSets()?.[0].monthlySamples ?? [];
     const series = this.series();
     const hasLegend = series.length > 1;
 
@@ -122,7 +122,7 @@ export class ReturnsChart {
   protected readonly table = computed<FigureTable>(() => {
     const series = this.series();
     const lastDates = new Map<number, number>();
-    for (const { date } of this.marketData.dataSet('sp500')?.monthlySamples ?? []) {
+    for (const { date } of this.marketData.dataSets()?.[0].monthlySamples ?? []) {
       if (series.some(({ returnByEndDate }) => returnByEndDate.has(date))) {
         lastDates.set(new Date(date).getUTCFullYear(), date);
       }

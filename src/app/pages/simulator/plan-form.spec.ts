@@ -3,7 +3,7 @@ import { MarketData } from '../../data/market-data';
 import { Scenario } from '../../scenario/scenario';
 import { PlanForm } from './plan-form';
 
-const marketData = { dataSets: () => [], dataSet: () => undefined } as unknown as MarketData;
+const marketData = { dataSet: () => undefined } as unknown as MarketData;
 
 describe('PlanForm', () => {
   let fixture: ComponentFixture<PlanForm>;
@@ -22,7 +22,8 @@ describe('PlanForm', () => {
     scenario = new Scenario(
       {
         kind: 'monthly',
-        dataSetId: 'sp500',
+        withDividends: true,
+        afterInflation: false,
         startSavings: 1000,
         monthlySavings: 100,
         horizonYears: 10,
@@ -39,6 +40,18 @@ describe('PlanForm', () => {
     await enter(1, '250.5');
     await enter(2, '25');
     expect(scenario.settings()).toMatchObject({ monthlySavings: 250.5, horizonYears: 25 });
+  });
+
+  it('applies the choices for dividends and inflation', async () => {
+    const boxes = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>(
+      'input[type=checkbox]',
+    );
+    expect([...boxes].map(({ checked }) => checked)).toEqual([true, false]);
+
+    boxes[0].click();
+    boxes[1].click();
+    await fixture.whenStable();
+    expect(scenario.settings()).toMatchObject({ withDividends: false, afterInflation: true });
   });
 
   it.each([

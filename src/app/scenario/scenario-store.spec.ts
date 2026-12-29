@@ -9,7 +9,12 @@ const samples: Sample[] = Array.from({ length: 200 }, (_, month) => ({
   value: 100 * Math.pow(1.01, month),
 }));
 const marketData: Partial<MarketData> = {
-  dataSet: (id) => ({ id, name: id, samples, monthlySamples: firstSampleOfEachMonth(samples) }),
+  dataSet: (options) => ({
+    ...options,
+    name: '',
+    samples,
+    monthlySamples: firstSampleOfEachMonth(samples),
+  }),
 };
 
 describe('ScenarioStore', () => {
@@ -22,7 +27,7 @@ describe('ScenarioStore', () => {
 
   it('starts with a lump sum of 10 years', () => {
     const [scenario] = store.scenarios();
-    expect(scenario.title()).toBe('Lump sum of $1,000, 10 years');
+    expect(scenario.title()).toBe('Lump sum of $1,000, 10 years, with dividends');
     expect(scenario.outcome()?.runs).toHaveLength(80);
     expect(scenario.outcome()?.summary.median).toBeCloseTo(0.127, 2);
   });
@@ -31,6 +36,19 @@ describe('ScenarioStore', () => {
     const [scenario] = store.scenarios();
     scenario.settings.update((settings) => ({ ...settings, horizonYears: 5 }));
     expect(scenario.outcome()?.runs).toHaveLength(140);
+  });
+
+  it('mentions in the title what the returns include', () => {
+    const [scenario] = store.scenarios();
+    const titleWith = (withDividends: boolean, afterInflation: boolean) => {
+      scenario.settings.update((settings) => ({ ...settings, withDividends, afterInflation }));
+      return scenario.title();
+    };
+    expect(titleWith(false, false)).toBe('Lump sum of $1,000, 10 years');
+    expect(titleWith(false, true)).toBe('Lump sum of $1,000, 10 years, after inflation');
+    expect(titleWith(true, true)).toBe(
+      'Lump sum of $1,000, 10 years, with dividends, after inflation',
+    );
   });
 
   it('keeps the colors of the other scenarios when one is removed', () => {

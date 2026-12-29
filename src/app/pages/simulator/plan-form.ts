@@ -1,16 +1,16 @@
-import { Component, computed, effect, inject, input, linkedSignal, untracked } from '@angular/core';
+import { Component, computed, effect, input, linkedSignal, untracked } from '@angular/core';
 import { form, FormField, max, min, required, validate } from '@angular/forms/signals';
+import { MatCheckbox } from '@angular/material/checkbox';
 import { MatError, MatFormField, MatLabel, MatPrefix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
-import { MatOption, MatSelect } from '@angular/material/select';
-import { DataSetId, MarketData } from '../../data/market-data';
 import { Scenario } from '../../scenario/scenario';
 
 export const MAX_HORIZON_YEARS = 40;
 
 /** The values as they are being edited; an empty field is null. */
 interface PlanFormModel {
-  dataSetId: DataSetId;
+  withDividends: boolean;
+  afterInflation: boolean;
   startSavings: number | null;
   monthlySavings: number | null;
   horizonYears: number | null;
@@ -19,21 +19,21 @@ interface PlanFormModel {
 /** Edits the settings of a scenario. Changes are applied immediately, as long as they are valid. */
 @Component({
   selector: 'app-plan-form',
-  imports: [FormField, MatError, MatFormField, MatInput, MatLabel, MatOption, MatPrefix, MatSelect],
+  imports: [FormField, MatCheckbox, MatError, MatFormField, MatInput, MatLabel, MatPrefix],
   templateUrl: './plan-form.html',
   styleUrl: './plan-form.scss',
 })
 export class PlanForm {
   readonly scenario = input.required<Scenario>();
 
-  protected readonly dataSets = computed(() => this.marketData.dataSets() ?? []);
   protected readonly isMonthly = computed(() => this.scenario().settings().kind === 'monthly');
 
-  private readonly marketData = inject(MarketData);
   private readonly model = linkedSignal<PlanFormModel>(() => {
     const scenario = this.scenario();
-    const { dataSetId, startSavings, monthlySavings, horizonYears } = untracked(scenario.settings);
-    return { dataSetId, startSavings, monthlySavings, horizonYears };
+    const { withDividends, afterInflation, startSavings, monthlySavings, horizonYears } = untracked(
+      scenario.settings,
+    );
+    return { withDividends, afterInflation, startSavings, monthlySavings, horizonYears };
   });
 
   protected readonly planForm = form(this.model, (path) => {
@@ -62,13 +62,15 @@ export class PlanForm {
 
   constructor() {
     effect(() => {
-      const { dataSetId, startSavings, monthlySavings, horizonYears } = this.model();
+      const { withDividends, afterInflation, startSavings, monthlySavings, horizonYears } =
+        this.model();
       if (!this.isValid()) return;
       if (startSavings === null || monthlySavings === null || horizonYears === null) return;
 
       this.scenario().settings.update(({ kind }) => ({
         kind,
-        dataSetId,
+        withDividends,
+        afterInflation,
         startSavings,
         monthlySavings,
         horizonYears,

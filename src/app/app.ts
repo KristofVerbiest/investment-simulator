@@ -17,7 +17,7 @@ export class App {
   private readonly marketData = inject(MarketData);
 
   protected readonly dataPeriod = computed(() => {
-    const samples = this.marketData.dataSet('sp500')?.samples;
+    const samples = this.marketData.dataSets()?.[0].samples;
     if (!samples) return '';
     return `${formatMonth(samples[0].date)} to ${formatMonth(samples[samples.length - 1].date)}`;
   });

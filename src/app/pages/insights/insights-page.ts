@@ -116,7 +116,14 @@ export class InsightsPage {
   ): Scenario {
     const kind = monthlySavings > 0 ? 'monthly' : 'lumpSum';
     return new Scenario(
-      { kind, dataSetId: 'sp500', startSavings, monthlySavings, horizonYears },
+      {
+        kind,
+        withDividends: true,
+        afterInflation: false,
+        startSavings,
+        monthlySavings,
+        horizonYears,
+      },
       colorSlot,
       this.marketData,
     );
