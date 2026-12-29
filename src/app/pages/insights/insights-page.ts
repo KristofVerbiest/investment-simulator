@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { formatMoney, formatPercent } from '../../core/format';
 import { DataStatus } from '../../data/data-status';
 import { MarketData } from '../../data/market-data';
+import { annualizedReturn } from '../../domain/annualized-return';
 import { shareAtLeast, summarize } from '../../domain/statistics';
 import { HistogramChart } from '../../scenario/histogram-chart';
 import { ReturnsChart } from '../../scenario/returns-chart';
@@ -54,6 +55,17 @@ export class InsightsPage {
         }),
       ),
   );
+
+  /** The yearly growth of an investment from the first until the last month of the data. */
+  protected readonly longTermGrowth = computed(() => {
+    const samples = this.marketData.dataSet(this.oneYear.settings())?.monthlySamples;
+    const first = samples?.[0];
+    const last = samples?.at(-1);
+    if (!first || !last) return '';
+    return formatPercent(
+      annualizedReturn([{ date: first.date, amount: first.value }], last.value, last.date),
+    );
+  });
 
   protected median(scenario: Scenario): string {
     return this.percentOf(scenario, ({ summary }) => summary.median, 1);
