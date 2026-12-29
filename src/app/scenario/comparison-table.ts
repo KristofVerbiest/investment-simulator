@@ -106,19 +106,27 @@ export class ComparisonTable {
     const colors = this.theme.chartPalette().series;
     const names = nameScenarios(this.scenarios());
     const { format, figuresOf } = this.measure();
-    return this.results().map(({ scenario, outcome, values, median, usual }) => ({
-      id: scenario.id,
-      color: colors[scenario.colorSlot],
-      isOutdated: scenario.isOutdated(),
-      name: names.get(scenario),
-      figures: [...figuresOf(outcome, median), formatChance(values, this.goal())],
-      medianPosition: this.position(median),
-      line: this.span(usual.p10, usual.p90),
-      bar: this.span(usual.p25, usual.p75),
-      description:
-        `Middle 80%: ${format(usual.p10)} to ${format(usual.p90)}. ` +
-        `Middle 50%: ${format(usual.p25)} to ${format(usual.p75)}.`,
-    }));
+    return this.results().map(({ scenario, outcome, values, median, usual }) => {
+      const chances = [
+        { chance: '90%', value: format(usual.p10) },
+        { chance: '75%', value: format(usual.p25) },
+        { chance: '50%', value: format(median) },
+        { chance: '25%', value: format(usual.p75) },
+        { chance: '10%', value: format(usual.p90) },
+      ];
+      return {
+        id: scenario.id,
+        color: colors[scenario.colorSlot],
+        isOutdated: scenario.isOutdated(),
+        name: names.get(scenario),
+        figures: [...figuresOf(outcome, median), formatChance(values, this.goal())],
+        medianPosition: this.position(median),
+        line: this.span(usual.p10, usual.p90),
+        bar: this.span(usual.p25, usual.p75),
+        chances,
+        description: `Chance of at least: ${chances.map(({ chance, value }) => `${value}: ${chance}`).join(', ')}`,
+      };
+    });
   });
 
   /** The distance from the start of the axis, as a percentage of its length. */

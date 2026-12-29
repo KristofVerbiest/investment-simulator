@@ -1,12 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { ChartFigure, FigureTable } from '../charts/chart-figure';
-import {
-  axisStyle,
-  axisTicks,
-  tooltipContent,
-  TooltipRow,
-  tooltipStyle,
-} from '../charts/chart-options';
+import { axisStyle, axisTicks, tooltipContent, tooltipStyle } from '../charts/chart-options';
 import { EChartsOption } from '../charts/echarts';
 import { formatCompactMoney, formatMoney, formatYears } from '../core/format';
 import { Theme } from '../core/theme';
@@ -18,7 +12,6 @@ import { ScenarioPicker } from './scenario-picker';
 const PERCENTILES = [10, 20, 30, 40, 50, 60, 70, 80, 90];
 /** Opacity of the areas between the percentiles: the closer to the median, the darker. */
 const BAND_OPACITIES = [0.12, 0.2, 0.3, 0.42, 0.42, 0.3, 0.2, 0.12];
-const TOOLTIP_PERCENTILES = [90, 70, 50, 30, 10];
 const LABELS = new Map([
   [10, '10th percentile'],
   [50, 'Median'],
@@ -94,13 +87,14 @@ export class BalanceChart {
           const month = (Array.isArray(params) ? params[0] : params).dataIndex;
           return tooltipContent(
             `After ${describeDuration(month)}`,
-            items.length === 1
-              ? TOOLTIP_PERCENTILES.map((percentile) => ({
-                  color: items[0].color,
-                  label: LABELS.get(percentile) ?? `${percentile}th percentile`,
-                  value: formatMoney(items[0].balances[PERCENTILES.indexOf(percentile)][month]),
-                }))
-              : items.flatMap((item) => this.describeMonth(item, month)),
+            items
+              // The others have already ended.
+              .filter((item) => month < item.balances[MEDIAN].length)
+              .map((item) => ({
+                color: item.color,
+                label: items.length === 1 ? 'Median' : item.name,
+                value: formatMoney(item.balances[MEDIAN][month]),
+              })),
           );
         },
       },
@@ -175,24 +169,6 @@ export class BalanceChart {
   /** Shows the spread of the scenario, or hides it if it's already shown. */
   protected toggle(scenario: Scenario): void {
     this.chosen.update((chosen) => (chosen === scenario ? undefined : scenario));
-  }
-
-  /** The median, and also the spread if it's shown. Empty if the investment has already ended. */
-  private describeMonth(
-    item: { scenario: Scenario; name: string; color: string; balances: readonly Float64Array[] },
-    month: number,
-  ): TooltipRow[] {
-    const { scenario, name, color, balances } = item;
-    if (month >= balances[0].length) return [];
-    const [low, median, high] = [LOWEST, MEDIAN, HIGHEST].map((index) =>
-      formatMoney(balances[index][month]),
-    );
-    return [
-      { color, label: name, value: median },
-      ...(scenario === this.selected()?.scenario
-        ? [{ label: 'Middle 80%', value: `${low} to ${high}` }]
-        : []),
-    ];
   }
 
   private percentilesOf(runs: readonly SimulationRun[]): Float64Array[] {

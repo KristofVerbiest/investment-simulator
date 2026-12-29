@@ -33,12 +33,7 @@
           </div>
         </th>
         <td role="cell" class="range">
-          <div
-            class="plot"
-            role="img"
-            [attr.aria-label]="row.description"
-            [title]="row.description"
-          >
+          <div class="plot" role="img" [attr.aria-label]="row.description">
             @for (tick of ticks(); track tick.value) {
               <span
                 class="grid"
@@ -59,6 +54,20 @@
               [style.width.%]="row.bar.width"
             ></span>
             <span class="median" [style.left.%]="row.medianPosition"></span>
+            <!-- Shifted to the left by the same part of its own width, so that it always fits. -->
+            <div
+              class="tooltip"
+              [style.left.%]="row.medianPosition"
+              [style.transform]="'translateX(-' + row.medianPosition + '%)'"
+            >
+              <div class="title">{{ row.name }}</div>
+              <div>Chance of at least</div>
+              @for (item of row.chances; track item.chance) {
+                <div class="chance">
+                  {{ item.chance }} <strong>{{ item.value }}</strong>
+                </div>
+              }
+            </div>
           </div>
         </td>
         @for (figure of row.figures; track $index) {
@@ -70,6 +79,6 @@
 </table>
 
 <p>
-  The thin line shows the middle 80% of the results, and the thick bar shows the middle 50%. The
-  vertical mark is the median.
+  Half of the results are within the thick bar. The thin line leaves out the best 10% and the worst
+  10%. The vertical mark is the median.
 </p>

@@ -102,7 +102,7 @@ tbody .name {
   position: relative;
   height: 44px;
 
-  span {
+  > span {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
@@ -135,6 +135,42 @@ tbody .name {
     margin-left: -1.5px;
     outline: 1px solid var(--app-surface);
     background: var(--app-ink);
+  }
+
+  &:hover .tooltip {
+    visibility: visible;
+  }
+}
+
+// Looks like the tooltips of the charts.
+.tooltip {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  visibility: hidden;
+  padding: 8px 12px;
+  border: 1px solid var(--app-input-border);
+  border-radius: 4px;
+  background: var(--app-surface);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  white-space: nowrap;
+  pointer-events: none;
+
+  .title {
+    margin-bottom: 4px;
+    color: var(--app-muted);
+  }
+
+  .chance {
+    display: flex;
+    gap: 24px;
+    justify-content: space-between;
+  }
+
+  strong {
+    font-weight: 600;
   }
 }
 

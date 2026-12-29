@@ -81,7 +81,7 @@ describe('ComparisonTable', () => {
   it('describes the bars for screen readers', () => {
     const plot = (fixture.nativeElement as HTMLElement).querySelector('.plot');
     expect(plot?.getAttribute('aria-label')).toMatch(
-      /^Middle 80%: 12\.\d% to 12\.\d%\. Middle 50%/,
+      /^Chance of at least: 12\.\d%: 90%, 12\.\d%: 75%, 12\.7%: 50%, /,
     );
   });
 });
