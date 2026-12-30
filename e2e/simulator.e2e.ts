@@ -32,6 +32,28 @@ for (const colorScheme of ['light', 'dark'] as const) {
   });
 }
 
+test('uses the full width of a phone', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Only for narrow screens');
+  for (const name of ['Simulator', 'Insights', 'How it works']) {
+    await page.getByRole('link', { name, exact: true }).click();
+    await expect(page.getByRole('link', { name, exact: true })).toHaveClass(/active/);
+    const card = page.locator('.card').first();
+    // The card is replaced when the page changes, and when its chart is loaded.
+    await expect(async () => {
+      await card.scrollIntoViewIfNeeded({ timeout: 1000 });
+      const { x, width } = (await card.boundingBox())!;
+      expect([x, width]).toEqual([0, 390]);
+    }).toPass({ timeout: 5000 });
+    await expect(card).toHaveCSS('border-radius', '0px');
+    await expect(card.locator('canvas, input').first()).toBeVisible();
+    // Without a horizontal scrollbar.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    await page.screenshot({
+      path: `test-results/screenshots/full-width-${name.replaceAll(' ', '-')}.png`,
+    });
+  }
+});
+
 test('simulates withdrawals', async ({ page }, { project }) => {
   await page.getByRole('textbox', { name: 'Starting amount' }).fill('100000');
   await page.getByRole('textbox', { name: 'Monthly amount' }).fill('-1000');
