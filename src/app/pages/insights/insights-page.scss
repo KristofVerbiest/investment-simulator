@@ -38,3 +38,12 @@ thead th {
 tbody th {
   font-weight: 500;
 }
+
+// About as high as the content, so that the page barely moves when it appears.
+.text-placeholder {
+  height: 440px;
+}
+
+.chart-placeholder {
+  height: 560px;
+}

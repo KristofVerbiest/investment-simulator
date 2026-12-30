@@ -172,47 +172,56 @@
         can you take out every month? These results are adjusted for inflation, so you take out more
         dollars as prices rise.
       </p>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Per month</th>
-            <th scope="col">Per year</th>
-            <th scope="col">Chance of running out of money</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (scenario of withdrawals; track scenario) {
+      <!-- These simulations are slow, and would hold up the rest of the page. -->
+      @defer (on viewport) {
+        <table>
+          <thead>
             <tr>
-              <th scope="row">{{ monthlyWithdrawal(scenario) }}</th>
-              <td>{{ yearlyWithdrawal(scenario) }}</td>
-              <td>{{ chanceOfRunningOut(scenario) }}</td>
+              <th scope="col">Per month</th>
+              <th scope="col">Per year</th>
+              <th scope="col">Chance of running out of money</th>
             </tr>
-          }
-        </tbody>
-      </table>
-      <p>
-        The start matters most. With 4% a year, the money only ran out in plans that started in
-        {{ yearsOfRunningOut(withdrawals[1]) }}. If the market falls or prices rise quickly in the
-        first years, you have to sell a large part of your investment while it's worth little. What
-        you sold can't recover afterwards.
-      </p>
-      <p>
-        Be careful with these percentages too: the data only has room for
-        {{ separatePeriods(withdrawals[1]) }} separate periods of 30 years. Costs and taxes are not
-        included, and they would make you run out of money sooner.
-      </p>
-      <p>
-        The medians in the chart don't show the risk. Click a plan to see its good and bad periods:
-        the lower the bottom edge of the colored area, the more risk you take. Where it reaches $0,
-        at least 10% of the simulations have run out of money.
-      </p>
+          </thead>
+          <tbody>
+            @for (scenario of withdrawals; track scenario) {
+              <tr>
+                <th scope="row">{{ monthlyWithdrawal(scenario) }}</th>
+                <td>{{ yearlyWithdrawal(scenario) }}</td>
+                <td>{{ chanceOfRunningOut(scenario) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p>
+          The start matters most. With 4% a year, the money only ran out in plans that started in
+          {{ yearsOfRunningOut(withdrawals[1]) }}. If the market falls or prices rise quickly in the
+          first years, you have to sell a large part of your investment while it's worth little.
+          What you sold can't recover afterwards.
+        </p>
+        <p>
+          Be careful with these percentages too: the data only has room for
+          {{ separatePeriods(withdrawals[1]) }} separate periods of 30 years. Costs and taxes are
+          not included, and they would make you run out of money sooner.
+        </p>
+        <p>
+          The medians in the chart don't show the risk. Click a plan to see its good and bad
+          periods: the lower the bottom edge of the colored area, the more risk you take. Where it
+          reaches $0, at least 10% of the simulations have run out of money.
+        </p>
+      } @placeholder {
+        <div class="text-placeholder"></div>
+      }
     </div>
-    <app-balance-chart
-      heading="Balance over time, with dividends and after inflation"
-      [showHeading]="true"
-      [height]="440"
-      [scenarios]="withdrawals"
-    />
+    @defer (on viewport) {
+      <app-balance-chart
+        heading="Balance over time, with dividends and after inflation"
+        [showHeading]="true"
+        [height]="440"
+        [scenarios]="withdrawals"
+      />
+    } @placeholder {
+      <div class="chart-placeholder"></div>
+    }
   </section>
 } @else {
   <app-data-status />

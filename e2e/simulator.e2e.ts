@@ -58,8 +58,14 @@ test('simulates withdrawals', async ({ page }, { project }) => {
 
 test('draws conclusions about withdrawals', async ({ page }, { project }) => {
   await page.getByRole('link', { name: 'Insights' }).click();
-  await expect(page.getByRole('heading', { name: '6. Taking out a little more' })).toBeVisible();
+  const heading = page.getByRole('heading', { name: '6. Taking out a little more' });
+  await expect(heading).toBeVisible();
+  // It's only calculated when the user gets there.
+  await expect(page.locator('app-balance-chart')).toHaveCount(0);
+  await heading.scrollIntoViewIfNeeded();
   await expect(page.getByText('plans that started in 1929–1930 and 1965–1969')).toBeVisible();
+  await page.getByText('This website is for educational purposes only').scrollIntoViewIfNeeded();
+  await expect(page.locator('app-balance-chart canvas')).toBeVisible();
   // The line in the first histogram is at the median.
   await expect(page.locator('app-histogram-chart').first()).toContainText(
     /50% of the simulations returned less than [\d.]+% a year, 50% returned/,
