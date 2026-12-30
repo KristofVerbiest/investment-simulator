@@ -33,7 +33,9 @@ describe('GoalSection', () => {
   const click = async (label: string) => {
     const button = [...element().querySelectorAll('button')].find(
       (candidate) =>
-        candidate.textContent?.trim() === label || candidate.getAttribute('aria-label') === label,
+        candidate.querySelector('strong')?.textContent === label ||
+        candidate.textContent?.trim() === label ||
+        candidate.getAttribute('aria-label') === label,
     );
     expect(button, label).toBeDefined();
     button!.click();
@@ -57,6 +59,7 @@ describe('GoalSection', () => {
   it('shows no results until the user has chosen a goal', async () => {
     expect(text()).toContain('Do you have a goal?');
     await click('Set a goal');
+    expect(text()).toContain('Doubles your money in 14 years');
     expect(store.goal()).toBeUndefined();
     expect(element().querySelector('app-comparison-table')).toBeNull();
 
@@ -94,10 +97,11 @@ describe('GoalSection', () => {
   it('warns when only some plans are adjusted for inflation', async () => {
     store.add();
     await click('Set a goal');
-    expect(text()).toContain('Keep up with inflation (0%)');
+    expect(text()).toContain('Keeps up with inflation');
     store.scenarios()[1].settings.update((settings) => ({ ...settings, afterInflation: false }));
     await fixture.whenStable();
-    await click('No loss (0%)');
+    expect(text()).toContain('No loss');
+    await click('0%');
     expect(text()).toContain('Only some of your plans are adjusted for inflation');
   });
 

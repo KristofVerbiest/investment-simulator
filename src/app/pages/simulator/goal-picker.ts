@@ -7,6 +7,11 @@ import { ResultKind, Scenario } from '../../scenario/scenario';
 
 const SUGGESTED_RETURNS = [0.03, 0.05, 0.07];
 
+/** Assumes that all money is invested from the start. */
+function yearsToDouble(yearlyReturn: number): number {
+  return Math.round(Math.log(2) / Math.log(1 + yearlyReturn));
+}
+
 /** Lets the user choose a goal: a suggestion, or an own value. Nothing is selected in advance. */
 @Component({
   selector: 'app-goal-picker',
@@ -30,23 +35,34 @@ export class GoalPicker {
       {
         kind: 'balance' as const,
         format: GOAL_FORMATS.balance,
-        title: 'An amount of money at the end',
+        title: 'An amount of money',
+        explanation: 'What you want to have at the end.',
         suggestions: suggestAmounts(this.scenarios()).map((value) => ({
           value,
           label: formatMoney(value),
+          meaning: '',
         })),
-        ownLabel: 'Another amount:',
+        ownLabel: 'Other amount',
         submitLabel: 'Set this amount',
       },
       {
         kind: 'annualizedReturn' as const,
         format: GOAL_FORMATS.annualizedReturn,
         title: 'A return per year',
+        explanation: 'How fast you want your money to grow.',
         suggestions: [
-          { value: 0, label: isAfterInflation ? 'Keep up with inflation (0%)' : 'No loss (0%)' },
-          ...SUGGESTED_RETURNS.map((value) => ({ value, label: formatPercent(value, 0) })),
+          {
+            value: 0,
+            label: '0%',
+            meaning: isAfterInflation ? 'Keeps up with inflation' : 'No loss',
+          },
+          ...SUGGESTED_RETURNS.map((value) => ({
+            value,
+            label: formatPercent(value, 0),
+            meaning: `Doubles your money in ${yearsToDouble(value)} years`,
+          })),
         ],
-        ownLabel: 'Another return:',
+        ownLabel: 'Other return',
         submitLabel: 'Set this return',
       },
     ];

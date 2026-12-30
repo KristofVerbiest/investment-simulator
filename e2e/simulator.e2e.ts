@@ -74,9 +74,10 @@ test('builds up the page around a goal', async ({ page }, { project }) => {
   await page.getByRole('button', { name: 'Set a goal' }).click();
   await expect(picker).toBeFocused();
   await expect(chance).toHaveCount(0);
+  await page.mouse.move(0, 0);
   await takeScreenshot('choices');
 
-  await picker.getByRole('textbox', { name: 'Another amount' }).fill('5000');
+  await picker.getByRole('textbox', { name: 'Other amount' }).fill('5000');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'My goal' })).toBeFocused();
   await expect(chance).toHaveCount(1);
@@ -100,7 +101,7 @@ test('builds up the page around a goal', async ({ page }, { project }) => {
   await expect(goal).toHaveValue('5,000');
 
   await page.getByRole('button', { name: 'Change goal' }).click();
-  await picker.getByRole('button', { name: '5%' }).click();
+  await picker.getByRole('button', { name: '5% Doubles your money' }).click();
   await expect(page.getByRole('textbox', { name: 'A return of at least' })).toHaveValue('5');
   await expect(page.locator('app-histogram-chart canvas')).toBeVisible();
   await page.emulateMedia({ colorScheme: 'dark' });
