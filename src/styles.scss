@@ -100,7 +100,7 @@ h1 {
 
 // Material adds its tooltips outside of the components. They look like the ones of the charts.
 .help-tooltip .mat-mdc-tooltip-surface {
-  max-width: 280px;
+  max-width: 340px;
   padding: 8px 12px;
   border: 1px solid var(--app-input-border);
   background: var(--app-surface);
@@ -108,6 +108,8 @@ h1 {
   font-size: 0.8125rem;
   line-height: 1.5;
   text-align: left;
+  // Keeps the line breaks in the text.
+  white-space: pre-line;
 }
 
 // ECharts adds its tooltips outside of the components.

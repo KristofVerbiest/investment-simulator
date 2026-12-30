@@ -3,8 +3,9 @@ import { HelpIcon } from '../core/help-icon';
 import { formatMoney, formatPercent, formatYears } from '../core/format';
 import { Theme } from '../core/theme';
 import { chanceOfRunningOut, totalInvestment } from '../domain/simulation';
-import { shareAtLeast, summarize } from '../domain/statistics';
+import { percentile, shareAtLeast } from '../domain/statistics';
 import { describeAmount, hasWithdrawals, Scenario, ScenarioSettings } from './scenario';
+import { SPREAD } from './spread';
 
 /** The main results of every scenario, for somebody who sees them for the first time. */
 @Component({
@@ -15,18 +16,26 @@ import { describeAmount, hasWithdrawals, Scenario, ScenarioSettings } from './sc
     <table role="table" [class.with-withdrawals]="showRanOut()">
       <thead role="rowgroup">
         <tr role="row">
-          <th role="columnheader" scope="col" class="name">Plan</th>
-          <th role="columnheader" scope="col">Total invested</th>
-          <th role="columnheader" scope="col">Median final balance</th>
-          <th role="columnheader" scope="col">Worst final balance</th>
+          <th role="columnheader" scope="col" rowspan="2" class="name">Plan</th>
+          <th role="columnheader" scope="colgroup" [attr.colspan]="spread.length" class="group">
+            What you end up with
+            <app-help-icon label="What you end up with" [text]="spreadHelp" />
+          </th>
           @if (showLoss()) {
-            <th role="columnheader" scope="col">
+            <th role="columnheader" scope="col" rowspan="2" class="risk">
               Chance of a loss
               <app-help-icon label="Chance of a loss" [text]="lossHelp" />
             </th>
           }
           @if (showRanOut()) {
-            <th role="columnheader" scope="col">Chance of running out of money</th>
+            <th role="columnheader" scope="col" rowspan="2" class="risk">
+              Chance of running out of money
+            </th>
+          }
+        </tr>
+        <tr role="row">
+          @for (item of spread; track item.percentile) {
+            <th role="columnheader" scope="col">{{ item.label }}</th>
           }
         </tr>
       </thead>
@@ -36,12 +45,15 @@ import { describeAmount, hasWithdrawals, Scenario, ScenarioSettings } from './sc
             <th role="rowheader" scope="row" class="name">
               <div>
                 <span class="dot" [style.background-color]="row.color"></span>
-                {{ row.name }}
+                <div>
+                  {{ row.name }}
+                  <div class="details">{{ row.details }}</div>
+                </div>
               </div>
             </th>
-            <td role="cell">{{ row.invested }}</td>
-            <td role="cell" class="median">{{ row.median }}</td>
-            <td role="cell">{{ row.worst }}</td>
+            @for (item of row.balances; track item.percentile) {
+              <td role="cell" [class.typical]="item.percentile === 50">{{ item.balance }}</td>
+            }
             @if (showLoss()) {
               <td role="cell">{{ row.chanceOfLoss }}</td>
             }
@@ -60,6 +72,12 @@ export class PlanSummary {
 
   private readonly theme = inject(Theme);
 
+  protected readonly spread = SPREAD;
+  protected readonly spreadHelp = [
+    'Bad times: percentile 10 – only 10% did worse',
+    'Typical: median – 50% did better, 50% did worse',
+    'Good times: percentile 90 – only 10% did better',
+  ].join('\n');
   protected readonly lossHelp = 'How often you got back less than you invested.';
 
   /**
@@ -86,10 +104,12 @@ export class PlanSummary {
           id: scenario.id,
           color: colors[scenario.colorSlot],
           isOutdated: scenario.isOutdated(),
-          name: describePlan(settings),
-          invested: formatMoney(totalInvestment(settings)),
-          median: formatMoney(summarize(balances).median),
-          worst: formatMoney(balances[0]),
+          name: describeAmount(settings),
+          details: describeDetails(settings),
+          balances: SPREAD.map((item) => ({
+            percentile: item.percentile,
+            balance: formatMoney(percentile(balances, item.percentile)),
+          })),
           chanceOfLoss: hasWithdrawals(settings)
             ? '–'
             : formatPercent(1 - shareAtLeast(outcome.returns, 0)),
@@ -106,12 +126,12 @@ export class PlanSummary {
  * Only mentions the options that differ from the default. Doesn't depend on the other scenarios, so
  * that the names stay the same when one is added.
  */
-function describePlan(settings: ScenarioSettings): string {
+function describeDetails(settings: ScenarioSettings): string {
   const { horizonYears, withDividends, afterInflation } = settings;
-  return [
-    describeAmount(settings),
+  const options = [
     formatYears(horizonYears),
     ...(withDividends ? [] : ['without dividends']),
     ...(afterInflation ? [] : ['before inflation']),
   ].join(', ');
+  return `${options} · ${formatMoney(totalInvestment(settings))} invested`;
 }

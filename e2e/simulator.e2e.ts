@@ -4,6 +4,16 @@ import { expect, Page, test } from '@playwright/test';
 const tooltip = (page: Page, text: string) =>
   page.locator('.help-tooltip').filter({ hasText: text });
 
+/** For a screenshot: a tooltip that is still opening is nearly invisible. */
+const waitForTooltip = (page: Page) =>
+  page
+    .locator('.help-tooltip')
+    .last()
+    .evaluate((element) =>
+      Promise.all(element.getAnimations({ subtree: true }).map(({ finished }) => finished)),
+    )
+    .then(() => undefined);
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   // The simulator starts without any simulations.
@@ -30,6 +40,18 @@ test('simulates withdrawals', async ({ page }, { project }) => {
   ).toBeVisible();
   await expect(page.getByRole('columnheader', { name: 'Chance of a loss' })).toHaveCount(0);
   await expect(page.getByRole('rowheader', { name: '$100,000 − $1,000 a month' })).toBeVisible();
+
+  // Both kinds of plans together have the most columns.
+  await page.getByRole('button', { name: 'Add another plan' }).click();
+  const secondPlan = page.getByRole('group', { name: 'Plan 2' });
+  await secondPlan.getByRole('textbox', { name: 'Monthly savings' }).fill('500');
+  await expect(page.getByRole('columnheader', { name: 'Chance of a loss' })).toBeVisible();
+  await page.locator('app-plan-summary').screenshot({
+    path: `test-results/screenshots/summary-all-columns-${project.name}.png`,
+    animations: 'disabled',
+  });
+  await secondPlan.getByRole('button', { name: 'Remove plan 2' }).click();
+  await expect(secondPlan).toHaveCount(0);
 
   const inflation = page.getByRole('checkbox', { name: 'Adjust for inflation' });
   const notice = page.getByText('these withdrawals stay the same');
@@ -95,7 +117,7 @@ test('builds up the page around a goal', async ({ page, isMobile }, { project })
   await (isMobile ? help.tap() : help.hover());
   await expect(tooltip(page, 'Thick bar: half of the results')).toBeVisible();
   // Without disabling the animations: that would hide a tooltip that is still fading in.
-  await expect(page.locator('.help-tooltip .mat-mdc-tooltip-surface')).toHaveCSS('opacity', '1');
+  await waitForTooltip(page);
   await page.screenshot({ path: `test-results/screenshots/goal-help-${project.name}.png` });
   await goal.fill('50000');
   await expect(table.getByText('$50,000 →')).toBeVisible();
@@ -212,17 +234,22 @@ test('draws conclusions about withdrawals', async ({ page }, { project }) => {
   }
 });
 
-test('explains the options', async ({ page, isMobile }) => {
+test('explains the options', async ({ page, isMobile }, { project }) => {
   const options = [
     ['Help: Monthly savings', 'The amount that you add'],
     ['Help: Reinvest dividends', 'Companies pay'],
     ['Help: Adjust for inflation', 'Money buys less'],
+    ['Help: What you end up with', 'only 10% did worse'],
     ['Help: Chance of a loss', 'How often you got back'],
   ];
   for (const [name, text] of options) {
     const icon = page.getByRole('button', { name });
     await (isMobile ? icon.tap() : icon.hover());
     await expect(tooltip(page, text)).toBeVisible();
+    if (name === 'Help: What you end up with') {
+      await waitForTooltip(page);
+      await page.screenshot({ path: `test-results/screenshots/summary-help-${project.name}.png` });
+    }
 
     const heading = page.getByRole('heading', { level: 1 });
     await (isMobile ? heading.tap() : heading.hover());

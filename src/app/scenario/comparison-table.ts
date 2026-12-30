@@ -5,7 +5,7 @@ import { HelpIcon } from '../core/help-icon';
 import { Theme } from '../core/theme';
 import { percentile, summarize } from '../domain/statistics';
 import { formatChance, Goal } from './goal';
-import { Outcome, ResultKind, resultsOf, Scenario } from './scenario';
+import { ResultKind, resultsOf, Scenario } from './scenario';
 import { nameScenarios } from './scenario-names';
 
 /** What is compared, and how it's shown. */
@@ -15,13 +15,10 @@ interface Measure {
   readonly axisLabel: string;
   /** The size of one unit of the axis: the labels are multiples of it. */
   readonly unit: number;
-  readonly columns: readonly string[];
   readonly format: (value: number) => string;
   readonly formatTick: (value: number) => string;
   /** The same as in the histogram. */
   readonly formatGoal: (value: number) => string;
-  /** The numbers in the columns. */
-  readonly figuresOf: (outcome: Outcome, median: number) => readonly string[];
 }
 
 const MEASURES: Record<ResultKind, Measure> = {
@@ -29,22 +26,17 @@ const MEASURES: Record<ResultKind, Measure> = {
     label: 'Which return can you expect?',
     axisLabel: 'Return per year',
     unit: 0.01,
-    columns: ['Median', 'Worst'],
     format: (value) => formatPercent(value),
     formatTick: (value) => formatPercent(value, 0),
     formatGoal: formatShortPercent,
-    figuresOf: ({ summary }, median) => [formatPercent(median), formatPercent(summary.min)],
   },
   balance: {
     label: 'How much money do you end up with?',
     axisLabel: 'Final balance',
     unit: 1,
-    // The summary already shows them.
-    columns: [],
     format: formatMoney,
     formatTick: formatCompactMoney,
     formatGoal: formatMoney,
-    figuresOf: () => [],
   },
 };
 
@@ -75,7 +67,7 @@ export class ComparisonTable {
 
   protected readonly barsHelp =
     'Thick bar: half of the results. Thin line: all but the best 10% and the worst 10%. ' +
-    'Vertical mark: the median. Dashed line: your goal.';
+    'Vertical mark: the typical result. Dashed line: your goal.';
 
   protected readonly measure = computed(() => MEASURES[this.goal().kind]);
 
@@ -116,7 +108,7 @@ export class ComparisonTable {
   protected readonly rows = computed(() => {
     const colors = this.theme.chartPalette().series;
     const names = nameScenarios(this.scenarios());
-    const { format, figuresOf } = this.measure();
+    const { format } = this.measure();
     return this.results().map(({ scenario, outcome, median, usual }) => {
       const chances = [
         { chance: '90%', value: format(usual.p10) },
@@ -131,7 +123,6 @@ export class ComparisonTable {
         isOutdated: scenario.isOutdated(),
         name: names.get(scenario),
         chanceOfGoal: formatChance(outcome, this.goal()),
-        figures: figuresOf(outcome, median),
         medianPosition: this.position(median),
         line: this.span(usual.p10, usual.p90),
         bar: this.span(usual.p25, usual.p75),

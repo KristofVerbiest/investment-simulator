@@ -86,13 +86,9 @@ tbody .result {
   --axis-end: 44px;
 
   position: relative;
-  width: 36%;
+  width: 52%;
   padding: 0 var(--axis-end) 0 var(--axis-start);
   text-align: left;
-}
-
-.wide-bars .range {
-  width: 52%;
 }
 
 // Next to the last label of the axis.
@@ -269,8 +265,7 @@ tbody .range {
     align-self: end;
   }
 
-  .range,
-  .wide-bars .range {
+  .range {
     --axis-start: 16px;
 
     order: 1;
@@ -293,13 +288,11 @@ tbody .range {
   }
 
   tfoot .name,
-  tfoot .result,
-  tfoot .rest {
+  tfoot .result {
     display: none;
   }
 
-  tfoot .range,
-  .wide-bars tfoot .range {
+  tfoot .range {
     display: block;
     margin-top: 0;
   }

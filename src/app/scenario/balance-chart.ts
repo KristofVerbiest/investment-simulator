@@ -8,19 +8,16 @@ import { balancePercentiles, SimulationRun } from '../domain/simulation';
 import { Scenario } from './scenario';
 import { nameScenarios } from './scenario-names';
 import { ScenarioPicker } from './scenario-picker';
+import { SPREAD } from './spread';
 
 const PERCENTILES = [10, 20, 30, 40, 50, 60, 70, 80, 90];
 /** Opacity of the areas between the percentiles: the closer to the median, the darker. */
 const BAND_OPACITIES = [0.12, 0.2, 0.3, 0.42, 0.42, 0.3, 0.2, 0.12];
 /** Opacity of the other lines when a scenario is selected: they can still be compared with it. */
 const FADED_OPACITY = 0.4;
-const LABELS = new Map([
-  [10, '10th percentile'],
-  [50, 'Median'],
-  [90, '90th percentile'],
-]);
+const LABELS = new Map<number, string>(SPREAD.map(({ percentile, label }) => [percentile, label]));
 
-const [LOWEST, MEDIAN, HIGHEST] = [10, 50, 90].map((percentile) => PERCENTILES.indexOf(percentile));
+const [LOWEST, MEDIAN, HIGHEST] = SPREAD.map(({ percentile }) => PERCENTILES.indexOf(percentile));
 
 /**
  * How the portfolio balance evolves during the investment. Shows the median of every scenario, but
@@ -96,7 +93,7 @@ export class BalanceChart {
               .filter((item) => month < item.balances[MEDIAN].length)
               .map((item) => ({
                 color: item.color,
-                label: items.length === 1 ? 'Median' : item.name,
+                label: items.length === 1 ? 'Typical' : item.name,
                 value: formatMoney(item.balances[MEDIAN][month]),
               })),
           );
@@ -146,15 +143,15 @@ export class BalanceChart {
     const columns =
       items.length === 1
         ? PERCENTILES.map((percentile, index) => ({
-            label: LABELS.get(percentile) ?? `${percentile}th`,
+            label: describePercentile(percentile),
             balances: items[0].balances[index],
           }))
         : items.flatMap(({ scenario, name, balances }) => [
-            { label: `${name}: median`, balances: balances[MEDIAN] },
+            { label: `${name}: typical`, balances: balances[MEDIAN] },
             ...(scenario === this.selected()?.scenario
               ? [
-                  { label: '10th percentile', balances: balances[LOWEST] },
-                  { label: '90th percentile', balances: balances[HIGHEST] },
+                  { label: 'Bad times', balances: balances[LOWEST] },
+                  { label: 'Good times', balances: balances[HIGHEST] },
                 ]
               : []),
           ]);
@@ -215,6 +212,12 @@ function spreadSeries(
       data: Array.from(balances[PERCENTILES.indexOf(percentile)]),
     })),
   ];
+}
+
+/** 20 → 20th, 50 → 50th (typical) */
+function describePercentile(percentile: number): string {
+  const label = LABELS.get(percentile);
+  return `${percentile}th${label ? ` (${label.toLowerCase()})` : ''}`;
 }
 
 function describeDuration(months: number): string {

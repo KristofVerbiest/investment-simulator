@@ -1,12 +1,12 @@
 <app-chart-figure [heading]="heading()" [option]="option()" [table]="table" [height]="height()">
   @if (scenarios().length > 1) {
-    Click a plan to see all percentiles.
+    Click a plan to see its good and bad times.
   }
 
   @if (scenarios().length > 1) {
     <app-scenario-picker
       figureLegend
-      aria-label="Show the percentiles of"
+      aria-label="Show the good and bad times of"
       [scenarios]="scenarios()"
       [selected]="selected()?.scenario"
       (picked)="toggle($event)"

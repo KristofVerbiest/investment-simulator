@@ -42,16 +42,15 @@ describe('ComparisonTable', () => {
     await fixture.whenStable();
   });
 
-  it('shows the returns of every scenario', () => {
-    const [first, second] = rows();
+  it('shows the chance to reach a return for every scenario', () => {
     // 1 of the 49 periods of a year ends with the crash, and 1 of the 37 periods of two years.
-    expect(first.slice(0, 3)).toEqual(['1 year', '98.0%', '12.7%']);
-    expect(second.slice(0, 3)).toEqual(['2 years', '97.3%', '12.7%']);
-    expect(parseFloat(first[3] ?? '')).toBeCloseTo(-43.7, 0);
-    expect(parseFloat(second[3] ?? '')).toBeCloseTo(-20.3, 0);
+    expect(rows()).toEqual([
+      ['1 year', '98.0%'],
+      ['2 years', '97.3%'],
+    ]);
   });
 
-  it('only shows the chance next to the bars of the final balances', async () => {
+  it('shows the chance to reach a final balance', async () => {
     fixture.componentRef.setInput('goal', new Goal('balance', 1200));
     await fixture.whenStable();
     // 1.01^12 and 1.01^24.

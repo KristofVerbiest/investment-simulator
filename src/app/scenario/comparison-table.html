@@ -1,9 +1,5 @@
 <!-- The roles are repeated, because browsers drop them when the layout changes on a phone. -->
-<table
-  role="table"
-  [attr.aria-label]="measure().label"
-  [class.wide-bars]="measure().columns.length === 0"
->
+<table role="table" [attr.aria-label]="measure().label">
   <thead role="rowgroup">
     <tr role="row">
       <th role="columnheader" scope="col" class="name">Plan</th>
@@ -18,9 +14,6 @@
         </div>
         <app-help-icon [label]="measure().axisLabel" [text]="barsHelp" position="above" />
       </th>
-      @for (column of measure().columns; track column) {
-        <th role="columnheader" scope="col">{{ column }}</th>
-      }
     </tr>
   </thead>
   <tbody role="rowgroup">
@@ -74,9 +67,6 @@
             </div>
           </div>
         </td>
-        @for (figure of row.figures; track $index) {
-          <td role="cell">{{ figure }}</td>
-        }
       </tr>
     }
   </tbody>
@@ -90,9 +80,6 @@
           <span [style.left.%]="goalMark().position">{{ goalMark().label }}</span>
         </div>
       </td>
-      @if (measure().columns.length > 0) {
-        <td class="rest" [attr.colspan]="measure().columns.length"></td>
-      }
     </tr>
   </tfoot>
 </table>

@@ -54,6 +54,7 @@ describe('BalanceChart', () => {
     await show(createScenario(1000, 1, 0));
     expect(texts('app-scenario-picker button')).toEqual([]);
     expect(texts('thead th')).toHaveLength(10);
+    expect(texts('thead th').slice(1, 3)).toEqual(['10th (bad times)', '20th']);
   });
 
   it('shows all medians, also when the horizons differ', async () => {
@@ -112,7 +113,7 @@ describe('BalanceChart', () => {
 
     await click();
     expect(texts('app-scenario-picker [aria-pressed=true]')).toEqual(['$500, 2 years']);
-    expect(texts('thead th').at(-1)).toBe('90th percentile');
+    expect(texts('thead th').at(-1)).toBe('Good times');
 
     await click();
     expect(texts('app-scenario-picker [aria-pressed=true]')).toEqual([]);
@@ -134,7 +135,7 @@ describe('BalanceChart', () => {
     const [first, second] = [createScenario(1000, 1, 0), createScenario(500, 2, 1)];
     fixture.componentRef.setInput('scenarios', [first]);
     await fixture.whenStable();
-    expect(tooltip(12)).toEqual(['After 1 year', 'Median$1,000']);
+    expect(tooltip(12)).toEqual(['After 1 year', 'Typical$1,000']);
 
     fixture.componentRef.setInput('scenarios', [first, second]);
     await fixture.whenStable();
