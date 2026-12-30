@@ -1,6 +1,6 @@
 import { MS_PER_DAY } from './sample';
 
-/** Money that is added to a portfolio on a given day. */
+/** Money that is added to a portfolio on a given day, or taken out of it if the amount is negative. */
 export interface CashFlow {
   readonly date: number;
   readonly amount: number;
@@ -18,6 +18,8 @@ const MAX_ITERATIONS = 200;
  * Newton's method. The answer is known to lie between `low` and `high`; whenever Newton's method
  * jumps out of that range, the range is halved instead. That makes the search always converge.
  *
+ * All deposits must come before the first withdrawal; otherwise, several rates could be correct.
+ *
  * Returns NaN if no money was invested.
  */
 export function annualizedReturn(
@@ -26,9 +28,9 @@ export function annualizedReturn(
   endDate: number,
 ): number {
   const flows = cashFlows
-    .filter(({ amount }) => amount > 0)
+    .filter(({ amount }) => amount !== 0)
     .map(({ date, amount }) => ({ amount, years: (endDate - date) / MS_PER_DAY / DAYS_PER_YEAR }));
-  if (!flows.some(({ years }) => years > 0)) return NaN;
+  if (!flows.some(({ amount, years }) => amount > 0 && years > 0)) return NaN;
 
   /** Value of the cash flows on the end date for a yearly growth factor, and its derivative. */
   const evaluate = (growth: number) => {

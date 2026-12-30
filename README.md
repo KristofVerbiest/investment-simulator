@@ -1,9 +1,9 @@
 # Investment Simulator
 
-What would your investment have returned? This web app applies an investment plan (a lump sum,
-monthly savings, or both) to every possible starting month since 1871, and shows how often it worked
-out: the spread of the returns, the chance of a loss, and the growth of the balance over time. Up to
-eight plans can be compared with each other.
+How would your plan have worked out? This web app applies an investment plan (a starting amount,
+monthly savings or withdrawals, or a combination) to every possible starting month since 1871, and
+shows how often it worked out: the spread of the returns, the chance of a loss or of running out of
+money, and the balance over time. Up to eight plans can be compared with each other.
 
 **[Try it out](https://kristofverbiest.github.io/investment-simulator/)**
 

@@ -20,7 +20,7 @@ const createScenario = (
   new Scenario(
     {
       withDividends: true,
-      afterInflation: false,
+      afterInflation: true,
       startSavings: 1000,
       monthlySavings: 0,
       horizonYears: 1,
@@ -46,16 +46,13 @@ describe('PlanSummary', () => {
   it('shows the investment, the median, the worst result and the chance of a loss', async () => {
     // 1 of the 4 periods ends in the last month: 50 / (100 * 2^(3/12)).
     expect(await rowsFor(createScenario())).toEqual([
-      ['Lump sum of $1,000, 1 year', '$1,000', '$2,000', '$420', '25.0%'],
+      ['$1,000, 1 year', '$1,000', '$2,000', '$420', '25.0%'],
     ]);
   });
 
   it('adds a row for every scenario, and keeps the other names', async () => {
     const rows = await rowsFor(createScenario(), createScenario({ startSavings: 500 }));
-    expect(rows.map(([name]) => name)).toEqual([
-      'Lump sum of $1,000, 1 year',
-      'Lump sum of $500, 1 year',
-    ]);
+    expect(rows.map(([name]) => name)).toEqual(['$1,000, 1 year', '$500, 1 year']);
   });
 
   it('shows the total of monthly savings', async () => {
@@ -64,8 +61,20 @@ describe('PlanSummary', () => {
     expect(invested).toBe('$1,600');
   });
 
+  it('shows the chance of running out for plans with withdrawals', async () => {
+    const [saving, withdrawing, tooMuch] = await rowsFor(
+      createScenario(),
+      createScenario({ monthlySavings: -10 }),
+      createScenario({ monthlySavings: -500 }),
+    );
+    expect(saving.at(-1)).toBe('–');
+    expect(withdrawing.slice(0, 2)).toEqual(['$1,000 − $10 a month, 1 year', '$1,000']);
+    expect(withdrawing.at(-1)).toBe('0.0%');
+    expect(tooMuch.at(-1)).toBe('100.0%');
+  });
+
   it('mentions the choices for dividends and inflation', async () => {
-    const [[name]] = await rowsFor(createScenario({ withDividends: false, afterInflation: true }));
-    expect(name).toBe('Lump sum of $1,000, 1 year, without dividends, after inflation');
+    const [[name]] = await rowsFor(createScenario({ withDividends: false, afterInflation: false }));
+    expect(name).toBe('$1,000, 1 year, without dividends, before inflation');
   });
 });

@@ -5,6 +5,7 @@ import { percentile } from './statistics';
 /** How somebody invests. A lump sum investment is a plan without monthly savings. */
 export interface InvestmentPlan {
   readonly startSavings: number;
+  /** Negative to take money out every month, until there is nothing left. */
   readonly monthlySavings: number;
   readonly horizonYears: number;
   /**
@@ -14,9 +15,12 @@ export interface InvestmentPlan {
   readonly waitingInterest?: number;
 }
 
-/** The sum of all deposits, without interest on money that is waiting to be invested. */
+/**
+ * The sum of all deposits, without interest on money that is waiting to be invested. Withdrawals are
+ * not subtracted.
+ */
 export function totalInvestment(plan: InvestmentPlan): number {
-  return plan.startSavings + plan.monthlySavings * plan.horizonYears * 12;
+  return plan.startSavings + Math.max(0, plan.monthlySavings) * plan.horizonYears * 12;
 }
 
 /** What would have happened to a plan that started in one specific month. */
@@ -27,6 +31,8 @@ export interface SimulationRun {
   readonly annualizedReturn: number;
   /** Portfolio value by number of elapsed months; the first item holds the start savings. */
   readonly balances: Float64Array;
+  /** Whether there wasn't enough money left for all withdrawals. */
+  readonly ranOut: boolean;
 }
 
 /**
@@ -53,13 +59,18 @@ function simulateRun(
   const balances = new Float64Array(months + 1);
   const cashFlows: CashFlow[] = [{ date: samples[start].date, amount: startSavings }];
   balances[0] = startSavings;
+  let ranOut = false;
 
   for (let month = 1; month <= months; month++) {
     const current = samples[start + month];
-    const deposit = monthlySavings * (1 + waitingInterest / 12) ** month;
+    const planned = monthlySavings * (1 + waitingInterest / 12) ** month;
     const growth = current.value / samples[start + month - 1].value;
-    balances[month] = balances[month - 1] * growth + deposit;
-    if (deposit > 0) cashFlows.push({ date: current.date, amount: deposit });
+    const available = balances[month - 1] * growth;
+    // Negative for a withdrawal, which can't be more than what's left.
+    const deposit = Math.max(planned, -available);
+    if (deposit > planned) ranOut = true;
+    balances[month] = available + deposit;
+    if (deposit !== 0) cashFlows.push({ date: current.date, amount: deposit });
   }
 
   const endDate = samples[start + months].date;
@@ -70,6 +81,7 @@ function simulateRun(
     endValue,
     annualizedReturn: annualizedReturn(cashFlows, endValue, endDate),
     balances,
+    ranOut,
   };
 }
 

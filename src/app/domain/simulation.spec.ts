@@ -29,6 +29,29 @@ describe('simulate', () => {
     expect(run.balances).toHaveLength(13);
   });
 
+  it('takes money out when the monthly savings are negative', () => {
+    const [run] = simulate(samples, { startSavings: 1000, monthlySavings: -10, horizonYears: 1 });
+    expect([...run.balances.slice(0, 4)]).toEqual([1000, 1990, 985, 1960]);
+    expect(run.ranOut).toBe(false);
+  });
+
+  it('stops the withdrawals when there is nothing left', () => {
+    const flat = samples.map(({ date }) => ({ date, value: 100 }));
+    const [run] = simulate(flat, { startSavings: 250, monthlySavings: -100, horizonYears: 1 });
+    expect([...run.balances.slice(0, 5)]).toEqual([250, 150, 50, 0, 0]);
+    expect(run.endValue).toBe(0);
+    expect(run.ranOut).toBe(true);
+    // Everything that was invested has been taken out.
+    expect(run.annualizedReturn).toBeCloseTo(0, 9);
+  });
+
+  it("doesn't run out when the last withdrawal takes exactly what is left", () => {
+    const flat = samples.map(({ date }) => ({ date, value: 100 }));
+    const [run] = simulate(flat, { startSavings: 1200, monthlySavings: -100, horizonYears: 1 });
+    expect(run.endValue).toBe(0);
+    expect(run.ranOut).toBe(false);
+  });
+
   it('spreads the interest on the waiting money over the remaining deposits', () => {
     const flat = samples.map(({ date }) => ({ date, value: 100 }));
     const [run] = simulate(flat, {
@@ -71,6 +94,10 @@ describe('simulate', () => {
 describe('totalInvestment', () => {
   it('adds the monthly savings to the start savings', () => {
     expect(totalInvestment({ startSavings: 500, monthlySavings: 10, horizonYears: 2 })).toBe(740);
+  });
+
+  it("doesn't subtract withdrawals", () => {
+    expect(totalInvestment({ startSavings: 500, monthlySavings: -10, horizonYears: 2 })).toBe(500);
   });
 });
 

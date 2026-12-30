@@ -22,10 +22,46 @@ for (const colorScheme of ['light', 'dark'] as const) {
   });
 }
 
+test('simulates withdrawals', async ({ page }, { project }) => {
+  await page.getByRole('textbox', { name: 'Starting amount' }).fill('100000');
+  await page.getByRole('textbox', { name: 'Monthly savings' }).fill('-1000');
+  await expect(
+    page.getByRole('columnheader', { name: 'Chance of running out of money' }),
+  ).toBeVisible();
+  await expect(page.getByRole('rowheader', { name: '$100,000 − $1,000 a month' })).toBeVisible();
+
+  const inflation = page.getByRole('checkbox', { name: 'Adjust for inflation' });
+  const notice = page.getByText('these withdrawals stay the same');
+  await expect(notice).toBeHidden();
+  await inflation.uncheck();
+  await expect(notice).toBeVisible();
+  await page.screenshot({
+    path: `test-results/screenshots/withdrawals-notice-${project.name}.png`,
+    fullPage: true,
+    animations: 'disabled',
+  });
+  await page.getByRole('button', { name: 'Adjust for inflation', exact: true }).click();
+  await expect(notice).toBeHidden();
+  await expect(inflation).toBeChecked();
+  await expect(inflation).toBeFocused();
+
+  for (const tab of ['Balance over time', 'Final balance', 'Returns']) {
+    await page.getByRole('tab', { name: tab }).click();
+    await expect(page.locator('app-chart canvas, app-chart svg').first()).toBeVisible();
+    await page.screenshot({
+      path: `test-results/screenshots/withdrawals-${tab.replaceAll(' ', '-')}-${project.name}.png`,
+      fullPage: true,
+      animations: 'disabled',
+    });
+  }
+});
+
 test('explains the options', async ({ page, isMobile }) => {
   const options = [
+    ['Help: Monthly savings', 'The amount that you add'],
     ['Help: Reinvest dividends', 'Companies pay'],
     ['Help: Adjust for inflation', 'Money buys less'],
+    ['Help: Chance of a loss', 'How often you got back'],
   ];
   for (const [name, text] of options) {
     const icon = page.getByRole('button', { name });

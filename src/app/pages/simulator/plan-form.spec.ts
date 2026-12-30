@@ -105,9 +105,33 @@ describe('PlanForm', () => {
     expect(fixture.componentInstance.isValid()).toBe(false);
   });
 
-  it('turns savings into a lump sum when nothing is added every month', async () => {
+  it('accepts negative monthly savings, but only with a starting amount', async () => {
+    await enter(1, '-1500');
+    expect(scenario.settings().monthlySavings).toBe(-1500);
+    expect(fixture.nativeElement.querySelectorAll('input')[1].value).toBe('-1,500');
+    // Leaving the field again doesn't change the amount.
+    await enter(1, '-1,500');
+    expect(scenario.settings().monthlySavings).toBe(-1500);
+
+    await enter(0, '0');
+    expect(fixture.componentInstance.isValid()).toBe(false);
+    expect(fixture.nativeElement.textContent).toContain('Enter more than 0.');
+  });
+
+  it('offers to adjust withdrawals for inflation', async () => {
+    const notice = () =>
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.notice button');
+    expect(notice()).toBeNull();
+    await enter(1, '-100');
+    notice()!.click();
+    await fixture.whenStable();
+    expect(scenario.settings().afterInflation).toBe(true);
+    expect(notice()).toBeNull();
+  });
+
+  it('only mentions the starting amount when nothing is added every month', async () => {
     expect(scenario.title()).toBe('$1,000 + $100 a month, 10 years, with dividends');
     await enter(1, '0');
-    expect(scenario.title()).toBe('Lump sum of $1,000, 10 years, with dividends');
+    expect(scenario.title()).toBe('$1,000, 10 years, with dividends');
   });
 });

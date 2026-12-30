@@ -2,7 +2,7 @@
   <span class="dot" [style.background-color]="color()"></span>
 
   <div class="start">
-    <label [for]="scenario().id + '-start'">Start savings</label>
+    <label [for]="scenario().id + '-start'">Starting amount</label>
     <mat-form-field appearance="outline" subscriptSizing="dynamic" hideRequiredMarker>
       <span matTextPrefix>$&nbsp;</span>
       <input
@@ -21,13 +21,16 @@
   </div>
 
   <div class="monthly">
-    <label [for]="scenario().id + '-monthly'">Monthly savings</label>
+    <div class="label-with-help">
+      <label [for]="scenario().id + '-monthly'">Monthly savings</label>
+      <app-help-icon label="Monthly savings" [text]="help.monthlySavings" />
+    </div>
     <mat-form-field appearance="outline" subscriptSizing="dynamic" hideRequiredMarker>
       <span matTextPrefix>$&nbsp;</span>
+      <!-- No inputmode: the numeric keyboard of an iPhone has no minus sign. -->
       <input
         matInput
         type="text"
-        inputmode="decimal"
         autocomplete="off"
         [id]="scenario().id + '-monthly'"
         [formField]="planForm.monthlySavings"
@@ -62,11 +65,18 @@
     <app-help-icon label="Reinvest dividends" [text]="help.dividends" />
   </div>
   <div class="option inflation">
-    <mat-checkbox [formField]="planForm.afterInflation">
+    <mat-checkbox #inflationBox [formField]="planForm.afterInflation">
       <span class="label">Adjust for inflation</span>
     </mat-checkbox>
     <app-help-icon label="Adjust for inflation" [text]="help.inflation" />
   </div>
+
+  @if (ignoresInflation()) {
+    <p class="notice">
+      Prices rise, but these withdrawals stay the same. That makes the plan look safer than it is.
+      <button type="button" (click)="adjustForInflation()">Adjust for inflation</button>
+    </p>
+  }
 
   <div class="actions">
     <button

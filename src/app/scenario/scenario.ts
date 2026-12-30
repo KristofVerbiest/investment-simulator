@@ -70,8 +70,16 @@ export class Scenario {
   });
 }
 
+/** Whether the plan takes money out every month, instead of adding it. */
+export function hasWithdrawals({ monthlySavings }: InvestmentPlan): boolean {
+  return monthlySavings < 0;
+}
+
 export function describeAmount({ startSavings, monthlySavings }: InvestmentPlan): string {
-  if (monthlySavings === 0) return `Lump sum of ${formatMoney(startSavings)}`;
+  if (monthlySavings === 0) return formatMoney(startSavings);
+  if (monthlySavings < 0) {
+    return `${formatMoney(startSavings)} − ${formatMoney(-monthlySavings)} a month`;
+  }
   const monthly = `${formatMoney(monthlySavings)} a month`;
   return startSavings > 0 ? `${formatMoney(startSavings)} + ${monthly}` : monthly;
 }
@@ -79,12 +87,13 @@ export function describeAmount({ startSavings, monthlySavings }: InvestmentPlan)
 /**
  * Whether the scenarios invest another part of their money at the start. The return ignores the money
  * that is still waiting to be invested, so it isn't a fair comparison between these scenarios.
+ * Scenarios with withdrawals are left out: they have no money that is waiting.
  */
 export function haveDifferentTiming(scenarios: readonly Scenario[]): boolean {
-  const shares = scenarios.map((scenario) => {
-    const settings = scenario.settings();
-    return settings.startSavings / totalInvestment(settings);
-  });
+  const shares = scenarios
+    .map((scenario) => scenario.settings())
+    .filter((settings) => !hasWithdrawals(settings))
+    .map((settings) => settings.startSavings / totalInvestment(settings));
   return shares.some((share) => Math.abs(share - shares[0]) > 1e-9);
 }
 

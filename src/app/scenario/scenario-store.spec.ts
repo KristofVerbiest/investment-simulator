@@ -33,9 +33,9 @@ describe('ScenarioStore', () => {
     expect(store.returnRange()).toEqual({ min: 0, max: 0 });
   });
 
-  it('starts with a lump sum of 10 years', () => {
+  it('starts with one amount for 10 years, after inflation', () => {
     const [scenario] = store.scenarios();
-    expect(scenario.title()).toBe('Lump sum of $1,000, 10 years, with dividends');
+    expect(scenario.title()).toBe('$1,000, 10 years, with dividends, after inflation');
     expect(scenario.outcome()?.runs).toHaveLength(80);
     expect(scenario.outcome()?.summary.median).toBeCloseTo(0.127, 2);
   });
@@ -55,7 +55,7 @@ describe('ScenarioStore', () => {
     store.remove(store.scenarios()[0]);
     store.add();
     expect(store.scenarios().map((scenario) => scenario.title())).toEqual([
-      'Lump sum of $1,000, 10 years, with dividends',
+      '$1,000, 10 years, with dividends, after inflation',
     ]);
   });
 
@@ -71,11 +71,9 @@ describe('ScenarioStore', () => {
       scenario.settings.update((settings) => ({ ...settings, withDividends, afterInflation }));
       return scenario.title();
     };
-    expect(titleWith(false, false)).toBe('Lump sum of $1,000, 10 years');
-    expect(titleWith(false, true)).toBe('Lump sum of $1,000, 10 years, after inflation');
-    expect(titleWith(true, true)).toBe(
-      'Lump sum of $1,000, 10 years, with dividends, after inflation',
-    );
+    expect(titleWith(false, false)).toBe('$1,000, 10 years');
+    expect(titleWith(false, true)).toBe('$1,000, 10 years, after inflation');
+    expect(titleWith(true, true)).toBe('$1,000, 10 years, with dividends, after inflation');
   });
 
   it('recognizes scenarios with the same returns, whatever the amount', () => {

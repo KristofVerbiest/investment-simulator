@@ -24,9 +24,9 @@ describe('nameScenarios', () => {
 
   it('mentions every part that differs between any of the scenarios', () => {
     expect(namesOf({}, { startSavings: 0, monthlySavings: 50 }, { withDividends: false })).toEqual([
-      'Lump sum of $1,000, with dividends',
+      '$1,000, with dividends',
       '$50 a month, with dividends',
-      'Lump sum of $1,000, without dividends',
+      '$1,000, without dividends',
     ]);
   });
 
@@ -44,7 +44,7 @@ describe('nameScenarios', () => {
   });
 
   it('uses the full title of a single scenario', () => {
-    expect(namesOf({})).toEqual(['Lump sum of $1,000, 10 years, with dividends']);
+    expect(namesOf({})).toEqual(['$1,000, 10 years, with dividends']);
   });
 
   it('accepts an empty list', () => {

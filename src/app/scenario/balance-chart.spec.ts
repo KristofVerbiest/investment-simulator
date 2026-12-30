@@ -92,7 +92,7 @@ describe('BalanceChart', () => {
     expect(texts('thead th')).toHaveLength(3);
 
     await click();
-    expect(texts('app-scenario-picker [aria-pressed=true]')).toEqual(['Lump sum of $500, 2 years']);
+    expect(texts('app-scenario-picker [aria-pressed=true]')).toEqual(['$500, 2 years']);
     expect(texts('thead th').at(-1)).toBe('90th percentile');
 
     await click();
@@ -119,12 +119,8 @@ describe('BalanceChart', () => {
 
     fixture.componentRef.setInput('scenarios', [first, second]);
     await fixture.whenStable();
-    expect(tooltip(12)).toEqual([
-      'After 1 year',
-      'Lump sum of $1,000, 1 year$1,000',
-      'Lump sum of $500, 2 years$500',
-    ]);
+    expect(tooltip(12)).toEqual(['After 1 year', '$1,000, 1 year$1,000', '$500, 2 years$500']);
     // The first one has ended by then.
-    expect(tooltip(24)).toEqual(['After 2 years', 'Lump sum of $500, 2 years$500']);
+    expect(tooltip(24)).toEqual(['After 2 years', '$500, 2 years$500']);
   });
 });
