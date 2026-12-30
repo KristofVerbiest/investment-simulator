@@ -29,6 +29,11 @@ export class InsightsPage {
   protected readonly twentyYears = this.createScenario(2, 1000, 0, 20);
   protected readonly horizons = [this.oneYear, this.tenYears, this.twentyYears];
 
+  /** The median return of one year, rounded like in the text. */
+  protected readonly typicalReturn = computed(
+    () => Math.round((this.oneYear.outcome()?.summary.median ?? 0) * 1000) / 1000,
+  );
+
   /** The same investments, but in constant purchasing power. */
   protected readonly oneYearReal = this.createScenario(0, 1000, 0, 1, true);
   protected readonly tenYearsReal = this.createScenario(1, 1000, 0, 10, true);

@@ -60,6 +60,10 @@ test('draws conclusions about withdrawals', async ({ page }, { project }) => {
   await page.getByRole('link', { name: 'Insights' }).click();
   await expect(page.getByRole('heading', { name: '6. Taking out a little more' })).toBeVisible();
   await expect(page.getByText('plans that started in 1929–1930 and 1965–1969')).toBeVisible();
+  // The line in the first histogram is at the median.
+  await expect(page.locator('app-histogram-chart').first()).toContainText(
+    /50% of the simulations returned less than [\d.]+% a year, 50% returned/,
+  );
   // Every conclusion has its own card.
   await expect(page.locator('.card')).toHaveCount(6);
   // The text of the warning is as large as the text around it.
