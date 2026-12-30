@@ -31,26 +31,14 @@ export class ScenarioStore {
 
   /** Adds a copy of the last scenario, so that only the differences have to be filled in. */
   add(): void {
-    this.insert(this._scenarios().at(-1)?.settings() ?? DEFAULT_SETTINGS, this._scenarios().length);
-  }
-
-  /** Adds a copy right after the scenario. */
-  duplicate(scenario: Scenario): void {
-    this.insert(scenario.settings(), this._scenarios().indexOf(scenario) + 1);
+    if (this.freeSlots() === 0) return;
+    const settings = this._scenarios().at(-1)?.settings() ?? DEFAULT_SETTINGS;
+    const scenario = new Scenario(settings, this.findFreeColorSlot(), this.marketData);
+    this._scenarios.update((scenarios) => [...scenarios, scenario]);
   }
 
   remove(scenario: Scenario): void {
     this._scenarios.update((scenarios) => scenarios.filter((other) => other !== scenario));
-  }
-
-  private insert(settings: ScenarioSettings, index: number): void {
-    if (this.freeSlots() === 0) return;
-    const scenario = new Scenario(settings, this.findFreeColorSlot(), this.marketData);
-    this._scenarios.update((scenarios) => [
-      ...scenarios.slice(0, index),
-      scenario,
-      ...scenarios.slice(index),
-    ]);
   }
 
   private findFreeColorSlot(): number {

@@ -15,21 +15,15 @@
 </div>
 
 @for (scenario of store.scenarios(); track scenario) {
-  <app-plan-form
-    [scenario]="scenario"
-    [number]="$index + 1"
-    [canDuplicate]="store.freeSlots() > 0"
-    (duplicated)="store.duplicate(scenario)"
-    (removed)="store.remove(scenario)"
-  />
+  <app-plan-form [scenario]="scenario" [number]="$index + 1" (removed)="store.remove(scenario)" />
 }
 
 <div class="add">
+  @if (store.freeSlots() === 0) {
+    <span>Remove a simulation to add another one.</span>
+  }
   <button matButton="tonal" [disabled]="store.freeSlots() === 0" (click)="store.add()">
     <mat-icon svgIcon="add" />
     Add another simulation
   </button>
-  @if (store.freeSlots() === 0) {
-    <span>Remove a simulation to add another one.</span>
-  }
 </div>
