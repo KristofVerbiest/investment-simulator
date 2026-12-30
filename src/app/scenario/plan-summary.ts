@@ -16,7 +16,7 @@ import { describeAmount, hasWithdrawals, Scenario, ScenarioSettings } from './sc
       <thead role="rowgroup">
         <tr role="row">
           <th role="columnheader" scope="col" class="name">Plan</th>
-          <th role="columnheader" scope="col">Paid in</th>
+          <th role="columnheader" scope="col">Total invested</th>
           <th role="columnheader" scope="col">Median final balance</th>
           <th role="columnheader" scope="col">Worst final balance</th>
           <th role="columnheader" scope="col">
@@ -57,7 +57,7 @@ export class PlanSummary {
   private readonly theme = inject(Theme);
 
   protected readonly lossHelp =
-    'How often you got back less than you paid in. Money that you took out along the way counts as ' +
+    'How often you got back less than you invested. Money that you took out along the way counts as ' +
     'money that you got back, so a plan can run out of money without a loss.';
 
   /** Only plans with withdrawals can run out of money. */
