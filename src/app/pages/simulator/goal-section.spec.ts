@@ -118,6 +118,24 @@ describe('GoalSection', () => {
     expect(chart()).toBe('annualizedReturn 0.05');
   });
 
+  it('leads back to the plans', async () => {
+    const events: string[] = [];
+    fixture.componentInstance.addPlan.subscribe(() => events.push('add'));
+    fixture.componentInstance.changePlans.subscribe(() => events.push('change'));
+    expect(text()).not.toContain('What if you changed your plan?');
+    await click('Set a goal');
+    await click('5%');
+    await click('Add another plan');
+    await click('Change my plan');
+    expect(events).toEqual(['add', 'change']);
+
+    while (store.freeSlots() > 0) store.add();
+    await fixture.whenStable();
+    expect(text()).not.toContain('Add another plan');
+    await click('Change my plans');
+    expect(events).toEqual(['add', 'change', 'change']);
+  });
+
   it('accepts an own value, if it is valid', async () => {
     await click('Set a goal');
     await click('Set this return');

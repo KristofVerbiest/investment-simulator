@@ -22,6 +22,7 @@
 }
 
 <div class="add">
+  <ng-content />
   @if (store.freeSlots() === 0) {
     <span>Remove a plan to add another one.</span>
   }

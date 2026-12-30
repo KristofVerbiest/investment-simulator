@@ -1,6 +1,22 @@
-// Only gets the focus when the simulation starts, because the button disappears.
+// Only gets the focus when a button leads to it.
 section:focus {
   outline: none;
+}
+
+// Not behind the header of the page.
+section {
+  scroll-margin-top: 76px;
+}
+
+@media (width < 720px) {
+  section {
+    scroll-margin-top: 112px;
+  }
+}
+
+// On the other side of the button to add a plan.
+.see-chance {
+  margin-right: auto;
 }
 
 .start {

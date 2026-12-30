@@ -81,6 +81,22 @@
       />
     }
   </details>
+
+  <!-- The next step: back to the plans, at the top of the page. -->
+  <div class="next-step">
+    <div>
+      <h3>What if you changed your plan?</h3>
+      <p>Try another amount or another horizon, and see the impact on your goals.</p>
+    </div>
+    <div class="buttons">
+      @if (store.freeSlots() > 0) {
+        <button matButton="filled" type="button" (click)="addPlan.emit()">Add another plan</button>
+      }
+      <button matButton="outlined" type="button" (click)="changePlans.emit()">
+        {{ store.scenarios().length === 1 ? 'Change my plan' : 'Change my plans' }}
+      </button>
+    </div>
+  </div>
 } @else {
   <div>
     <h2>Do you have a goal?</h2>

@@ -166,6 +166,50 @@ test('builds up the page around a goal', async ({ page, isMobile }, { project })
   await expect(chance).toHaveCount(0);
 });
 
+test('leads from the goal to the plans and back', async ({ page }, { project }) => {
+  const takeScreenshot = (name: string) =>
+    page.screenshot({ path: `test-results/screenshots/loop-${name}-${project.name}.png` });
+  const seeChance = page.getByRole('button', { name: 'See my chance' });
+  const chance = page.getByRole('columnheader', { name: 'Chance to reach my goal' });
+  await expect(seeChance).toHaveCount(0);
+  await page.getByRole('button', { name: 'Set a goal' }).click();
+  await page.getByRole('button', { name: '$2,000' }).click();
+  const addAnother = page
+    .getByRole('region', { name: 'Your goal' })
+    .getByRole('button', { name: 'Add another plan' });
+  await addAnother.scrollIntoViewIfNeeded();
+  await takeScreenshot('next-step');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await takeScreenshot('next-step-dark');
+  await page.emulateMedia({ colorScheme: 'light' });
+
+  await addAnother.click();
+  const added = page.getByRole('group', { name: 'Plan 2' });
+  const amount = added.getByRole('textbox', { name: 'Starting amount' });
+  await expect(amount).toBeFocused();
+  await expect(added).toBeInViewport({ ratio: 1 });
+  // The value is selected, so typing replaces it.
+  await page.keyboard.type('1500');
+  await expect(amount).toHaveValue('1500');
+  await expect(seeChance).toBeInViewport();
+  await takeScreenshot('new-plan');
+
+  await seeChance.click();
+  // The scrolling has to finish: the card isn't behind the header of the page.
+  await expect(chance).toBeInViewport();
+  await expect(async () => {
+    const card = (await page.getByRole('region', { name: 'Your goal' }).boundingBox())!;
+    const header = (await page.locator('header').first().boundingBox())!;
+    expect(card.y).toBeGreaterThanOrEqual(header.y + header.height);
+  }).toPass({ timeout: 5000 });
+  await expect(page.getByRole('region', { name: 'Your goal' })).toBeFocused();
+  await takeScreenshot('chance');
+
+  await page.getByRole('button', { name: 'Change my plans' }).click();
+  await expect(page.getByRole('region', { name: 'Your plans' })).toBeFocused();
+  await expect(added).toBeInViewport();
+});
+
 test('previews another goal in the histogram', async ({ page, isMobile }, { project }) => {
   test.skip(isMobile, 'Needs a mouse');
   await page.getByRole('button', { name: 'Set a goal' }).click();

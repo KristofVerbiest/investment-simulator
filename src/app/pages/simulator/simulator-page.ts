@@ -19,6 +19,7 @@ export class SimulatorPage {
   protected readonly store = inject(ScenarioStore);
   private readonly injector = inject(Injector);
   private readonly plans = viewChild<ElementRef<HTMLElement>>('plans');
+  private readonly goal = viewChild<ElementRef<HTMLElement>>('goal');
 
   /** Continues with the keyboard at the plan, because the button that had the focus disappears. */
   protected start(): void {
@@ -27,4 +28,42 @@ export class SimulatorPage {
       injector: this.injector,
     });
   }
+
+  protected showPlans(): void {
+    moveTo(this.plans()?.nativeElement);
+  }
+
+  protected showGoal(): void {
+    moveTo(this.goal()?.nativeElement);
+  }
+
+  /** Adds a plan and continues at its first field. */
+  protected addPlan(): void {
+    this.store.add();
+    afterNextRender(
+      () => {
+        const forms = this.plans()?.nativeElement.querySelectorAll<HTMLElement>('app-plan-form');
+        const added = forms?.[forms.length - 1];
+        const field = added?.querySelector('input');
+        // In the middle, so that the other plans and the labels above the columns are visible too.
+        moveTo(added, { focus: field, block: 'center' });
+        field?.select();
+      },
+      { injector: this.injector },
+    );
+  }
+}
+
+/** Scrolls to an element, and also continues there with the keyboard. */
+function moveTo(
+  element: HTMLElement | undefined,
+  {
+    focus = element,
+    block = 'start',
+  }: { focus?: HTMLElement | null; block?: ScrollLogicalPosition } = {},
+): void {
+  const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  focus?.focus({ preventScroll: true });
+  // The movement shows that this is another place on the same page.
+  element?.scrollIntoView({ block, behavior: isCalm ? 'auto' : 'smooth' });
 }

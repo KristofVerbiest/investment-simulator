@@ -5,6 +5,7 @@ import {
   ElementRef,
   inject,
   Injector,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -44,6 +45,11 @@ import { GoalPicker } from './goal-picker';
   styleUrl: './goal-section.scss',
 })
 export class GoalSection {
+  /** The user wants to compare the plans with a new one. */
+  readonly addPlan = output<void>();
+  /** The user wants to go back to the plans. */
+  readonly changePlans = output<void>();
+
   protected readonly store = inject(ScenarioStore);
   private readonly injector = inject(Injector);
   /** Where to continue with the keyboard when the content of this section is replaced. */

@@ -5,7 +5,10 @@ import { HelpIcon } from '../../core/help-icon';
 import { ScenarioStore } from '../../scenario/scenario-store';
 import { OPTION_HELP, PlanForm } from './plan-form';
 
-/** The settings of all scenarios, with one row per scenario. */
+/**
+ * The settings of all scenarios, with one row per scenario. The content is shown below them, next to
+ * the button to add one.
+ */
 @Component({
   selector: 'app-plan-list',
   imports: [HelpIcon, MatButton, MatIcon, PlanForm],
