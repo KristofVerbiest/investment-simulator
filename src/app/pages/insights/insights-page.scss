@@ -9,3 +9,32 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 28px;
 }
+
+table {
+  margin: 0 0 16px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 8px 0 8px 32px;
+  border-bottom: 1px solid var(--app-border);
+  text-align: right;
+
+  &:first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+}
+
+thead th {
+  color: var(--app-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  vertical-align: bottom;
+}
+
+tbody th {
+  font-weight: 500;
+}

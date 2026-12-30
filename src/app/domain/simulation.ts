@@ -85,6 +85,11 @@ function simulateRun(
   };
 }
 
+/** The part (0-1) of the runs in which there wasn't enough money for all withdrawals. */
+export function chanceOfRunningOut(runs: readonly SimulationRun[]): number {
+  return runs.filter(({ ranOut }) => ranOut).length / runs.length;
+}
+
 /** Different ways to calculate the same balance lead to different rounding errors. */
 const ROUNDING_TOLERANCE = 1e-9;
 

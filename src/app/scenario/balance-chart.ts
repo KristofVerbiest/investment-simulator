@@ -12,6 +12,8 @@ import { ScenarioPicker } from './scenario-picker';
 const PERCENTILES = [10, 20, 30, 40, 50, 60, 70, 80, 90];
 /** Opacity of the areas between the percentiles: the closer to the median, the darker. */
 const BAND_OPACITIES = [0.12, 0.2, 0.3, 0.42, 0.42, 0.3, 0.2, 0.12];
+/** Opacity of the other lines when a scenario is selected: they can still be compared with it. */
+const FADED_OPACITY = 0.4;
 const LABELS = new Map([
   [10, '10th percentile'],
   [50, 'Median'],
@@ -32,6 +34,10 @@ const [LOWEST, MEDIAN, HIGHEST] = [10, 50, 90].map((percentile) => PERCENTILES.i
 })
 export class BalanceChart {
   readonly scenarios = input.required<readonly Scenario[]>();
+  readonly heading = input('How does the balance change over time?');
+  /** Not needed when the chart is in a tab with a name. */
+  readonly showHeading = input(false);
+  readonly height = input(320);
 
   private readonly theme = inject(Theme);
   /** The calculation is slow, and usually only one of the scenarios changes. */
@@ -125,7 +131,7 @@ export class BalanceChart {
           type: 'line' as const,
           symbol: 'none',
           color: item.color,
-          lineStyle: { width: 2 },
+          lineStyle: { width: 2, opacity: !selected || item === selected ? 1 : FADED_OPACITY },
           z: item === selected ? 4 : 3,
           data: Array.from(item.balances[MEDIAN]),
         })),

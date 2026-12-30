@@ -56,6 +56,33 @@ test('simulates withdrawals', async ({ page }, { project }) => {
   }
 });
 
+test('draws conclusions about withdrawals', async ({ page }, { project }) => {
+  await page.getByRole('link', { name: 'Insights' }).click();
+  await expect(page.getByRole('heading', { name: '6. Taking out a little more' })).toBeVisible();
+  await expect(page.getByText('plans that started in 1929–1930 and 1965–1969')).toBeVisible();
+  // Every conclusion has its own card.
+  await expect(page.locator('.card')).toHaveCount(6);
+  // The text of the warning is as large as the text around it.
+  await expect(page.locator('.prose .notice')).toHaveCSS('font-size', '16px');
+  await page.screenshot({
+    path: `test-results/screenshots/insights-${project.name}.png`,
+    fullPage: true,
+    animations: 'disabled',
+  });
+  await expect(page.getByRole('rowheader')).toHaveText(['$300', '$400', '$500', '$600']);
+  // The spread shows the risk of a plan.
+  const chart = page.locator('app-balance-chart');
+  for (const amount of ['$300', '$600']) {
+    const plan = chart.getByRole('button', { name: `−${amount} a month` });
+    await plan.click();
+    await expect(plan).toHaveAttribute('aria-pressed', 'true');
+    await chart.screenshot({
+      path: `test-results/screenshots/insights-spread-${amount.slice(1)}-${project.name}.png`,
+      animations: 'disabled',
+    });
+  }
+});
+
 test('explains the options', async ({ page, isMobile }) => {
   const options = [
     ['Help: Monthly savings', 'The amount that you add'],

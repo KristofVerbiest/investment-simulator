@@ -30,6 +30,15 @@ describe('nameScenarios', () => {
     ]);
   });
 
+  it("doesn't repeat a starting amount that is the same for all plans", () => {
+    expect(namesOf({ monthlySavings: -50 }, { monthlySavings: 100 })).toEqual([
+      '−$50 a month',
+      '+$100 a month',
+    ]);
+    // Without a monthly amount, there would be nothing left to mention.
+    expect(namesOf({}, { monthlySavings: 100 })).toEqual(['$1,000', '$1,000 + $100 a month']);
+  });
+
   it('also names the scenario without an option', () => {
     expect(namesOf({}, { afterInflation: true })).toEqual(['Before inflation', 'After inflation']);
   });

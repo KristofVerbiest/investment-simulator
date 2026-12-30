@@ -1,9 +1,9 @@
 <app-chart-figure
-  heading="How does the balance change over time?"
-  [showHeading]="false"
+  [heading]="heading()"
+  [showHeading]="showHeading()"
   [option]="option()"
   [table]="table"
-  [height]="320"
+  [height]="height()"
 >
   @if (scenarios().length > 1) {
     Click a simulation to see all percentiles.

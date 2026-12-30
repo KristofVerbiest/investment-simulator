@@ -3,6 +3,7 @@ import { firstSampleOfEachMonth, MS_PER_DAY, parseSamples } from './sample';
 import {
   balancePercentiles,
   chanceOfMore,
+  chanceOfRunningOut,
   simulate,
   SimulationRun,
   totalInvestment,
@@ -112,6 +113,13 @@ describe('chanceOfMore', () => {
 
   it('ignores rounding errors', () => {
     expect(chanceOfMore(runsWith(0.1 + 0.2), runsWith(0.3))).toBe(0);
+  });
+});
+
+describe('chanceOfRunningOut', () => {
+  it('counts the runs without enough money for all withdrawals', () => {
+    const runs = [true, false, false, false].map((ranOut) => ({ ranOut }) as SimulationRun);
+    expect(chanceOfRunningOut(runs)).toBe(0.25);
   });
 });
 

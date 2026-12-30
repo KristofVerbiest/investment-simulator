@@ -1,4 +1,4 @@
-import { formatYears } from '../core/format';
+import { formatMoney, formatYears } from '../core/format';
 import { describeAmount, Scenario, ScenarioSettings } from './scenario';
 
 /** Descriptions of the parts of a plan. */
@@ -16,7 +16,10 @@ const PARTS: readonly ((settings: ScenarioSettings) => string)[] = [
 export function nameScenarios(scenarios: readonly Scenario[]): ReadonlyMap<Scenario, string> {
   if (scenarios.length === 1) return new Map([[scenarios[0], scenarios[0].title()]]);
 
-  const plans = scenarios.map((scenario) => PARTS.map((describe) => describe(scenario.settings())));
+  const allSettings = scenarios.map((scenario) => scenario.settings());
+  const [, ...otherParts] = PARTS;
+  const parts = shareStartingAmount(allSettings) ? [describeMonthly, ...otherParts] : PARTS;
+  const plans = allSettings.map((settings) => parts.map((describe) => describe(settings)));
   const names = plans.map((plan) =>
     capitalize(plan.filter((text, part) => plans.some((other) => other[part] !== text)).join(', ')),
   );
@@ -28,6 +31,19 @@ export function nameScenarios(scenarios: readonly Scenario[]): ReadonlyMap<Scena
       return [scenario, isUnique ? name : name ? `${name} (${number.toLowerCase()})` : number];
     }),
   );
+}
+
+/** Whether all plans start with the same amount, and add or take out something every month. */
+function shareStartingAmount(plans: readonly ScenarioSettings[]): boolean {
+  return plans.every(
+    ({ startSavings, monthlySavings }) =>
+      startSavings > 0 && startSavings === plans[0].startSavings && monthlySavings !== 0,
+  );
+}
+
+/** The sign makes clear that the plan also has a starting amount. */
+function describeMonthly({ monthlySavings }: ScenarioSettings): string {
+  return `${monthlySavings < 0 ? '−' : '+'}${formatMoney(Math.abs(monthlySavings))} a month`;
 }
 
 function capitalize(text: string): string {

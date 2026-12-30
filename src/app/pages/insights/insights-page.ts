@@ -4,8 +4,9 @@ import { formatMoney, formatPercent } from '../../core/format';
 import { DataStatus } from '../../data/data-status';
 import { MarketData } from '../../data/market-data';
 import { annualizedReturn } from '../../domain/annualized-return';
-import { chanceOfMore, simulate, SimulationRun } from '../../domain/simulation';
+import { chanceOfMore, chanceOfRunningOut, simulate, SimulationRun } from '../../domain/simulation';
 import { shareAtLeast, summarize } from '../../domain/statistics';
+import { BalanceChart } from '../../scenario/balance-chart';
 import { HistogramChart } from '../../scenario/histogram-chart';
 import { ReturnsChart } from '../../scenario/returns-chart';
 import { commonReturnRange, Outcome, Scenario } from '../../scenario/scenario';
@@ -16,7 +17,7 @@ import { commonReturnRange, Outcome, Scenario } from '../../scenario/scenario';
  */
 @Component({
   selector: 'app-insights-page',
-  imports: [DataStatus, HistogramChart, ReturnsChart, RouterLink],
+  imports: [BalanceChart, DataStatus, HistogramChart, ReturnsChart, RouterLink],
   templateUrl: './insights-page.html',
   styleUrl: './insights-page.scss',
 })
@@ -36,6 +37,11 @@ export class InsightsPage {
   protected readonly allAtOnce = this.createScenario(0, 60_000, 0, 5);
   protected readonly gradually = this.createScenario(1, 0, 1000, 5);
   protected readonly timings = [this.allAtOnce, this.gradually];
+
+  /** Taking out 3%, 4%, 5% and 6% of the starting amount per year, in constant purchasing power. */
+  protected readonly withdrawals = [300, 400, 500, 600].map((amount, colorSlot) =>
+    this.createScenario(colorSlot, 120_000, -amount, 30, true),
+  );
 
   /** The gradual investment, if the money that is still waiting earns 4% interest. */
   protected readonly graduallyWithInterest = computed(() => {
@@ -82,6 +88,16 @@ export class InsightsPage {
     return this.percentOf(scenario, ({ summary }) => summary.median, 1);
   }
 
+  protected monthlyWithdrawal(scenario: Scenario): string {
+    return formatMoney(-scenario.settings().monthlySavings);
+  }
+
+  /** What is taken out per year, as a percentage of the starting amount. */
+  protected yearlyWithdrawal(scenario: Scenario): string {
+    const { startSavings, monthlySavings } = scenario.settings();
+    return formatPercent((-monthlySavings * 12) / startSavings, 0);
+  }
+
   protected medianBalance(scenario: Scenario): string {
     const summary = this.balanceSummaries().get(scenario);
     return summary ? formatMoney(summary.median) : '';
@@ -117,6 +133,25 @@ export class InsightsPage {
 
   protected chanceOfLoss(scenario: Scenario): string {
     return this.percentOf(scenario, ({ returns }) => 1 - shareAtLeast(returns, 0));
+  }
+
+  protected chanceOfRunningOut(scenario: Scenario): string {
+    return this.percentOf(scenario, ({ runs }) => chanceOfRunningOut(runs), 1);
+  }
+
+  /** The starting years of the periods in which the money ran out: 1929–1930 and 1965–1969. */
+  protected yearsOfRunningOut(scenario: Scenario): string {
+    const ranges: { from: number; to: number }[] = [];
+    for (const { ranOut, beginDate } of scenario.outcome()?.runs ?? []) {
+      if (!ranOut) continue;
+      const year = new Date(beginDate).getUTCFullYear();
+      const last = ranges.at(-1);
+      if (last && year <= last.to + 1) last.to = year;
+      else ranges.push({ from: year, to: year });
+    }
+    return new Intl.ListFormat('en-US').format(
+      ranges.map(({ from, to }) => (from === to ? `${from}` : `${from}–${to}`)),
+    );
   }
 
   protected chanceOfAtLeast(scenario: Scenario, annualizedReturn: number): string {

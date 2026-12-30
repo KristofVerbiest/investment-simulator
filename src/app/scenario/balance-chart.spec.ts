@@ -81,6 +81,25 @@ describe('BalanceChart', () => {
     expect(scale()).toEqual(before);
   });
 
+  it('fades the other lines when a scenario is selected', async () => {
+    fixture.componentRef.setInput('scenarios', [
+      createScenario(1000, 1, 0),
+      createScenario(500, 1, 1),
+    ]);
+    await fixture.whenStable();
+    const opacities = () => {
+      const chart = fixture.debugElement.query(By.directive(FakeChart));
+      const { series } = (chart.componentInstance as FakeChart).option() as EChartsOption;
+      const lines = series as { lineStyle: { opacity: number } }[];
+      return lines.slice(0, 2).map(({ lineStyle }) => lineStyle.opacity);
+    };
+    expect(opacities()).toEqual([1, 1]);
+
+    element().querySelectorAll<HTMLButtonElement>('app-scenario-picker button')[1].click();
+    await fixture.whenStable();
+    expect(opacities()).toEqual([0.4, 1]);
+  });
+
   it('only shows the spread of the scenario that was clicked', async () => {
     const [first, second] = [createScenario(1000, 1, 0), createScenario(500, 2, 1)];
     await show(first, second);

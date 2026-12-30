@@ -2,7 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { HelpIcon } from '../core/help-icon';
 import { formatMoney, formatPercent, formatYears } from '../core/format';
 import { Theme } from '../core/theme';
-import { totalInvestment } from '../domain/simulation';
+import { chanceOfRunningOut, totalInvestment } from '../domain/simulation';
 import { shareAtLeast, summarize } from '../domain/statistics';
 import { describeAmount, hasWithdrawals, Scenario, ScenarioSettings } from './scenario';
 
@@ -83,9 +83,7 @@ export class PlanSummary {
           worst: formatMoney(balances[0]),
           chanceOfLoss: formatPercent(1 - shareAtLeast(outcome.returns, 0)),
           chanceOfRunningOut: hasWithdrawals(settings)
-            ? formatPercent(
-                outcome.runs.filter(({ ranOut }) => ranOut).length / outcome.runs.length,
-              )
+            ? formatPercent(chanceOfRunningOut(outcome.runs))
             : '–',
         },
       ];
