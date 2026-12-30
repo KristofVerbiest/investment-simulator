@@ -34,7 +34,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
 test('simulates withdrawals', async ({ page }, { project }) => {
   await page.getByRole('textbox', { name: 'Starting amount' }).fill('100000');
-  await page.getByRole('textbox', { name: 'Monthly savings' }).fill('-1000');
+  await page.getByRole('textbox', { name: 'Monthly amount' }).fill('-1000');
   await expect(
     page.getByRole('columnheader', { name: 'Chance of running out of money' }),
   ).toBeVisible();
@@ -44,7 +44,7 @@ test('simulates withdrawals', async ({ page }, { project }) => {
   // Both kinds of plans together have the most columns.
   await page.getByRole('button', { name: 'Add another plan' }).click();
   const secondPlan = page.getByRole('group', { name: 'Plan 2' });
-  await secondPlan.getByRole('textbox', { name: 'Monthly savings' }).fill('500');
+  await secondPlan.getByRole('textbox', { name: 'Monthly amount' }).fill('500');
   await expect(page.getByRole('columnheader', { name: 'Chance of a loss' })).toBeVisible();
   await page.locator('app-plan-summary').screenshot({
     path: `test-results/screenshots/summary-all-columns-${project.name}.png`,
@@ -93,7 +93,7 @@ test('builds up the page around a goal', async ({ page, isMobile }, { project })
   const chance = page.getByRole('columnheader', { name: 'Chance to reach my goal' });
   const picker = page.getByRole('group', { name: 'What do you want to achieve?' });
   await page.getByRole('button', { name: 'Add another plan' }).click();
-  await page.getByRole('textbox', { name: 'Monthly savings' }).last().fill('50');
+  await page.getByRole('textbox', { name: 'Monthly amount' }).last().fill('50');
 
   await page.getByRole('button', { name: 'Set a goal' }).click();
   await expect(picker).toBeFocused();
@@ -236,7 +236,7 @@ test('draws conclusions about withdrawals', async ({ page }, { project }) => {
 
 test('explains the options', async ({ page, isMobile }, { project }) => {
   const options = [
-    ['Help: Monthly savings', 'The amount that you add'],
+    ['Help: Monthly amount', 'Negative: you take money out'],
     ['Help: Reinvest dividends', 'Companies pay'],
     ['Help: Adjust for inflation', 'Money buys less'],
     ['Help: What you end up with', 'only 10% did worse'],
@@ -246,9 +246,11 @@ test('explains the options', async ({ page, isMobile }, { project }) => {
     const icon = page.getByRole('button', { name });
     await (isMobile ? icon.tap() : icon.hover());
     await expect(tooltip(page, text)).toBeVisible();
-    if (name === 'Help: What you end up with') {
+    if (name === 'Help: What you end up with' || name === 'Help: Monthly amount') {
       await waitForTooltip(page);
-      await page.screenshot({ path: `test-results/screenshots/summary-help-${project.name}.png` });
+      await page.screenshot({
+        path: `test-results/screenshots/help-${name.slice(6).replaceAll(' ', '-')}-${project.name}.png`,
+      });
     }
 
     const heading = page.getByRole('heading', { level: 1 });
