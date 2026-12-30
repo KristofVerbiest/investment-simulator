@@ -137,6 +137,31 @@ test('builds up the page around a goal', async ({ page, isMobile }, { project })
   await expect(chance).toHaveCount(0);
 });
 
+test('previews another goal in the histogram', async ({ page, isMobile }, { project }) => {
+  test.skip(isMobile, 'Needs a mouse');
+  await page.getByRole('button', { name: 'Set a goal' }).click();
+  await page.getByRole('button', { name: '$2,000' }).click();
+  await page.getByText('How often did each final balance occur?').click();
+  const chart = page.locator('app-histogram-chart app-chart');
+  await expect(chart.locator('canvas')).toBeVisible();
+  await chart.scrollIntoViewIfNeeded();
+  // Also above the bars, where there is nothing to point at.
+  const position = { x: 330, y: 60 };
+  await chart.hover({ position });
+  const preview = chart.locator('.chart-tooltip');
+  await expect(preview).toContainText('A final balance of at least');
+  await page.screenshot({ path: `test-results/screenshots/goal-preview-${project.name}.png` });
+
+  const [amount] = /[\d,]+$/.exec(await preview.locator('.title').innerText())!;
+  const chance = await preview.locator('strong').first().innerText();
+  expect(amount).not.toBe('2,000');
+  await chart.click({ position });
+  await expect(page.getByRole('textbox', { name: 'A final balance of at least' })).toHaveValue(
+    amount,
+  );
+  await expect(page.locator('app-comparison-table tbody td').last()).toHaveText(chance);
+});
+
 test('shows the results by date in a panel', async ({ page }, { project }) => {
   const chart = page.locator('app-returns-chart canvas');
   await expect(chart).toHaveCount(0);

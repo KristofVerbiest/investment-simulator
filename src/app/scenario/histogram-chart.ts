@@ -30,6 +30,8 @@ interface Kind {
   readonly binsOf: (outcome: Outcome) => readonly HistogramBin[];
   readonly formatEdge: (value: number) => string;
   readonly formatThreshold: (value: number) => string;
+  /** Completes the title of the tooltip. */
+  readonly describeThreshold: (threshold: string) => string;
 }
 
 const KINDS: Record<ResultKind, Kind> = {
@@ -39,6 +41,7 @@ const KINDS: Record<ResultKind, Kind> = {
     binsOf: ({ histogram }) => histogram,
     formatEdge: (value) => formatPercent(value, 0),
     formatThreshold: formatShortPercent,
+    describeThreshold: (threshold) => `A return of at least ${threshold} a year`,
   },
   balance: {
     name: 'Final balance',
@@ -46,6 +49,7 @@ const KINDS: Record<ResultKind, Kind> = {
     binsOf: (outcome) => moneyHistogram(resultsOf(outcome, 'balance')),
     formatEdge: formatMoney,
     formatThreshold: formatMoney,
+    describeThreshold: (threshold) => `A final balance of at least ${threshold}`,
   },
 };
 
@@ -104,10 +108,7 @@ export class HistogramChart {
 
   protected readonly thresholdLabel = computed(() => this.kind().formatThreshold(this.threshold()));
 
-  protected readonly shares = computed(() => {
-    const above = shareAtLeast(this.values(), this.threshold());
-    return { above, below: 1 - above };
-  });
+  protected readonly shares = computed(() => this.sharesFor(this.threshold()));
 
   /** The horizontal axis, in its own units: percentages or dollars. */
   private readonly axis = computed(() => {
@@ -133,12 +134,25 @@ export class HistogramChart {
     };
   });
 
+  /** Where the threshold can be moved to, in the units of the axis: the edges of the bars. */
+  private readonly edges = computed(() => {
+    const { min, max } = this.axis();
+    if (this.show() === 'annualizedReturn') {
+      return Array.from({ length: max - min + 1 }, (_, index) => min + index);
+    }
+    if (this.bins().length === 0) return [];
+    const [{ from, to }] = this.bins();
+    const size = to - from;
+    // An amount of 0 isn't useful: every simulation ends with at least that.
+    return Array.from({ length: Math.round(max / size) }, (_, index) => (index + 1) * size);
+  });
+
   protected readonly option = computed<EChartsOption>(() => {
     const palette = this.theme.chartPalette();
     const color = palette.series[this.scenario().colorSlot];
     const threshold = this.threshold();
     const bins = this.bins();
-    const { scale, name } = this.kind();
+    const { scale, formatThreshold, describeThreshold } = this.kind();
     const { min, max, interval, format, showsEnds } = this.axis();
     const highestShare = this.highestShare();
     // A multiple of 3, to divide the axis in three round intervals.
@@ -149,11 +163,18 @@ export class HistogramChart {
       grid: { left: 44, right: showsEnds ? 28 : 16, top: 24, bottom: 28 },
       tooltip: {
         ...tooltipStyle(palette),
-        axisPointer: { type: 'none' },
+        // Shows what a click does: it moves the threshold to this line.
+        axisPointer: {
+          type: 'line',
+          lineStyle: { color: palette.mutedInk, width: 1, type: [6, 4] },
+        },
         formatter: (params) => {
-          const bin = bins[(Array.isArray(params) ? params[0] : params).dataIndex];
-          return tooltipContent(`${name}: ${this.describe(bin)}`, [
-            { color, label: 'of the simulations', value: formatPercent(this.shareOf(bin)) },
+          const { dataIndex } = Array.isArray(params) ? params[0] : params;
+          const threshold = this.edges()[dataIndex] / scale;
+          const { above, below } = this.sharesFor(threshold);
+          return tooltipContent(describeThreshold(formatThreshold(threshold)), [
+            { color, label: 'Chance to reach it', value: formatPercent(above) },
+            { color: `${color}66`, label: 'Chance to miss it', value: formatPercent(below) },
           ]);
         },
       },
@@ -181,34 +202,47 @@ export class HistogramChart {
         interval: yMax && yMax / 3,
         axisLabel: { ...axisStyle(palette).axisLabel, formatter: '{value}%' },
       },
-      series: {
-        type: 'custom',
-        data: bins.map((bin) => [((bin.from + bin.to) / 2) * scale, this.shareOf(bin) * 100]),
-        renderItem: ({ dataIndex }, api) => {
-          const bin = bins[dataIndex];
-          const [left, top] = api.coord([bin.from * scale, api.value(1)]);
-          const [right, bottom] = api.coord([bin.to * scale, 0]);
-          const width = Math.max(right - left - BAR_GAP, 1);
-          const height = bottom - top;
-          const radius = Math.min(4, width / 2, height);
-          return {
-            type: 'rect',
-            shape: { x: left + BAR_GAP / 2, y: top, width, height, r: [radius, radius, 0, 0] },
-            style: { fill: color, opacity: (bin.from + bin.to) / 2 < threshold ? 0.4 : 1 },
-          };
+      series: [
+        {
+          type: 'custom',
+          // The tooltip is about the edges, not about the bars.
+          tooltip: { show: false },
+          data: bins.map((bin) => [((bin.from + bin.to) / 2) * scale, this.shareOf(bin) * 100]),
+          renderItem: ({ dataIndex }, api) => {
+            const bin = bins[dataIndex];
+            const [left, top] = api.coord([bin.from * scale, api.value(1)]);
+            const [right, bottom] = api.coord([bin.to * scale, 0]);
+            const width = Math.max(right - left - BAR_GAP, 1);
+            const height = bottom - top;
+            const radius = Math.min(4, width / 2, height);
+            return {
+              type: 'rect',
+              emphasisDisabled: true,
+              shape: { x: left + BAR_GAP / 2, y: top, width, height, r: [radius, radius, 0, 0] },
+              style: { fill: color, opacity: (bin.from + bin.to) / 2 < threshold ? 0.4 : 1 },
+            };
+          },
+          markLine: {
+            silent: true,
+            symbol: 'none',
+            // An entered threshold can be far outside of the chart.
+            data:
+              threshold * scale >= min && threshold * scale <= max
+                ? [{ xAxis: threshold * scale }]
+                : [],
+            lineStyle: { color: palette.mutedInk, width: 1.5, type: [6, 4] },
+            label: { formatter: this.thresholdLabel(), color: palette.ink, fontSize: 12 },
+          },
         },
-        markLine: {
-          silent: true,
+        {
+          // Invisible: the tooltip jumps to the nearest of these points.
+          type: 'line',
+          data: this.edges().map((edge) => [edge, 0]),
           symbol: 'none',
-          // An entered threshold can be far outside of the chart.
-          data:
-            threshold * scale >= min && threshold * scale <= max
-              ? [{ xAxis: threshold * scale }]
-              : [],
-          lineStyle: { color: palette.mutedInk, width: 1.5, type: [6, 4] },
-          label: { formatter: this.thresholdLabel(), color: palette.ink, fontSize: 12 },
+          silent: true,
+          lineStyle: { opacity: 0 },
         },
-      },
+      ],
     };
   });
 
@@ -227,13 +261,17 @@ export class HistogramChart {
 
   /** Moves the line to the nearest edge of a bar. */
   protected moveThreshold(position: number): void {
-    if (this.show() === 'annualizedReturn') {
-      this.threshold.set(Math.round(position) / 100);
-    } else if (this.bins().length > 0) {
-      const [{ from, to }] = this.bins();
-      const size = to - from;
-      this.threshold.set(Math.max(1, Math.round(position / size)) * size);
-    }
+    const edges = this.edges();
+    if (edges.length === 0) return;
+    const nearest = edges.reduce((best, edge) =>
+      Math.abs(edge - position) < Math.abs(best - position) ? edge : best,
+    );
+    this.threshold.set(nearest / this.kind().scale);
+  }
+
+  private sharesFor(threshold: number): { above: number; below: number } {
+    const above = shareAtLeast(this.values(), threshold);
+    return { above, below: 1 - above };
   }
 
   private describe({ from, to }: HistogramBin): string {
