@@ -67,10 +67,18 @@ describe('PlanSummary', () => {
       createScenario({ monthlySavings: -10 }),
       createScenario({ monthlySavings: -500 }),
     );
-    expect(saving.at(-1)).toBe('–');
+    expect(saving.slice(-2)).toEqual(['25.0%', '–']);
+    expect(withdrawing.at(-2)).toBe('–');
     expect(withdrawing.slice(0, 2)).toEqual(['$1,000 − $10 a month, 1 year', '$1,000']);
     expect(withdrawing.at(-1)).toBe('0.0%');
     expect(tooMuch.at(-1)).toBe('100.0%');
+  });
+
+  it('leaves out the chance of a loss when all plans have withdrawals', async () => {
+    const [row] = await rowsFor(createScenario({ monthlySavings: -500 }));
+    expect(row).toHaveLength(5);
+    expect(row.at(-1)).toBe('100.0%');
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Chance of a loss');
   });
 
   it('mentions the choices for dividends and inflation', async () => {

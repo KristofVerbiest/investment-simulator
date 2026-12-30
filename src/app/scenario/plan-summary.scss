@@ -86,7 +86,7 @@ tbody .name {
     font-size: 0.875rem;
   }
 
-  // Five numbers don't fit next to each other.
+  // The chance of running out of money doesn't fit next to the other numbers.
   .with-withdrawals tr {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

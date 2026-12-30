@@ -28,6 +28,7 @@ test('simulates withdrawals', async ({ page }, { project }) => {
   await expect(
     page.getByRole('columnheader', { name: 'Chance of running out of money' }),
   ).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Chance of a loss' })).toHaveCount(0);
   await expect(page.getByRole('rowheader', { name: '$100,000 − $1,000 a month' })).toBeVisible();
 
   const inflation = page.getByRole('checkbox', { name: 'Adjust for inflation' });

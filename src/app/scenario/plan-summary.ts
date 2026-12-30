@@ -19,10 +19,12 @@ import { describeAmount, hasWithdrawals, Scenario, ScenarioSettings } from './sc
           <th role="columnheader" scope="col">Total invested</th>
           <th role="columnheader" scope="col">Median final balance</th>
           <th role="columnheader" scope="col">Worst final balance</th>
-          <th role="columnheader" scope="col">
-            Chance of a loss
-            <app-help-icon label="Chance of a loss" [text]="lossHelp" />
-          </th>
+          @if (showLoss()) {
+            <th role="columnheader" scope="col">
+              Chance of a loss
+              <app-help-icon label="Chance of a loss" [text]="lossHelp" />
+            </th>
+          }
           @if (showRanOut()) {
             <th role="columnheader" scope="col">Chance of running out of money</th>
           }
@@ -40,7 +42,9 @@ import { describeAmount, hasWithdrawals, Scenario, ScenarioSettings } from './sc
             <td role="cell">{{ row.invested }}</td>
             <td role="cell" class="median">{{ row.median }}</td>
             <td role="cell">{{ row.worst }}</td>
-            <td role="cell">{{ row.chanceOfLoss }}</td>
+            @if (showLoss()) {
+              <td role="cell">{{ row.chanceOfLoss }}</td>
+            }
             @if (showRanOut()) {
               <td role="cell">{{ row.chanceOfRunningOut }}</td>
             }
@@ -56,11 +60,16 @@ export class PlanSummary {
 
   private readonly theme = inject(Theme);
 
-  protected readonly lossHelp =
-    'How often you got back less than you invested. Money that you took out along the way counts as ' +
-    'money that you got back, so a plan can run out of money without a loss.';
+  protected readonly lossHelp = 'How often you got back less than you invested.';
 
-  /** Only plans with withdrawals can run out of money. */
+  /**
+   * Every plan shows the risk that fits it. With withdrawals, the question is whether the money lasts:
+   * a plan can run out of money without a loss, because the withdrawals count as money that you got
+   * back.
+   */
+  protected readonly showLoss = computed(() =>
+    this.scenarios().some((scenario) => !hasWithdrawals(scenario.settings())),
+  );
   protected readonly showRanOut = computed(() =>
     this.scenarios().some((scenario) => hasWithdrawals(scenario.settings())),
   );
@@ -81,7 +90,9 @@ export class PlanSummary {
           invested: formatMoney(totalInvestment(settings)),
           median: formatMoney(summarize(balances).median),
           worst: formatMoney(balances[0]),
-          chanceOfLoss: formatPercent(1 - shareAtLeast(outcome.returns, 0)),
+          chanceOfLoss: hasWithdrawals(settings)
+            ? '–'
+            : formatPercent(1 - shareAtLeast(outcome.returns, 0)),
           chanceOfRunningOut: hasWithdrawals(settings)
             ? formatPercent(chanceOfRunningOut(outcome.runs))
             : '–',
