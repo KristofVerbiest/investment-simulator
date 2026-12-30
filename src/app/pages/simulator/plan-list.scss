@@ -1,5 +1,5 @@
 :host {
-  --plan-columns: 14px repeat(3, minmax(0, 1fr)) 124px 124px 80px;
+  --plan-columns: 14px repeat(3, minmax(0, 1fr)) 144px 144px 80px;
 
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -10,8 +10,15 @@
   display: grid;
   grid-template-columns: var(--plan-columns);
   column-gap: 16px;
+  align-items: center;
   color: var(--app-muted);
   font-size: 0.875rem;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
 }
 
 .add {
