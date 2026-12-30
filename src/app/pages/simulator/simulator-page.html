@@ -14,8 +14,22 @@
     </section>
     <section class="card results">
       <app-plan-summary [scenarios]="store.scenarios()" />
-      <app-result-tabs />
+      <app-balance-chart [scenarios]="store.scenarios()" />
     </section>
+    <section class="card">
+      <app-goal-section />
+    </section>
+    <details class="card" (toggle)="showDates.set(dates.open)" #dates>
+      <summary><h2>Which periods were good, and which were bad?</h2></summary>
+      @if (showDates()) {
+        <app-returns-chart
+          [scenarios]="store.scenarios()"
+          [height]="320"
+          [showSlider]="true"
+          [showShortNames]="true"
+        />
+      }
+    </details>
   } @else {
     <button matButton="filled" class="start" (click)="start()">Start a simulation</button>
   }

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { MarketData } from '../data/market-data';
 import { firstSampleOfEachMonth, Sample } from '../domain/sample';
+import { Goal } from './goal';
 import { haveSameReturns } from './scenario';
 import { ScenarioStore } from './scenario-store';
 
@@ -31,6 +32,16 @@ describe('ScenarioStore', () => {
     store.remove(store.scenarios()[0]);
     expect(store.scenarios()).toEqual([]);
     expect(store.returnRange()).toEqual({ min: 0, max: 0 });
+  });
+
+  it('keeps the goal until the last scenario is removed', () => {
+    const goal = new Goal('balance', 2000);
+    store.goal.set(goal);
+    store.add();
+    store.remove(store.scenarios()[0]);
+    expect(store.goal()).toBe(goal);
+    store.remove(store.scenarios()[0]);
+    expect(store.goal()).toBeUndefined();
   });
 
   it('starts with one amount for 10 years, after inflation', () => {

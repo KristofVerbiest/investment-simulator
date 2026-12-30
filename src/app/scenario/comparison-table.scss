@@ -3,16 +3,6 @@
   min-width: 0;
 }
 
-p {
-  margin: 12px 0 0;
-  color: var(--app-muted);
-  font-size: 0.875rem;
-}
-
-app-goal-input {
-  margin-bottom: 12px;
-}
-
 table {
   width: 100%;
   border-collapse: collapse;
@@ -37,7 +27,8 @@ tbody tr {
   }
 }
 
-tbody tr:last-child {
+tbody tr:last-child,
+tfoot tr {
   border-bottom: 0;
 }
 
@@ -67,6 +58,21 @@ tbody .name {
   font-weight: 500;
 }
 
+.result {
+  text-align: left;
+}
+
+thead .result {
+  color: var(--app-ink);
+  font-weight: 600;
+}
+
+tbody .result {
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
 .dot {
   flex-shrink: 0;
   width: 14px;
@@ -74,21 +80,50 @@ tbody .name {
   border-radius: 50%;
 }
 
-// The padding leaves room for the first and the last label of the axis.
+// The padding leaves room for the first and the last label of the axis, and for the help.
 .range {
-  width: 36%;
-  padding: 0 24px;
+  --axis-start: 24px;
+  --axis-end: 44px;
+
+  position: relative;
+  width: 52%;
+  padding: 0 var(--axis-end) 0 var(--axis-start);
   text-align: left;
 }
 
-.wide-bars .range {
-  width: 52%;
+// Next to the last label of the axis.
+.range app-help-icon {
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+}
+
+.goal-label {
+  position: relative;
+  height: 1.5em;
+  color: var(--app-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  span {
+    position: absolute;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  // Next to the end of the axis, instead of around it.
+  &.before span {
+    transform: none;
+  }
+
+  &.after span {
+    transform: translateX(-100%);
+  }
 }
 
 .axis {
   position: relative;
   height: 1.5em;
-  margin-top: 4px;
   font-size: 0.75rem;
   font-weight: 400;
 
@@ -98,9 +133,14 @@ tbody .name {
   }
 }
 
-.plot {
-  position: relative;
+tbody .range {
   height: 44px;
+}
+
+// As high as the row, so that the lines continue from one row to the next.
+.plot {
+  position: absolute;
+  inset: 0 var(--axis-end) 0 var(--axis-start);
 
   > span {
     position: absolute;
@@ -128,6 +168,13 @@ tbody .name {
     border-radius: 3px;
   }
 
+  // Looks like the goal in the histogram.
+  .goal {
+    height: 100%;
+    margin-left: -1px;
+    border-left: 2px dashed var(--app-ink);
+  }
+
   // The outline separates the mark from the bar, whatever its color.
   .median {
     width: 3px;
@@ -148,6 +195,10 @@ tbody .name {
   z-index: 1;
   top: 100%;
   visibility: hidden;
+  box-sizing: border-box;
+  // Also when it's hidden, it could make the page wider than a phone.
+  width: max-content;
+  max-width: 100%;
   padding: 8px 12px;
   border: 1px solid var(--app-input-border);
   border-radius: 4px;
@@ -161,6 +212,7 @@ tbody .name {
   .title {
     margin-bottom: 4px;
     color: var(--app-muted);
+    white-space: normal;
   }
 
   .chance {
@@ -174,18 +226,20 @@ tbody .name {
   }
 }
 
-// On a phone: the name, the numbers and the bar below each other.
+// On a phone: the name and the result, the other numbers and the bar below each other.
 @media (width < 720px) {
   table,
   thead,
-  tbody {
+  tbody,
+  tfoot {
     display: block;
   }
 
   tr {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     gap: 4px 12px;
+    align-items: center;
     padding: 12px 0;
   }
 
@@ -195,9 +249,12 @@ tbody .name {
     text-align: left;
   }
 
-  .name {
+  .result {
+    text-align: right;
+  }
+
+  thead .result {
     grid-column: 1 / -1;
-    margin-bottom: 4px;
   }
 
   thead .name {
@@ -208,16 +265,35 @@ tbody .name {
     align-self: end;
   }
 
-  .range,
-  .wide-bars .range {
+  .range {
+    --axis-start: 16px;
+
     order: 1;
     grid-column: 1 / -1;
     width: auto;
     margin-top: 8px;
-    padding: 0 16px;
   }
 
-  .plot {
+  tbody .range {
     height: 32px;
+  }
+
+  tbody tr:last-child {
+    padding-bottom: 0;
+  }
+
+  tfoot tr {
+    display: block;
+    padding: 0;
+  }
+
+  tfoot .name,
+  tfoot .result {
+    display: none;
+  }
+
+  tfoot .range {
+    display: block;
+    margin-top: 0;
   }
 }

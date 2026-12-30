@@ -105,7 +105,7 @@ describe('PlanForm', () => {
     expect(fixture.componentInstance.isValid()).toBe(false);
   });
 
-  it('accepts negative monthly savings, but only with a starting amount', async () => {
+  it('accepts a negative monthly amount, but only with a starting amount', async () => {
     await enter(1, '-1500');
     expect(scenario.settings().monthlySavings).toBe(-1500);
     expect(fixture.nativeElement.querySelectorAll('input')[1].value).toBe('-1,500');

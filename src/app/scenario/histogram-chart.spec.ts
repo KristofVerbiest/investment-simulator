@@ -18,7 +18,7 @@ const scenario = {
   colorSlot: 0,
   outcome: () => ({
     returns: [-0.02, 0.03, 0.03, 0.08],
-    histogram: [],
+    histogram: [-0.02, 0.03, 0.08].map((from) => ({ from, to: from + 0.01, count: 1 })),
     runsByEndValue: [900, 1500, 1510, 4000].map((endValue) => ({ endValue })),
   }),
 } as unknown as Scenario;
@@ -54,6 +54,33 @@ describe('HistogramChart', () => {
     );
     click(3.4);
     expect(fixture.componentInstance.threshold()).toBe(0.03);
+  });
+
+  it('shows the chances of the threshold that a click would set', async () => {
+    const tooltipAt = (dataIndex: number) => {
+      const { option } = fixture.debugElement.query(By.directive(FakeChart))
+        .componentInstance as FakeChart;
+      const { tooltip } = option() as {
+        tooltip: { formatter: (params: unknown) => HTMLElement };
+      };
+      return [...tooltip.formatter([{ dataIndex }]).querySelectorAll('.title, .row')].map(
+        ({ textContent }) => textContent,
+      );
+    };
+    await show('balance', 1500);
+    // The edges are $100, $200, …
+    expect(tooltipAt(14)).toEqual([
+      'A final balance of at least $1,500',
+      '🙂Chance to reach it75.0%',
+      '🙁Chance to miss it25.0%',
+    ]);
+    await show('annualizedReturn', 0.05);
+    // The edges are -2%, -1%, …
+    expect(tooltipAt(5)).toEqual([
+      'A return of at least 3% a year',
+      '🙂Chance to reach it75.0%',
+      '🙁Chance to miss it25.0%',
+    ]);
   });
 
   it('can leave out the shares', async () => {

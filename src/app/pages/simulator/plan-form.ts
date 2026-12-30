@@ -24,16 +24,14 @@ export const MAX_HORIZON_YEARS = 40;
 
 /** Explains the options; shown next to their labels. */
 export const OPTION_HELP = {
-  monthlySavings:
-    'The amount that you add every month. Enter a negative amount, like -500, to take money out ' +
-    'every month instead, until there is nothing left.',
+  monthlySavings: 'Positive: you add money\nNegative: you take money out',
   dividends:
     'Companies pay a part of their profit to their shareholders. Switch this on to use that money ' +
     'to buy more of the index every month. Without it, the results only follow the price.',
   inflation:
     'Money buys less over time. Switch this on to subtract inflation from the returns, so that the ' +
     "results are in today's money. The amounts that you invest are in today's money too, including " +
-    'the later monthly savings or withdrawals.',
+    'the later monthly amounts.',
 };
 
 /** The values as they are being edited. Amounts are text, to be able to show thousands separators. */

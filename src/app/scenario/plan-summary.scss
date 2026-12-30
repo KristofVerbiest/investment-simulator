@@ -42,7 +42,7 @@ thead th {
   padding-left: 0;
   text-align: left;
 
-  div {
+  > div {
     display: flex;
     gap: 12px;
     align-items: center;
@@ -59,6 +59,18 @@ tbody .name {
   font-weight: 500;
 }
 
+.details {
+  color: var(--app-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+// The line below it connects the three columns.
+.group {
+  padding-bottom: 4px;
+  text-align: center;
+}
+
 .dot {
   flex-shrink: 0;
   width: 14px;
@@ -66,29 +78,33 @@ tbody .name {
   border-radius: 50%;
 }
 
-.median {
+.typical {
   font-weight: 600;
 }
 
 // On a phone: the numbers below the name.
 @media (width < 720px) {
   table,
-  thead,
   tbody {
     display: block;
   }
 
-  tr {
+  thead,
+  tbody tr {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 5fr)) minmax(0, 4fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px 8px;
     padding: 10px 0;
     font-size: 0.875rem;
   }
 
-  // Five numbers don't fit next to each other.
-  .with-withdrawals tr {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  thead {
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  // The cells of both rows are in the same grid.
+  thead tr {
+    display: contents;
   }
 
   th,
@@ -104,6 +120,27 @@ tbody .name {
 
   thead .name {
     display: none;
+  }
+
+  .group {
+    grid-column: span 3;
+  }
+
+  thead .risk {
+    grid-row: span 2;
+  }
+
+  // The chance of running out of money doesn't fit next to the other numbers.
+  .with-withdrawals {
+    thead,
+    tbody tr {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    thead .risk {
+      grid-row: auto;
+      order: 1;
+    }
   }
 
   tbody .name {

@@ -1,26 +1,19 @@
-<app-goal-input [kind]="show()" [goal]="goal()" />
-
 <!-- The roles are repeated, because browsers drop them when the layout changes on a phone. -->
-<table
-  role="table"
-  [attr.aria-label]="measure().label"
-  [class.wide-bars]="measure().columns.length === 0"
->
+<table role="table" [attr.aria-label]="measure().label">
   <thead role="rowgroup">
     <tr role="row">
       <th role="columnheader" scope="col" class="name">Plan</th>
-      <th role="columnheader" scope="col" class="range">
-        {{ measure().axisLabel }}
+      <!-- The most important result, so it comes first. -->
+      <th role="columnheader" scope="col" class="result">Chance to reach my goal</th>
+      <!-- The goal above the table already mentions what is on the axis. -->
+      <th role="columnheader" scope="col" class="range" [attr.aria-label]="measure().axisLabel">
         <div class="axis" aria-hidden="true">
           @for (tick of ticks(); track tick.value) {
             <span [style.left.%]="tick.position">{{ tick.label }}</span>
           }
         </div>
+        <app-help-icon [label]="measure().axisLabel" [text]="barsHelp" position="above" />
       </th>
-      @for (column of measure().columns; track column) {
-        <th role="columnheader" scope="col">{{ column }}</th>
-      }
-      <th role="columnheader" scope="col">Chance to reach my goal</th>
     </tr>
   </thead>
   <tbody role="rowgroup">
@@ -32,6 +25,7 @@
             {{ row.name }}
           </div>
         </th>
+        <td role="cell" class="result">{{ row.chanceOfGoal }}</td>
         <td role="cell" class="range">
           <div class="plot" role="img" [attr.aria-label]="row.description">
             @for (tick of ticks(); track tick.value) {
@@ -53,6 +47,9 @@
               [style.left.%]="row.bar.left"
               [style.width.%]="row.bar.width"
             ></span>
+            @if (goalMark().side === 'inside') {
+              <span class="goal" [style.left.%]="goalMark().position"></span>
+            }
             <span class="median" [style.left.%]="row.medianPosition"></span>
             <!-- Shifted to the left by the same part of its own width, so that it always fits. -->
             <div
@@ -70,15 +67,19 @@
             </div>
           </div>
         </td>
-        @for (figure of row.figures; track $index) {
-          <td role="cell">{{ figure }}</td>
-        }
       </tr>
     }
   </tbody>
+  <!-- Directly below the line of the goal. -->
+  <tfoot aria-hidden="true">
+    <tr>
+      <td class="name"></td>
+      <td class="result"></td>
+      <td class="range">
+        <div class="goal-label" [class]="goalMark().side">
+          <span [style.left.%]="goalMark().position">{{ goalMark().label }}</span>
+        </div>
+      </td>
+    </tr>
+  </tfoot>
 </table>
-
-<p>
-  Half of the results are within the thick bar. The thin line leaves out the best 10% and the worst
-  10%. The vertical mark is the median.
-</p>

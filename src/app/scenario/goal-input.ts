@@ -1,43 +1,35 @@
 import { Component, computed, input } from '@angular/core';
-import { Threshold } from './threshold';
+import { Goal, GOAL_FORMATS } from './goal';
+import { ResultKind } from './scenario';
 
-const KINDS = {
-  balance: {
-    label: 'My goal: a final balance of at least',
-    prefix: '$',
-    suffix: '',
-    error: 'Enter an amount of more than 0.',
-  },
-  annualizedReturn: {
-    label: 'My goal: a return of at least',
-    prefix: '',
-    suffix: '% a year',
-    error: 'Enter a percentage.',
-  },
+const LABELS: Record<ResultKind, string> = {
+  balance: 'a final balance of at least',
+  annualizedReturn: 'a return of at least',
 };
 
-/** Asks which result the user wants to achieve. */
+/** Shows the goal of the user, and adjusts its value. The text continues after "My goal:". */
 @Component({
   selector: 'app-goal-input',
   template: `
     <label>
-      {{ texts().label }}
+      {{ label() }}
       <span class="entry">
-        {{ texts().prefix }}
+        {{ format().prefix }}
         <input
           type="text"
+          class="goal-field"
           inputmode="decimal"
           autocomplete="off"
           [attr.aria-invalid]="goal().value() === undefined"
           [value]="goal().text()"
           (input)="enter($event)"
-          (blur)="format()"
+          (blur)="tidy()"
         />
-        {{ texts().suffix }}
+        {{ format().suffix }}
       </span>
     </label>
     <span class="error" aria-live="polite">
-      {{ goal().value() === undefined ? texts().error : '' }}
+      {{ goal().value() === undefined ? format().error : '' }}
     </span>
   `,
   styles: `
@@ -53,35 +45,12 @@ const KINDS = {
       flex-wrap: wrap;
       gap: 4px 8px;
       align-items: center;
-      font-weight: 600;
     }
 
     .entry {
       display: flex;
       gap: 4px;
       align-items: center;
-    }
-
-    input {
-      box-sizing: border-box;
-      width: 112px;
-      padding: 6px 10px;
-      border: 1px solid var(--app-input-border);
-      border-radius: 8px;
-      background: var(--app-surface);
-      color: var(--app-ink);
-      font: inherit;
-      text-align: right;
-
-      &:focus {
-        border-color: var(--mat-sys-primary);
-        outline: 1px solid var(--mat-sys-primary);
-      }
-
-      &[aria-invalid='true'] {
-        border-color: var(--mat-sys-error);
-        outline-color: var(--mat-sys-error);
-      }
     }
 
     .error {
@@ -91,17 +60,17 @@ const KINDS = {
   `,
 })
 export class GoalInput {
-  readonly goal = input.required<Threshold>();
-  readonly kind = input.required<keyof typeof KINDS>();
+  readonly goal = input.required<Goal>();
 
-  protected readonly texts = computed(() => KINDS[this.kind()]);
+  protected readonly label = computed(() => LABELS[this.goal().kind]);
+  protected readonly format = computed(() => GOAL_FORMATS[this.goal().kind]);
 
   protected enter(event: Event): void {
     this.goal().enter((event.target as HTMLInputElement).value);
   }
 
   /** Adds the thousands separators when the user is done; while typing, the cursor would jump. */
-  protected format(): void {
+  protected tidy(): void {
     const value = this.goal().value();
     if (value !== undefined) this.goal().set(value);
   }

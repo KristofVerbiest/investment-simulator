@@ -1,0 +1,63 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+
+  // Only gets the focus because the button that was clicked disappears.
+  &:focus {
+    outline: none;
+  }
+}
+
+p:not(.notice) {
+  margin: 4px 0 0;
+  color: var(--app-muted);
+}
+
+.start {
+  justify-self: start;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+// One sentence, that starts with the heading and continues with the goal.
+.header h2,
+app-goal-input {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+app-goal-input {
+  flex: 1;
+}
+
+// On a phone: below the heading and the buttons.
+@media (width < 720px) {
+  app-goal-input {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
+
+app-histogram-chart {
+  display: block;
+  margin-top: 12px;
+  transition: opacity 0.2s;
+
+  &.outdated {
+    opacity: 0.4;
+  }
+}

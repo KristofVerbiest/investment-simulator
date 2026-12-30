@@ -1,0 +1,86 @@
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { MatButton } from '@angular/material/button';
+import { ComparisonTable } from '../../scenario/comparison-table';
+import { Goal } from '../../scenario/goal';
+import { GoalInput } from '../../scenario/goal-input';
+import { HistogramChart } from '../../scenario/histogram-chart';
+import {
+  haveDifferentTiming,
+  haveMixedInflation,
+  highestShare,
+  ResultKind,
+  Scenario,
+} from '../../scenario/scenario';
+import { ScenarioPicker } from '../../scenario/scenario-picker';
+import { ScenarioStore } from '../../scenario/scenario-store';
+import { GoalPicker } from './goal-picker';
+
+/**
+ * Asks whether the user has a goal, and then shows how often the plans reached it. Everything that
+ * depends on the goal only appears after the user has chosen one.
+ */
+@Component({
+  selector: 'app-goal-section',
+  imports: [ComparisonTable, GoalInput, GoalPicker, HistogramChart, MatButton, ScenarioPicker],
+  templateUrl: './goal-section.html',
+  styleUrl: './goal-section.scss',
+})
+export class GoalSection {
+  protected readonly store = inject(ScenarioStore);
+  private readonly injector = inject(Injector);
+  /** Where to continue with the keyboard when the content of this section is replaced. */
+  private readonly next = viewChild<unknown, ElementRef<HTMLElement>>('next', { read: ElementRef });
+
+  protected readonly isChoosing = signal(false);
+
+  protected readonly haveDifferentTiming = computed(() =>
+    haveDifferentTiming(this.store.scenarios()),
+  );
+  protected readonly hasMixedInflation = computed(() => haveMixedInflation(this.store.scenarios()));
+  protected readonly highestShare = computed(() => highestShare(this.store.scenarios()));
+
+  protected readonly histogramTitles: Record<ResultKind, string> = {
+    balance: 'How often did each final balance occur?',
+    annualizedReturn: 'How often did each return occur?',
+  };
+  /** Stays open when the user changes the goal. */
+  protected readonly showHistogram = signal(false);
+
+  /** The scenario that the user wants to see in the histogram. */
+  protected readonly inspected = signal<Scenario | undefined>(undefined);
+  protected readonly inHistogram = computed(() => {
+    const scenarios = this.store.scenarios();
+    return scenarios.find((scenario) => scenario === this.inspected()) ?? scenarios.at(0);
+  });
+
+  protected setChoosing(isChoosing: boolean): void {
+    this.isChoosing.set(isChoosing);
+    this.moveFocus();
+  }
+
+  protected choose(goal: Goal): void {
+    this.store.goal.set(goal);
+    this.setChoosing(false);
+  }
+
+  protected removeGoal(): void {
+    this.store.goal.set(undefined);
+    this.moveFocus();
+  }
+
+  /** The button that had the focus disappears. */
+  private moveFocus(): void {
+    afterNextRender(() => this.next()?.nativeElement.focus({ preventScroll: true }), {
+      injector: this.injector,
+    });
+  }
+}

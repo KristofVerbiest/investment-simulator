@@ -1,0 +1,124 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+
+  // Only gets the focus because the button that was clicked disappears.
+  &:focus {
+    outline: none;
+  }
+}
+
+.header {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+p {
+  margin: 0 0 4px;
+  color: var(--app-muted);
+  font-size: 0.875rem;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.choice {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+// Every row is one choice: a suggestion, or an own value.
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 52px;
+  padding: 6px 16px;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+}
+
+button.row {
+  background: none;
+  color: var(--app-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--mat-sys-primary);
+    background: var(--app-highlight);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+  }
+
+  strong {
+    min-width: 32px;
+    font-weight: 600;
+  }
+
+  span {
+    color: var(--app-muted);
+    font-size: 0.875rem;
+  }
+}
+
+form {
+  justify-content: space-between;
+
+  button {
+    margin-right: -8px;
+  }
+}
+
+label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.entry {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.goal-field {
+  width: 96px;
+}
+
+.error {
+  color: var(--mat-sys-error);
+  font-size: 0.875rem;
+}
+
+@media (width < 720px) {
+  .choices {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}

@@ -2,8 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MarketData } from '../data/market-data';
 import { firstSampleOfEachMonth, Sample } from '../domain/sample';
 import { ComparisonTable } from './comparison-table';
+import { Goal } from './goal';
 import { Scenario } from './scenario';
-import { createBalanceThreshold, createReturnThreshold } from './threshold';
 
 /** Prices that rise by 1% a month, and halve at the end. */
 const samples: Sample[] = Array.from({ length: 61 }, (_, month) => ({
@@ -35,34 +35,24 @@ describe('ComparisonTable', () => {
       [...row.querySelectorAll('th, td:not(.range)')].map((cell) => cell.textContent?.trim()),
     );
 
-  const input = () =>
-    (fixture.nativeElement as HTMLElement).querySelector('input') as HTMLInputElement;
-  const enter = async (text: string) => {
-    input().value = text;
-    input().dispatchEvent(new Event('input'));
-    await fixture.whenStable();
-  };
   beforeEach(async () => {
     fixture = TestBed.createComponent(ComparisonTable);
-    fixture.componentRef.setInput('goal', createReturnThreshold());
+    fixture.componentRef.setInput('goal', new Goal('annualizedReturn', 0.05));
     fixture.componentRef.setInput('scenarios', [createScenario(1, 0), createScenario(2, 1)]);
     await fixture.whenStable();
   });
 
-  it('shows the returns of every scenario', () => {
-    const [first, second] = rows();
+  it('shows the chance to reach a return for every scenario', () => {
     // 1 of the 49 periods of a year ends with the crash, and 1 of the 37 periods of two years.
-    expect([0, 1, 3].map((column) => first[column])).toEqual(['1 year', '12.7%', '98.0%']);
-    expect([0, 1, 3].map((column) => second[column])).toEqual(['2 years', '12.7%', '97.3%']);
-    expect(parseFloat(first[2] ?? '')).toBeCloseTo(-43.7, 0);
-    expect(parseFloat(second[2] ?? '')).toBeCloseTo(-20.3, 0);
+    expect(rows()).toEqual([
+      ['1 year', '98.0%'],
+      ['2 years', '97.3%'],
+    ]);
   });
 
-  it('only shows the chance next to the bars of the final balances', async () => {
-    fixture.componentRef.setInput('show', 'balance');
-    fixture.componentRef.setInput('goal', createBalanceThreshold());
+  it('shows the chance to reach a final balance', async () => {
+    fixture.componentRef.setInput('goal', new Goal('balance', 1200));
     await fixture.whenStable();
-    await enter('1200');
     // 1.01^12 and 1.01^24.
     expect(rows()).toEqual([
       ['1 year', '0.0%'],
@@ -71,11 +61,35 @@ describe('ComparisonTable', () => {
   });
 
   it('calculates the chance of the entered return', async () => {
-    await enter('13');
-    expect(rows().map((row) => row.at(-1))).toEqual(['0.0%', '0.0%']);
+    const goal = new Goal('annualizedReturn', 0.13);
+    fixture.componentRef.setInput('goal', goal);
+    await fixture.whenStable();
+    expect(rows().map((row) => row[1])).toEqual(['0.0%', '0.0%']);
 
-    await enter('abc');
-    expect(rows().map((row) => row.at(-1))).toEqual(['–', '–']);
+    goal.enter('abc');
+    await fixture.whenStable();
+    expect(rows().map((row) => row[1])).toEqual(['–', '–']);
+  });
+
+  it('marks the goal, also when it is outside of the axis', async () => {
+    const element = fixture.nativeElement as HTMLElement;
+    const goal = new Goal('annualizedReturn', 0.125);
+    fixture.componentRef.setInput('goal', goal);
+    await fixture.whenStable();
+    const label = () => element.querySelector('.goal-label')?.textContent?.trim();
+    const lines = () => element.querySelectorAll<HTMLElement>('.plot .goal');
+    expect(label()).toBe('12.5%');
+    expect(lines()).toHaveLength(2);
+
+    goal.set(0.9);
+    await fixture.whenStable();
+    expect(label()).toBe('90% →');
+    expect(lines()).toHaveLength(0);
+
+    goal.set(-0.9);
+    await fixture.whenStable();
+    expect(label()).toBe('← -90%');
+    expect(lines()).toHaveLength(0);
   });
 
   it('describes the bars for screen readers', () => {

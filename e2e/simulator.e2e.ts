@@ -4,6 +4,16 @@ import { expect, Page, test } from '@playwright/test';
 const tooltip = (page: Page, text: string) =>
   page.locator('.help-tooltip').filter({ hasText: text });
 
+/** For a screenshot: a tooltip that is still opening is nearly invisible. */
+const waitForTooltip = (page: Page) =>
+  page
+    .locator('.help-tooltip')
+    .last()
+    .evaluate((element) =>
+      Promise.all(element.getAnimations({ subtree: true }).map(({ finished }) => finished)),
+    )
+    .then(() => undefined);
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   // The simulator starts without any simulations.
@@ -24,11 +34,24 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
 test('simulates withdrawals', async ({ page }, { project }) => {
   await page.getByRole('textbox', { name: 'Starting amount' }).fill('100000');
-  await page.getByRole('textbox', { name: 'Monthly savings' }).fill('-1000');
+  await page.getByRole('textbox', { name: 'Monthly amount' }).fill('-1000');
   await expect(
     page.getByRole('columnheader', { name: 'Chance of running out of money' }),
   ).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Chance of a loss' })).toHaveCount(0);
   await expect(page.getByRole('rowheader', { name: '$100,000 − $1,000 a month' })).toBeVisible();
+
+  // Both kinds of plans together have the most columns.
+  await page.getByRole('button', { name: 'Add another plan' }).click();
+  const secondPlan = page.getByRole('group', { name: 'Plan 2' });
+  await secondPlan.getByRole('textbox', { name: 'Monthly amount' }).fill('500');
+  await expect(page.getByRole('columnheader', { name: 'Chance of a loss' })).toBeVisible();
+  await page.locator('app-plan-summary').screenshot({
+    path: `test-results/screenshots/summary-all-columns-${project.name}.png`,
+    animations: 'disabled',
+  });
+  await secondPlan.getByRole('button', { name: 'Remove plan 2' }).click();
+  await expect(secondPlan).toHaveCount(0);
 
   const inflation = page.getByRole('checkbox', { name: 'Adjust for inflation' });
   const notice = page.getByText('these withdrawals stay the same');
@@ -45,15 +68,133 @@ test('simulates withdrawals', async ({ page }, { project }) => {
   await expect(inflation).toBeChecked();
   await expect(inflation).toBeFocused();
 
-  for (const tab of ['Balance over time', 'Final balance', 'Returns']) {
-    await page.getByRole('tab', { name: tab }).click();
-    await expect(page.locator('app-chart canvas, app-chart svg').first()).toBeVisible();
-    await page.screenshot({
-      path: `test-results/screenshots/withdrawals-${tab.replaceAll(' ', '-')}-${project.name}.png`,
+  await page.getByRole('button', { name: 'Set a goal' }).click();
+  await page.getByRole('group', { name: 'An amount of money' }).getByRole('button').first().click();
+  await page.getByText('How often did each final balance occur?').click();
+  await expect(page.locator('app-histogram-chart canvas')).toBeVisible();
+  // Long names, also in hidden tooltips, must not make the page wider than the screen.
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - window.screen.width),
+  ).toBeLessThanOrEqual(0);
+  await page.screenshot({
+    path: `test-results/screenshots/withdrawals-goal-${project.name}.png`,
+    fullPage: true,
+    animations: 'disabled',
+  });
+});
+
+test('builds up the page around a goal', async ({ page, isMobile }, { project }) => {
+  const takeScreenshot = (name: string) =>
+    page.screenshot({
+      path: `test-results/screenshots/goal-${name}-${project.name}.png`,
       fullPage: true,
       animations: 'disabled',
     });
-  }
+  const chance = page.getByRole('columnheader', { name: 'Chance to reach my goal' });
+  const picker = page.getByRole('group', { name: 'What do you want to achieve?' });
+  await page.getByRole('button', { name: 'Add another plan' }).click();
+  await page.getByRole('textbox', { name: 'Monthly amount' }).last().fill('50');
+
+  await page.getByRole('button', { name: 'Set a goal' }).click();
+  await expect(picker).toBeFocused();
+  await expect(chance).toHaveCount(0);
+  await page.mouse.move(0, 0);
+  await takeScreenshot('choices');
+
+  await picker.getByRole('textbox', { name: 'Other amount' }).fill('5000');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'My goal' })).toBeFocused();
+  await expect(chance).toHaveCount(1);
+  await expect(page.locator('app-histogram-chart')).toHaveCount(0);
+  await takeScreenshot('without-histogram');
+  await page.getByText('How often did each final balance occur?').click();
+  await expect(page.locator('app-histogram-chart canvas')).toBeVisible();
+  const goal = page.getByRole('textbox', { name: 'A final balance of at least' });
+  await expect(goal).toHaveValue('5,000');
+  await takeScreenshot('balance');
+  const table = page.locator('app-comparison-table');
+  const help = table.getByRole('button', { name: 'Help: Final balance' });
+  await (isMobile ? help.tap() : help.hover());
+  await expect(tooltip(page, 'Thick bar: half of the results')).toBeVisible();
+  // Without disabling the animations: that would hide a tooltip that is still fading in.
+  await waitForTooltip(page);
+  await page.screenshot({ path: `test-results/screenshots/goal-help-${project.name}.png` });
+  await goal.fill('50000');
+  await expect(table.getByText('$50,000 →')).toBeVisible();
+  await table.screenshot({
+    path: `test-results/screenshots/goal-outside-${project.name}.png`,
+    animations: 'disabled',
+  });
+  await goal.fill('5000');
+  await goal.blur();
+
+  // The goal survives a visit to another page.
+  await page.getByRole('link', { name: 'Insights' }).click();
+  await page.getByRole('link', { name: 'Simulator', exact: true }).click();
+  await expect(goal).toHaveValue('5,000');
+
+  // The histogram stays open when the goal changes.
+  await page.getByText('How often did each final balance occur?').click();
+  await expect(page.locator('app-histogram-chart canvas')).toBeVisible();
+  await page.getByRole('button', { name: 'Change goal' }).click();
+  await picker.getByRole('button', { name: '5% Doubles your money' }).click();
+  await expect(page.getByRole('textbox', { name: 'A return of at least' })).toHaveValue('5');
+  await expect(page.locator('app-histogram-chart canvas')).toBeVisible();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  // The label is directly below the line, also when the layout changes on a phone.
+  const middleOf = async (selector: string) => {
+    const box = await table.locator(selector).last().boundingBox();
+    return box!.x + box!.width / 2;
+  };
+  expect(
+    Math.abs((await middleOf('.goal-label span')) - (await middleOf('.plot .goal'))),
+  ).toBeLessThan(2);
+  await takeScreenshot('return-dark');
+  await table.screenshot({
+    path: `test-results/screenshots/goal-bars-${project.name}.png`,
+    animations: 'disabled',
+  });
+
+  await page.getByRole('button', { name: 'Remove goal' }).click();
+  await expect(page.getByRole('button', { name: 'Set a goal' })).toBeFocused();
+  await expect(chance).toHaveCount(0);
+});
+
+test('previews another goal in the histogram', async ({ page, isMobile }, { project }) => {
+  test.skip(isMobile, 'Needs a mouse');
+  await page.getByRole('button', { name: 'Set a goal' }).click();
+  await page.getByRole('button', { name: '$2,000' }).click();
+  await page.getByText('How often did each final balance occur?').click();
+  const chart = page.locator('app-histogram-chart app-chart');
+  await expect(chart.locator('canvas')).toBeVisible();
+  await chart.scrollIntoViewIfNeeded();
+  // Also above the bars, where there is nothing to point at.
+  const position = { x: 330, y: 60 };
+  await chart.hover({ position });
+  const preview = chart.locator('.chart-tooltip');
+  await expect(preview).toContainText('A final balance of at least');
+  await page.screenshot({ path: `test-results/screenshots/goal-preview-${project.name}.png` });
+
+  const [amount] = /[\d,]+$/.exec(await preview.locator('.title').innerText())!;
+  const chance = await preview.locator('strong').first().innerText();
+  expect(amount).not.toBe('2,000');
+  await chart.click({ position });
+  await expect(page.getByRole('textbox', { name: 'A final balance of at least' })).toHaveValue(
+    amount,
+  );
+  await expect(page.locator('app-comparison-table tbody .result')).toHaveText(chance);
+});
+
+test('shows the results by date in a panel', async ({ page }, { project }) => {
+  const chart = page.locator('app-returns-chart canvas');
+  await expect(chart).toHaveCount(0);
+  await page.getByText('Which periods were good, and which were bad?').click();
+  await expect(chart).toBeVisible();
+  await page.screenshot({
+    path: `test-results/screenshots/by-date-${project.name}.png`,
+    fullPage: true,
+    animations: 'disabled',
+  });
 });
 
 test('draws conclusions about withdrawals', async ({ page }, { project }) => {
@@ -93,17 +234,24 @@ test('draws conclusions about withdrawals', async ({ page }, { project }) => {
   }
 });
 
-test('explains the options', async ({ page, isMobile }) => {
+test('explains the options', async ({ page, isMobile }, { project }) => {
   const options = [
-    ['Help: Monthly savings', 'The amount that you add'],
+    ['Help: Monthly amount', 'Negative: you take money out'],
     ['Help: Reinvest dividends', 'Companies pay'],
     ['Help: Adjust for inflation', 'Money buys less'],
+    ['Help: What you end up with', 'only 10% did worse'],
     ['Help: Chance of a loss', 'How often you got back'],
   ];
   for (const [name, text] of options) {
     const icon = page.getByRole('button', { name });
     await (isMobile ? icon.tap() : icon.hover());
     await expect(tooltip(page, text)).toBeVisible();
+    if (name === 'Help: What you end up with' || name === 'Help: Monthly amount') {
+      await waitForTooltip(page);
+      await page.screenshot({
+        path: `test-results/screenshots/help-${name.slice(6).replaceAll(' ', '-')}-${project.name}.png`,
+      });
+    }
 
     const heading = page.getByRole('heading', { level: 1 });
     await (isMobile ? heading.tap() : heading.hover());
