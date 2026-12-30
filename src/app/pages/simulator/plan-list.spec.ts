@@ -29,19 +29,20 @@ describe('PlanList', () => {
     await fixture.whenStable();
   });
 
-  it('duplicates and removes the simulation of the row', async () => {
-    expect(horizons()).toEqual(['10', '20']);
-    await click('Duplicate simulation 1');
-    expect(horizons()).toEqual(['10', '10', '20']);
-    await click('Remove simulation 3');
-    expect(horizons()).toEqual(['10', '10']);
+  it('removes the simulation of the row', async () => {
+    await click('Remove simulation 1');
+    expect(horizons()).toEqual(['20']);
   });
 
-  it("can't duplicate when all colors are used", async () => {
+  it('adds a copy of the last simulation, until all colors are used', async () => {
+    const button = element().querySelector<HTMLButtonElement>('.add button')!;
+    button.click();
+    await fixture.whenStable();
+    expect(horizons()).toEqual(['10', '20', '20']);
+    expect(button.disabled).toBe(false);
+
     while (store.freeSlots() > 0) store.add();
     await fixture.whenStable();
-    const buttons = [...element().querySelectorAll<HTMLButtonElement>('button[title=Duplicate]')];
-    expect(buttons).toHaveLength(8);
-    expect(buttons.every(({ disabled }) => disabled)).toBe(true);
+    expect(button.disabled).toBe(true);
   });
 });

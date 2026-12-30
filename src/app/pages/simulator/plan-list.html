@@ -1,29 +1,29 @@
 <!-- The fields have their own labels for screen readers. -->
-<div class="labels" aria-hidden="true">
+<div class="labels">
   <span></span>
-  <span>Start savings</span>
-  <span>Monthly savings</span>
-  <span>Horizon (years)</span>
-  <span>Reinvest dividends</span>
-  <span>Adjust for inflation</span>
+  <span aria-hidden="true">Start savings</span>
+  <span aria-hidden="true">Monthly savings</span>
+  <span aria-hidden="true">Horizon (years)</span>
+  <span class="option">
+    <span aria-hidden="true">Reinvest dividends</span>
+    <app-help-icon label="Reinvest dividends" [text]="help.dividends" />
+  </span>
+  <span class="option">
+    <span aria-hidden="true">Adjust for inflation</span>
+    <app-help-icon label="Adjust for inflation" [text]="help.inflation" />
+  </span>
 </div>
 
 @for (scenario of store.scenarios(); track scenario) {
-  <app-plan-form
-    [scenario]="scenario"
-    [number]="$index + 1"
-    [canDuplicate]="store.freeSlots() > 0"
-    (duplicated)="store.duplicate(scenario)"
-    (removed)="store.remove(scenario)"
-  />
+  <app-plan-form [scenario]="scenario" [number]="$index + 1" (removed)="store.remove(scenario)" />
 }
 
 <div class="add">
+  @if (store.freeSlots() === 0) {
+    <span>Remove a simulation to add another one.</span>
+  }
   <button matButton="tonal" [disabled]="store.freeSlots() === 0" (click)="store.add()">
     <mat-icon svgIcon="add" />
     Add another simulation
   </button>
-  @if (store.freeSlots() === 0) {
-    <span>Remove a simulation to add another one.</span>
-  }
 </div>

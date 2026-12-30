@@ -33,7 +33,7 @@ mat-form-field {
 }
 
 // Centers the boxes and buttons next to the fields, which are 40px high.
-mat-checkbox,
+.option,
 .actions {
   margin-top: 4px;
 }
@@ -53,6 +53,11 @@ mat-checkbox,
     height: 1px;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+  // The labels above the columns have their own.
+  app-help-icon {
+    display: none;
   }
 }
 
@@ -97,7 +102,9 @@ mat-checkbox,
   }
 
   // Lines up the boxes with the fields: the touch target is larger than the box.
-  mat-checkbox {
+  .option {
+    display: flex;
+    align-items: center;
     margin: -4px 0 -4px -7px;
   }
 

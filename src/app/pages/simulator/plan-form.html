@@ -55,32 +55,27 @@
     </mat-form-field>
   </div>
 
-  <mat-checkbox class="dividends" [formField]="planForm.withDividends">
-    <span class="label">Reinvest dividends</span>
-  </mat-checkbox>
-  <mat-checkbox class="inflation" [formField]="planForm.afterInflation">
-    <span class="label">Adjust for inflation</span>
-  </mat-checkbox>
+  <div class="option dividends">
+    <mat-checkbox [formField]="planForm.withDividends">
+      <span class="label">Reinvest dividends</span>
+    </mat-checkbox>
+    <app-help-icon label="Reinvest dividends" [text]="help.dividends" />
+  </div>
+  <div class="option inflation">
+    <mat-checkbox [formField]="planForm.afterInflation">
+      <span class="label">Adjust for inflation</span>
+    </mat-checkbox>
+    <app-help-icon label="Adjust for inflation" [text]="help.inflation" />
+  </div>
 
   <div class="actions">
     <button
-      matIconButton
+      matButton
       type="button"
-      title="Duplicate"
-      [attr.aria-label]="'Duplicate simulation ' + number()"
-      [disabled]="!canDuplicate()"
-      (click)="duplicated.emit()"
-    >
-      <mat-icon svgIcon="copy" />
-    </button>
-    <button
-      matIconButton
-      type="button"
-      title="Remove"
       [attr.aria-label]="'Remove simulation ' + number()"
       (click)="removed.emit()"
     >
-      <mat-icon svgIcon="close" />
+      Remove
     </button>
   </div>
 </form>
