@@ -7,8 +7,11 @@ eight plans can be compared with each other.
 
 **[Try it out](https://kristofverbiest.github.io/investment-simulator/)**
 
-The results are based on the S&P 500 index, its dividends and the US consumer price index. Past
-performance is no guarantee of future results, and this is not investment advice.
+The results are based on the S&P 500 index, its dividends and the US consumer price index.
+
+This project is for educational purposes only and is not investment advice. Past performance is no
+guarantee of future results. The project is not actively maintained, so the data may be out of date
+and there may be mistakes.
 
 ## More information
 
