@@ -28,9 +28,28 @@ p:not(.notice) {
 .header {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
+  gap: 4px 8px;
   align-items: center;
   justify-content: space-between;
+}
+
+// One sentence, that starts with the heading and continues with the goal.
+.header h2,
+app-goal-input {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+app-goal-input {
+  flex: 1;
+}
+
+// On a phone: below the heading and the buttons.
+@media (width < 720px) {
+  app-goal-input {
+    flex-basis: 100%;
+    order: 1;
+  }
 }
 
 app-histogram-chart {

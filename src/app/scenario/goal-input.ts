@@ -3,11 +3,11 @@ import { Goal, GOAL_FORMATS } from './goal';
 import { ResultKind } from './scenario';
 
 const LABELS: Record<ResultKind, string> = {
-  balance: 'A final balance of at least',
-  annualizedReturn: 'A return of at least',
+  balance: 'a final balance of at least',
+  annualizedReturn: 'a return of at least',
 };
 
-/** Shows the goal of the user, and adjusts its value. */
+/** Shows the goal of the user, and adjusts its value. The text continues after "My goal:". */
 @Component({
   selector: 'app-goal-input',
   template: `
@@ -45,7 +45,6 @@ const LABELS: Record<ResultKind, string> = {
       flex-wrap: wrap;
       gap: 4px 8px;
       align-items: center;
-      font-weight: 600;
     }
 
     .entry {
