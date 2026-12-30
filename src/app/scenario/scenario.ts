@@ -2,7 +2,14 @@ import { computed, signal } from '@angular/core';
 import { formatMoney, formatYears } from '../core/format';
 import { DataOptions, MarketData } from '../data/market-data';
 import { InvestmentPlan, simulate, SimulationRun, totalInvestment } from '../domain/simulation';
-import { HistogramBin, percentHistogram, summarize, Summary } from '../domain/statistics';
+import {
+  HistogramBin,
+  moneyBinSize,
+  moneyHistogram,
+  percentHistogram,
+  summarize,
+  Summary,
+} from '../domain/statistics';
 
 export interface ScenarioSettings extends InvestmentPlan, DataOptions {}
 
@@ -144,13 +151,25 @@ export function haveMixedInflation(scenarios: readonly Scenario[]): boolean {
   return new Set(scenarios.map((scenario) => scenario.settings().afterInflation)).size > 1;
 }
 
-/** The share (0-1) of the most common return in the histograms of all scenarios. */
-export function highestShare(scenarios: readonly Scenario[]): number {
+/** The highest final balance of all scenarios, so that their histograms can be compared. */
+export function highestBalance(scenarios: readonly Scenario[]): number {
+  return Math.max(
+    0,
+    ...scenarios.map((scenario) => scenario.outcome()?.runsByEndValue.at(-1)?.endValue ?? 0),
+  );
+}
+
+/** The share (0-1) of the highest bar in the histograms of all scenarios. */
+export function highestShare(scenarios: readonly Scenario[], kind: ResultKind): number {
+  const binSize = moneyBinSize(highestBalance(scenarios));
   return Math.max(
     0,
     ...scenarios.flatMap((scenario) => {
       const outcome = scenario.outcome();
-      return outcome?.histogram.map(({ count }) => count / outcome.returns.length) ?? [];
+      if (!outcome) return [];
+      const bins =
+        kind === 'balance' ? moneyHistogram(resultsOf(outcome, kind), binSize) : outcome.histogram;
+      return bins.map(({ count }) => count / outcome.returns.length);
     }),
   );
 }

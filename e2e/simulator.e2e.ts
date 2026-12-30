@@ -112,6 +112,12 @@ test('builds up the page around a goal', async ({ page, isMobile }, { project })
   const goal = page.getByRole('textbox', { name: 'A final balance of at least' });
   await expect(goal).toHaveValue('5,000');
   await takeScreenshot('balance');
+  // The axes stay the same for another plan.
+  await page
+    .getByRole('group', { name: 'Show the histogram of' })
+    .getByRole('button', { pressed: false })
+    .click();
+  await takeScreenshot('balance-other-plan');
   const table = page.locator('app-comparison-table');
   const help = table.getByRole('button', { name: 'Help: Final balance' });
   await (isMobile ? help.tap() : help.hover());

@@ -45,12 +45,16 @@ export function percentHistogram(values: readonly number[]): HistogramBin[] {
   }));
 }
 
-/** The maximum for `moneyHistogram`. */
+/** The maximum for `moneyBinSize`. */
 const MAX_MONEY_BINS = 50;
 
-/** Counts positive amounts per round number of dollars. Bins without any values are left out. */
-export function moneyHistogram(values: readonly number[]): HistogramBin[] {
-  const size = roundUp(Math.max(1, ...values) / MAX_MONEY_BINS);
+/** A round number of dollars, to divide the amounts up to the highest one in a limited number of bins. */
+export function moneyBinSize(highest: number): number {
+  return roundUp(Math.max(1, highest) / MAX_MONEY_BINS);
+}
+
+/** Counts positive amounts per `size` dollars. Bins without any values are left out. */
+export function moneyHistogram(values: readonly number[], size: number): HistogramBin[] {
   return countPerBin(values.map((value) => value / size)).map(([bin, count]) => ({
     from: bin * size,
     to: (bin + 1) * size,

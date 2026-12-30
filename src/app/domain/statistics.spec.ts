@@ -1,4 +1,5 @@
 import {
+  moneyBinSize,
   moneyHistogram,
   percentHistogram,
   percentile,
@@ -49,17 +50,23 @@ describe('percentHistogram', () => {
   });
 });
 
+describe('moneyBinSize', () => {
+  it('is a round number of whole dollars', () => {
+    expect([0, 3.1, 4000, 6000, 1_000_000].map(moneyBinSize)).toEqual([1, 1, 100, 200, 20_000]);
+  });
+});
+
 describe('moneyHistogram', () => {
   it('counts the amounts per round number of dollars', () => {
-    expect(moneyHistogram([4000, 1510, 1500, 900])).toEqual([
+    expect(moneyHistogram([4000, 1510, 1500, 900], 100)).toEqual([
       { from: 900, to: 1000, count: 1 },
       { from: 1500, to: 1600, count: 2 },
       { from: 4000, to: 4100, count: 1 },
     ]);
   });
 
-  it('uses whole dollars for small amounts', () => {
-    expect(moneyHistogram([2.5, 3.1])).toEqual([
+  it('can count per dollar', () => {
+    expect(moneyHistogram([2.5, 3.1], 1)).toEqual([
       { from: 2, to: 3, count: 1 },
       { from: 3, to: 4, count: 1 },
     ]);
