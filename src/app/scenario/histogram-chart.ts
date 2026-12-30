@@ -173,8 +173,8 @@ export class HistogramChart {
           const threshold = this.edges()[dataIndex] / scale;
           const { above, below } = this.sharesFor(threshold);
           return tooltipContent(describeThreshold(formatThreshold(threshold)), [
-            { color, label: 'Chance to reach it', value: formatPercent(above) },
-            { color: `${color}66`, label: 'Chance to miss it', value: formatPercent(below) },
+            { icon: '🙂', label: 'Chance to reach it', value: formatPercent(above) },
+            { icon: '🙁', label: 'Chance to miss it', value: formatPercent(below) },
           ]);
         },
       },
