@@ -132,6 +132,47 @@ export function tooltipContent(title: string, rows: readonly TooltipRow[]): HTML
   return root;
 }
 
+export interface TooltipTableRow {
+  /** The color of the line in the chart. */
+  readonly color: string;
+  readonly label: string;
+  /** One value for every column. */
+  readonly values: readonly string[];
+}
+
+/** The content of a tooltip with several values for every series: a title, followed by a table. */
+export function tooltipTable(
+  title: string,
+  columns: readonly string[],
+  rows: readonly TooltipTableRow[],
+): HTMLElement {
+  const root = document.createElement('div');
+  root.className = 'chart-tooltip';
+  const header = createElement('tr', '');
+  header.append(
+    createElement('td', ''),
+    createElement('td', ''),
+    ...columns.map((column) => createElement('th', '', column)),
+  );
+  const table = createElement('table', '');
+  table.append(header);
+  for (const { color, label, values } of rows) {
+    const key = createElement('div', 'key');
+    key.style.backgroundColor = color;
+    const keyCell = createElement('td', '');
+    keyCell.append(key);
+    const row = createElement('tr', '');
+    row.append(
+      keyCell,
+      createElement('td', 'name', label),
+      ...values.map((value) => createElement('td', 'value', value)),
+    );
+    table.append(row);
+  }
+  root.append(createElement('div', 'title', title), table);
+  return root;
+}
+
 function createElement(tag: string, className: string, text = ''): HTMLElement {
   const element = document.createElement(tag);
   element.className = className;

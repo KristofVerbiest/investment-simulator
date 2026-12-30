@@ -107,6 +107,22 @@ test('shows the good and bad times in the chart of the balance', async ({ page }
   await expect(page.locator('app-plan-summary tbody td').first()).toHaveText('$0');
   await chart.scrollIntoViewIfNeeded();
   await takeScreenshot('labels-withdrawals');
+
+  // Long names and large amounts still have to fit.
+  await page.getByRole('button', { name: 'Add another plan' }).click();
+  const second = page.getByRole('group', { name: 'Plan 2' });
+  await second.getByRole('textbox', { name: 'Starting amount' }).fill('1000000');
+  await second.getByRole('textbox', { name: 'Monthly amount' }).fill('1000');
+  await expect(page.locator('app-plan-summary tbody tr')).toHaveCount(2);
+  await chart.scrollIntoViewIfNeeded();
+  await chart.click({ position: { x: 260, y: 150 } });
+  await expect(tooltip.locator('th')).toHaveText(['Bad times', 'Typical', 'Good times']);
+  await expect(tooltip.locator('.name')).toHaveCount(2);
+  await takeScreenshot('tooltip-plans');
+  const inner = (await tooltip.boundingBox())!;
+  const outer = (await chart.boundingBox())!;
+  expect(inner.x).toBeGreaterThanOrEqual(outer.x);
+  expect(inner.x + inner.width).toBeLessThanOrEqual(outer.x + outer.width);
 });
 
 test('simulates withdrawals', async ({ page }, { project }) => {

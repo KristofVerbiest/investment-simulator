@@ -4,8 +4,8 @@ import {
   axisStyle,
   axisTicks,
   tooltipContent,
-  TooltipRow,
   tooltipStyle,
+  tooltipTable,
 } from '../charts/chart-options';
 import { EChartsOption } from '../charts/echarts';
 import { formatCompactMoney, formatMoney, formatYears } from '../core/format';
@@ -97,12 +97,30 @@ export class BalanceChart {
         ...tooltipStyle(palette),
         formatter: (params) => {
           const month = (Array.isArray(params) ? params[0] : params).dataIndex;
+          const title = `After ${describeDuration(month)}`;
+          // The others have already ended.
+          const running = items.filter((item) => month < item.balances[MEDIAN].length);
+          const valueOf = (item: (typeof items)[number], index: number) =>
+            formatMoney(item.balances[index][month]);
+          if (items.length > 1) {
+            return tooltipTable(
+              title,
+              SPREAD.map(({ label }) => label),
+              running.map((item) => ({
+                color: item.color,
+                label: item.name,
+                values: [LOWEST, MEDIAN, HIGHEST].map((index) => valueOf(item, index)),
+              })),
+            );
+          }
+          // From high to low, like in the chart.
           return tooltipContent(
-            `After ${describeDuration(month)}`,
-            items
-              // The others have already ended.
-              .filter((item) => month < item.balances[MEDIAN].length)
-              .flatMap((item) => tooltipRows(item, month, items.length === 1, item === selected)),
+            title,
+            running.flatMap((item) => [
+              { label: 'Good times', value: valueOf(item, HIGHEST) },
+              { color: item.color, label: 'Typical', value: valueOf(item, MEDIAN) },
+              { label: 'Bad times', value: valueOf(item, LOWEST) },
+            ]),
           );
         },
       },
@@ -196,27 +214,6 @@ export class BalanceChart {
     }
     return balances;
   }
-}
-
-/**
- * The typical balance of a scenario, and also the good and bad times if they are visible in the chart.
- * From high to low, like in the chart, unless the name of the scenario has to come first.
- */
-function tooltipRows(
-  { color, name, balances }: { color: string; name: string; balances: readonly Float64Array[] },
-  month: number,
-  isOnlyOne: boolean,
-  showSpread: boolean,
-): TooltipRow[] {
-  const typical = {
-    color,
-    label: isOnlyOne ? 'Typical' : name,
-    value: formatMoney(balances[MEDIAN][month]),
-  };
-  if (!showSpread) return [typical];
-  const good = { label: 'Good times', value: formatMoney(balances[HIGHEST][month]) };
-  const bad = { label: 'Bad times', value: formatMoney(balances[LOWEST][month]) };
-  return isOnlyOne ? [good, typical, bad] : [typical, good, bad];
 }
 
 type LabelSide = 'above' | 'below';

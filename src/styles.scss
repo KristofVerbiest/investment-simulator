@@ -146,6 +146,55 @@ h1 {
     padding-right: 12px;
     color: var(--app-muted);
   }
+
+  table {
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    padding: 2px 0 2px 12px;
+    text-align: right;
+
+    &:first-child {
+      padding-left: 0;
+    }
+  }
+
+  th {
+    color: var(--app-muted);
+    font-weight: 400;
+  }
+
+  .name {
+    max-width: 220px;
+    padding-left: 8px;
+    color: var(--app-muted);
+    text-align: left;
+    white-space: normal;
+  }
+
+  .value {
+    font-weight: 600;
+  }
+
+  // Everything has to fit within the chart.
+  @media (width < 720px) {
+    table {
+      font-size: 0.75rem;
+    }
+
+    th,
+    td {
+      padding-left: 8px;
+    }
+
+    .name {
+      max-width: 88px;
+      line-height: 1.3;
+    }
+  }
 }
 
 // The title of a panel that is closed until the user asks for it.

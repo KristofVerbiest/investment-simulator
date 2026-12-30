@@ -123,39 +123,42 @@ describe('BalanceChart', () => {
     expect(texts('thead th')).toHaveLength(10);
   });
 
-  it('shows the good and bad times in the tooltip when they are in the chart', async () => {
+  it('shows the good and bad times of every plan in the tooltip', async () => {
     const tooltip = (month: number) => {
       const chart = fixture.debugElement.query(By.directive(FakeChart));
       const option = (chart.componentInstance as FakeChart).option() as {
         tooltip: { formatter: (params: unknown) => HTMLElement };
       };
       const content = option.tooltip.formatter([{ dataIndex: month }]);
-      return [...content.children].map(({ textContent }) => textContent);
+      return [...content.querySelectorAll('.title, .row, tr')].map(({ children, textContent }) =>
+        children.length > 0
+          ? [...children].map((child) => child.textContent).join('|')
+          : textContent,
+      );
     };
     const [first, second] = [createScenario(1000, 1, 0), createScenario(500, 2, 1)];
     fixture.componentRef.setInput('scenarios', [first]);
     await fixture.whenStable();
     expect(tooltip(12)).toEqual([
       'After 1 year',
-      'Good times$1,000',
-      'Typical$1,000',
-      'Bad times$1,000',
+      '|Good times|$1,000',
+      '|Typical|$1,000',
+      '|Bad times|$1,000',
     ]);
 
     fixture.componentRef.setInput('scenarios', [first, second]);
     await fixture.whenStable();
-    expect(tooltip(12)).toEqual(['After 1 year', '$1,000, 1 year$1,000', '$500, 2 years$500']);
-    // The first one has ended by then.
-    expect(tooltip(24)).toEqual(['After 2 years', '$500, 2 years$500']);
-
-    element().querySelectorAll<HTMLButtonElement>('app-scenario-picker button')[1].click();
-    await fixture.whenStable();
     expect(tooltip(12)).toEqual([
       'After 1 year',
-      '$1,000, 1 year$1,000',
-      '$500, 2 years$500',
-      'Good times$500',
-      'Bad times$500',
+      '||Bad times|Typical|Good times',
+      '|$1,000, 1 year|$1,000|$1,000|$1,000',
+      '|$500, 2 years|$500|$500|$500',
+    ]);
+    // The first one has ended by then.
+    expect(tooltip(24)).toEqual([
+      'After 2 years',
+      '||Bad times|Typical|Good times',
+      '|$500, 2 years|$500|$500|$500',
     ]);
   });
 });
