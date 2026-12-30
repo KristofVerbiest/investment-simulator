@@ -1,6 +1,6 @@
 # Instructions for coding agents
 
-See [README.md](README.md) for the structure of the code and the origin of the data.
+See [DEVELOPMENT.md](DEVELOPMENT.md) for the structure of the code and the origin of the data.
 
 ## Checks
 
