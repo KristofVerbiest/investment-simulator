@@ -28,8 +28,9 @@ export const OPTION_HELP = {
     'Companies pay a part of their profit to their shareholders. Switch this on to use that money ' +
     'to buy more of the index every month. Without it, the results only follow the price.',
   inflation:
-    'Money buys less over time. Switch this on to show the results with the purchasing power of ' +
-    'the start of the investment. The monthly savings then grow along with the consumer prices.',
+    'Money buys less over time. Switch this on to subtract inflation from the returns, so that the ' +
+    "results are in today's money. The amounts that you invest are in today's money too, including " +
+    'the later monthly savings.',
 };
 
 /** The values as they are being edited. Amounts are text, to be able to show thousands separators. */
