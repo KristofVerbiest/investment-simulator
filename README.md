@@ -16,6 +16,7 @@ You need the Node.js version that is used in
 npm install
 npm start          # development server on http://localhost:4200
 npm test           # unit tests, in watch mode
+npm run e2e        # browser tests and screenshots; first run `npm run e2e:install` once
 npm run lint
 npm run build      # production build in dist/
 ```
