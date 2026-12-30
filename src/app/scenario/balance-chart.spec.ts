@@ -1,0 +1,130 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Chart } from '../charts/chart';
+import { Component, input } from '@angular/core';
+import { EChartsOption } from '../charts/echarts';
+import { By } from '@angular/platform-browser';
+import { ChartFigure } from '../charts/chart-figure';
+import { MarketData } from '../data/market-data';
+import { Sample } from '../domain/sample';
+import { BalanceChart } from './balance-chart';
+import { Scenario } from './scenario';
+
+/** Charts can't be drawn in the test environment. */
+@Component({ selector: 'app-chart', template: '' })
+class FakeChart {
+  readonly option = input<unknown>();
+  readonly label = input<string>();
+}
+
+const monthlySamples: Sample[] = Array.from({ length: 60 }, (_, month) => ({
+  date: Date.UTC(2000, month, 1),
+  value: 100,
+}));
+const marketData = { dataSet: () => ({ monthlySamples }) } as unknown as MarketData;
+
+const createScenario = (startSavings: number, horizonYears: number, colorSlot: number) =>
+  new Scenario(
+    { withDividends: false, afterInflation: false, startSavings, monthlySavings: 0, horizonYears },
+    colorSlot,
+    marketData,
+  );
+
+describe('BalanceChart', () => {
+  let fixture: ComponentFixture<BalanceChart>;
+
+  const element = () => fixture.nativeElement as HTMLElement;
+  const texts = (selector: string) =>
+    [...element().querySelectorAll(selector)].map(({ textContent }) => textContent?.trim());
+  const show = async (...scenarios: Scenario[]) => {
+    fixture.componentRef.setInput('scenarios', scenarios);
+    await fixture.whenStable();
+    element().querySelector<HTMLButtonElement>('button[title="Show as table"]')?.click();
+    await fixture.whenStable();
+  };
+
+  beforeEach(() => {
+    TestBed.overrideComponent(ChartFigure, {
+      remove: { imports: [Chart] },
+      add: { imports: [FakeChart] },
+    });
+    fixture = TestBed.createComponent(BalanceChart);
+  });
+
+  it('shows all percentiles of a single scenario', async () => {
+    await show(createScenario(1000, 1, 0));
+    expect(texts('app-scenario-picker button')).toEqual([]);
+    expect(texts('thead th')).toHaveLength(10);
+  });
+
+  it('shows all medians, also when the horizons differ', async () => {
+    await show(createScenario(1000, 1, 0), createScenario(500, 2, 1));
+    expect(texts('tbody tr:last-child td')).toEqual(['2', '–', '$500']);
+  });
+
+  it('keeps the same scale when another scenario is selected', async () => {
+    fixture.componentRef.setInput('scenarios', [
+      createScenario(1000, 1, 0),
+      createScenario(5000, 2, 1),
+    ]);
+    await fixture.whenStable();
+    const scale = () => {
+      const chart = fixture.debugElement.query(By.directive(FakeChart));
+      const { grid, yAxis } = (chart.componentInstance as FakeChart).option() as EChartsOption;
+      const { max, interval } = yAxis as { max: number; interval: number };
+      return { grid, max, interval };
+    };
+    const before = scale();
+    expect(before).toMatchObject({ max: 5000, interval: 1000 });
+
+    element().querySelectorAll<HTMLButtonElement>('app-scenario-picker button')[1].click();
+    await fixture.whenStable();
+    expect(scale()).toEqual(before);
+  });
+
+  it('only shows the spread of the scenario that was clicked', async () => {
+    const [first, second] = [createScenario(1000, 1, 0), createScenario(500, 2, 1)];
+    await show(first, second);
+    const click = async () => {
+      element().querySelectorAll<HTMLButtonElement>('app-scenario-picker button')[1].click();
+      await fixture.whenStable();
+    };
+    expect(texts('app-scenario-picker [aria-pressed=true]')).toEqual([]);
+    expect(texts('thead th')).toHaveLength(3);
+
+    await click();
+    expect(texts('app-scenario-picker [aria-pressed=true]')).toEqual(['Lump sum of $500, 2 years']);
+    expect(texts('thead th').at(-1)).toBe('90th percentile');
+
+    await click();
+    expect(texts('app-scenario-picker [aria-pressed=true]')).toEqual([]);
+
+    fixture.componentRef.setInput('scenarios', [first]);
+    await fixture.whenStable();
+    expect(texts('thead th')).toHaveLength(10);
+  });
+
+  it('only shows the medians in the tooltip', async () => {
+    const tooltip = (month: number) => {
+      const chart = fixture.debugElement.query(By.directive(FakeChart));
+      const option = (chart.componentInstance as FakeChart).option() as {
+        tooltip: { formatter: (params: unknown) => HTMLElement };
+      };
+      const content = option.tooltip.formatter([{ dataIndex: month }]);
+      return [...content.children].map(({ textContent }) => textContent);
+    };
+    const [first, second] = [createScenario(1000, 1, 0), createScenario(500, 2, 1)];
+    fixture.componentRef.setInput('scenarios', [first]);
+    await fixture.whenStable();
+    expect(tooltip(12)).toEqual(['After 1 year', 'Median$1,000']);
+
+    fixture.componentRef.setInput('scenarios', [first, second]);
+    await fixture.whenStable();
+    expect(tooltip(12)).toEqual([
+      'After 1 year',
+      'Lump sum of $1,000, 1 year$1,000',
+      'Lump sum of $500, 2 years$500',
+    ]);
+    // The first one has ended by then.
+    expect(tooltip(24)).toEqual(['After 2 years', 'Lump sum of $500, 2 years$500']);
+  });
+});

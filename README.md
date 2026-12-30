@@ -2,7 +2,8 @@
 
 What would your investment have returned? This web app applies an investment plan (a lump sum,
 monthly savings, or both) to every possible starting month since 1871, and shows how often it worked
-out: the spread of the returns, the chance of a loss, and the growth of the balance over time.
+out: the spread of the returns, the chance of a loss, and the growth of the balance over time. Up to
+eight plans can be compared with each other.
 
 It's an Angular application without a back end: all calculations run in the browser.
 
@@ -21,15 +22,15 @@ npm run build      # production build in dist/
 
 ### Structure
 
-| Folder             | Content                                                                            |
-| ------------------ | ---------------------------------------------------------------------------------- |
-| `public/data`      | The historical data                                                                |
-| `src/app/domain`   | The calculations: plain TypeScript, without any dependency on Angular              |
-| `src/app/data`     | Loads the historical data                                                          |
-| `src/app/scenario` | A scenario (a plan with its outcome), the list of scenarios, and the result charts |
-| `src/app/charts`   | Reusable wrapper around [ECharts](https://echarts.apache.org), with a table view   |
-| `src/app/pages`    | The pages: simulator, insights and how it works                                    |
-| `src/app/core`     | Theme, colors, icons and formatting                                                |
+| Folder             | Content                                                                                              |
+| ------------------ | ---------------------------------------------------------------------------------------------------- |
+| `public/data`      | The historical data                                                                                  |
+| `src/app/domain`   | The calculations: plain TypeScript, without any dependency on Angular                                |
+| `src/app/data`     | Loads the historical data                                                                            |
+| `src/app/scenario` | A scenario (a plan with its outcome), the list of scenarios, and their comparison: tables and charts |
+| `src/app/charts`   | Reusable wrapper around [ECharts](https://echarts.apache.org), with a table view                     |
+| `src/app/pages`    | The pages: simulator, insights and how it works                                                      |
+| `src/app/core`     | Theme, colors, icons and formatting                                                                  |
 
 `src/app/data/market-data.ts` combines the files into four data sets: with or without dividends, and
 with or without an adjustment for inflation. Every scenario chooses one of them.

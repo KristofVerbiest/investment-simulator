@@ -1,0 +1,71 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MarketData } from '../data/market-data';
+import { Sample } from '../domain/sample';
+import { PlanSummary } from './plan-summary';
+import { Scenario, ScenarioSettings } from './scenario';
+
+/** The price doubles every year, except in the last month. */
+const createMarketData = (length: number, lastValue?: number) => {
+  const monthlySamples: Sample[] = Array.from({ length }, (_, month) => ({
+    date: Date.UTC(2000, month, 1),
+    value: month === length - 1 && lastValue ? lastValue : 100 * 2 ** (month / 12),
+  }));
+  return { dataSet: () => ({ monthlySamples }) } as unknown as MarketData;
+};
+
+const createScenario = (
+  settings: Partial<ScenarioSettings> = {},
+  marketData = createMarketData(16, 50),
+) =>
+  new Scenario(
+    {
+      withDividends: true,
+      afterInflation: false,
+      startSavings: 1000,
+      monthlySavings: 0,
+      horizonYears: 1,
+      ...settings,
+    },
+    0,
+    marketData,
+  );
+
+describe('PlanSummary', () => {
+  let fixture: ComponentFixture<PlanSummary>;
+
+  const rowsFor = async (...scenarios: Scenario[]) => {
+    fixture.componentRef.setInput('scenarios', scenarios);
+    await fixture.whenStable();
+    return [...(fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr')].map(
+      ({ children }) => [...children].map(({ textContent }) => textContent?.trim()),
+    );
+  };
+
+  beforeEach(() => (fixture = TestBed.createComponent(PlanSummary)));
+
+  it('shows the investment, the median, the worst result and the chance of a loss', async () => {
+    // 1 of the 4 periods ends in the last month: 50 / (100 * 2^(3/12)).
+    expect(await rowsFor(createScenario())).toEqual([
+      ['Lump sum of $1,000, 1 year', '$1,000', '$2,000', '$420', '25.0%'],
+    ]);
+  });
+
+  it('adds a row for every scenario, and keeps the other names', async () => {
+    const rows = await rowsFor(createScenario(), createScenario({ startSavings: 500 }));
+    expect(rows.map(([name]) => name)).toEqual([
+      'Lump sum of $1,000, 1 year',
+      'Lump sum of $500, 1 year',
+    ]);
+  });
+
+  it('shows the total of monthly savings', async () => {
+    const [[name, invested]] = await rowsFor(createScenario({ monthlySavings: 50 }));
+    expect(name).toBe('$1,000 + $50 a month, 1 year');
+    expect(invested).toBe('$1,600');
+  });
+
+  it('mentions the choices for dividends and inflation', async () => {
+    const [[name]] = await rowsFor(createScenario({ withDividends: false, afterInflation: true }));
+    expect(name).toBe('Lump sum of $1,000, 1 year, without dividends, after inflation');
+  });
+});

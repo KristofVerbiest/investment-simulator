@@ -1,7 +1,7 @@
 import { computed, signal } from '@angular/core';
 import { formatMoney, formatYears } from '../core/format';
 import { DataOptions, MarketData } from '../data/market-data';
-import { InvestmentPlan, simulate, SimulationRun } from '../domain/simulation';
+import { InvestmentPlan, simulate, SimulationRun, totalInvestment } from '../domain/simulation';
 import { HistogramBin, percentHistogram, summarize, Summary } from '../domain/statistics';
 
 export interface ScenarioSettings extends InvestmentPlan, DataOptions {}
@@ -24,6 +24,11 @@ export class Scenario {
   /** Unique, unlike the title. */
   readonly id = `scenario-${nextId++}`;
   readonly settings;
+  /**
+   * Whether the plan is being edited and isn't valid at the moment. The outcome is still the one of
+   * the last valid settings.
+   */
+  readonly isOutdated = signal(false);
 
   constructor(
     settings: ScenarioSettings,
@@ -35,16 +40,10 @@ export class Scenario {
   }
 
   readonly title = computed(() => {
-    const { startSavings, monthlySavings, horizonYears, withDividends, afterInflation } =
-      this.settings();
-    const amount =
-      monthlySavings === 0
-        ? `Lump sum of ${formatMoney(startSavings)}`
-        : startSavings > 0
-          ? `${formatMoney(startSavings)} + ${formatMoney(monthlySavings)} a month`
-          : `${formatMoney(monthlySavings)} a month`;
+    const settings = this.settings();
+    const { horizonYears, withDividends, afterInflation } = settings;
     return [
-      amount,
+      describeAmount(settings),
       formatYears(horizonYears),
       ...(withDividends ? ['with dividends'] : []),
       ...(afterInflation ? ['after inflation'] : []),
@@ -71,6 +70,24 @@ export class Scenario {
   });
 }
 
+export function describeAmount({ startSavings, monthlySavings }: InvestmentPlan): string {
+  if (monthlySavings === 0) return `Lump sum of ${formatMoney(startSavings)}`;
+  const monthly = `${formatMoney(monthlySavings)} a month`;
+  return startSavings > 0 ? `${formatMoney(startSavings)} + ${monthly}` : monthly;
+}
+
+/**
+ * Whether the scenarios invest another part of their money at the start. The return ignores the money
+ * that is still waiting to be invested, so it isn't a fair comparison between these scenarios.
+ */
+export function haveDifferentTiming(scenarios: readonly Scenario[]): boolean {
+  const shares = scenarios.map((scenario) => {
+    const settings = scenario.settings();
+    return settings.startSavings / totalInvestment(settings);
+  });
+  return shares.some((share) => Math.abs(share - shares[0]) > 1e-9);
+}
+
 /**
  * Whether two scenarios have the same return in every period. That doesn't require the same
  * settings: the return of a lump sum doesn't depend on the amount, for example.
@@ -89,6 +106,17 @@ export function haveSameReturns(a: Scenario, b: Scenario): boolean {
 export interface ReturnRange {
   readonly min: number;
   readonly max: number;
+}
+
+/** The share (0-1) of the most common return in the histograms of all scenarios. */
+export function highestShare(scenarios: readonly Scenario[]): number {
+  return Math.max(
+    0,
+    ...scenarios.flatMap((scenario) => {
+      const outcome = scenario.outcome();
+      return outcome?.histogram.map(({ count }) => count / outcome.returns.length) ?? [];
+    }),
+  );
 }
 
 /** The range of returns that covers all scenarios, so that their histograms can be compared. */

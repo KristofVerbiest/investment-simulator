@@ -1,55 +1,81 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { ChartFigure, FigureTable } from '../charts/chart-figure';
-import { axisStyle, tooltipContent, tooltipStyle } from '../charts/chart-options';
+import { axisStyle, axisTicks, tooltipContent, tooltipStyle } from '../charts/chart-options';
 import { EChartsOption } from '../charts/echarts';
 import { formatCompactMoney, formatMoney, formatYears } from '../core/format';
 import { Theme } from '../core/theme';
-import { balancePercentiles } from '../domain/simulation';
+import { balancePercentiles, SimulationRun } from '../domain/simulation';
 import { Scenario } from './scenario';
+import { nameScenarios } from './scenario-names';
+import { ScenarioPicker } from './scenario-picker';
 
 const PERCENTILES = [10, 20, 30, 40, 50, 60, 70, 80, 90];
 /** Opacity of the areas between the percentiles: the closer to the median, the darker. */
 const BAND_OPACITIES = [0.12, 0.2, 0.3, 0.42, 0.42, 0.3, 0.2, 0.12];
-const TOOLTIP_PERCENTILES = [90, 70, 50, 30, 10];
 const LABELS = new Map([
   [10, '10th percentile'],
   [50, 'Median'],
   [90, '90th percentile'],
 ]);
 
-/** How the portfolio balance evolves during the investment, from the bad to the good periods. */
+const [LOWEST, MEDIAN, HIGHEST] = [10, 50, 90].map((percentile) => PERCENTILES.indexOf(percentile));
+
+/**
+ * How the portfolio balance evolves during the investment. Shows the median of every scenario, but
+ * the spread between the bad and the good periods of at most one: several areas would be unreadable.
+ */
 @Component({
   selector: 'app-balance-chart',
-  imports: [ChartFigure],
-  template: `
-    <app-chart-figure
-      heading="How does the balance grow over time?"
-      [option]="option()"
-      [table]="table"
-      [height]="280"
-    >
-      The colored area covers the middle 80% of the simulations; the line in the center is the
-      median.
-    </app-chart-figure>
-  `,
+  imports: [ChartFigure, ScenarioPicker],
+  templateUrl: './balance-chart.html',
+  styleUrl: './balance-chart.scss',
 })
 export class BalanceChart {
-  readonly scenario = input.required<Scenario>();
+  readonly scenarios = input.required<readonly Scenario[]>();
 
   private readonly theme = inject(Theme);
-  /** For every percentile, the balance by number of elapsed months. */
-  private readonly balances = computed(() =>
-    balancePercentiles(this.scenario().outcome()?.runs ?? [], PERCENTILES),
-  );
+  /** The calculation is slow, and usually only one of the scenarios changes. */
+  private readonly cache = new WeakMap<readonly SimulationRun[], Float64Array[]>();
+
+  protected readonly items = computed(() => {
+    const names = nameScenarios(this.scenarios());
+    return this.scenarios().flatMap((scenario) => {
+      const runs = scenario.outcome()?.runs;
+      if (!runs) return [];
+      return [
+        {
+          scenario,
+          name: names.get(scenario) ?? '',
+          color: this.theme.chartPalette().series[scenario.colorSlot],
+          /** For every percentile, the balance by number of elapsed months. */
+          balances: this.percentilesOf(runs),
+        },
+      ];
+    });
+  });
+
+  /** The scenario whose spread the user wants to see. */
+  protected readonly chosen = signal<Scenario | undefined>(undefined);
+  /** A single scenario always shows its spread. */
+  protected readonly selected = computed(() => {
+    const items = this.items();
+    return items.length === 1 ? items[0] : items.find(({ scenario }) => scenario === this.chosen());
+  });
 
   protected readonly option = computed<EChartsOption>(() => {
     const palette = this.theme.chartPalette();
-    const color = palette.series[this.scenario().colorSlot];
-    const balances = this.balances();
-    const months = Array.from(balances[0], (_, month) => month);
+    const items = this.items();
+    const selected = this.selected();
+    if (items.length === 0) return {};
+
+    // The longest one comes first, because the tooltip looks up the month in the first line.
+    const byLength = [...items].sort((a, b) => b.balances[0].length - a.balances[0].length);
+    const months = Array.from(byLength[0].balances[0], (_, month) => month);
     const years = (months.length - 1) / 12;
     const monthsPerLabel = 12 * (years <= 10 ? 1 : years <= 20 ? 2 : 5);
-    const highest = Math.max(...balances[balances.length - 1]);
+    // The scale covers the spread of every scenario, so that it doesn't change with the selection.
+    const ticks = axisTicks(items.map((item) => Math.max(...item.balances[HIGHEST])));
+    const highest = ticks[ticks.length - 1];
     const formatAxis = highest >= 10_000 ? formatCompactMoney : formatMoney;
 
     return {
@@ -61,11 +87,14 @@ export class BalanceChart {
           const month = (Array.isArray(params) ? params[0] : params).dataIndex;
           return tooltipContent(
             `After ${describeDuration(month)}`,
-            TOOLTIP_PERCENTILES.map((percentile) => ({
-              color,
-              label: LABELS.get(percentile) ?? `${percentile}th percentile`,
-              value: formatMoney(balances[PERCENTILES.indexOf(percentile)][month]),
-            })),
+            items
+              // The others have already ended.
+              .filter((item) => month < item.balances[MEDIAN].length)
+              .map((item) => ({
+                color: item.color,
+                label: items.length === 1 ? 'Median' : item.name,
+                value: formatMoney(item.balances[MEDIAN][month]),
+              })),
           );
         },
       },
@@ -87,48 +116,101 @@ export class BalanceChart {
       yAxis: {
         ...axisStyle(palette),
         type: 'value',
+        max: highest,
+        interval: ticks[1],
         axisLabel: { ...axisStyle(palette).axisLabel, formatter: formatAxis },
       },
       series: [
-        // The areas are stacked on top of the lowest percentile, which itself is invisible.
-        ...PERCENTILES.map((_, index) => ({
-          type: 'line' as const,
-          stack: 'percentiles',
-          silent: true,
-          symbol: 'none',
-          color,
-          lineStyle: { opacity: 0 },
-          areaStyle: { opacity: index === 0 ? 0 : BAND_OPACITIES[index - 1] },
-          data: Array.from(balances[index], (balance, month) =>
-            index === 0 ? balance : balance - balances[index - 1][month],
-          ),
-        })),
-        ...[...LABELS].map(([percentile, label]) => ({
+        ...byLength.map((item) => ({
           type: 'line' as const,
           symbol: 'none',
-          color,
-          lineStyle: { width: 2, opacity: percentile === 50 ? 1 : 0 },
-          endLabel: { show: true, formatter: label, color: palette.mutedInk, fontSize: 12 },
-          data: Array.from(balances[PERCENTILES.indexOf(percentile)]),
+          color: item.color,
+          lineStyle: { width: 2 },
+          z: item === selected ? 4 : 3,
+          data: Array.from(item.balances[MEDIAN]),
         })),
+        // Halfway the chart, the labels would be on top of the lines of the longer scenarios.
+        ...(selected
+          ? spreadSeries(selected, selected.balances[0].length === months.length, palette.mutedInk)
+          : []),
       ],
     };
   });
 
   protected readonly table = computed<FigureTable>(() => {
-    const balances = this.balances();
-    const years = Array.from({ length: (balances[0].length - 1) / 12 + 1 }, (_, year) => year);
+    const items = this.items();
+    const columns =
+      items.length === 1
+        ? PERCENTILES.map((percentile, index) => ({
+            label: LABELS.get(percentile) ?? `${percentile}th`,
+            balances: items[0].balances[index],
+          }))
+        : items.flatMap(({ scenario, name, balances }) => [
+            { label: `${name}: median`, balances: balances[MEDIAN] },
+            ...(scenario === this.selected()?.scenario
+              ? [
+                  { label: '10th percentile', balances: balances[LOWEST] },
+                  { label: '90th percentile', balances: balances[HIGHEST] },
+                ]
+              : []),
+          ]);
+    const months = Math.max(0, ...columns.map(({ balances }) => balances.length));
     return {
-      columns: [
-        'Years',
-        ...PERCENTILES.map((percentile) => LABELS.get(percentile) ?? `${percentile}th`),
-      ],
-      rows: years.map((year) => [
+      columns: ['Years', ...columns.map(({ label }) => label)],
+      rows: Array.from({ length: Math.ceil(months / 12) }, (_, year) => [
         String(year),
-        ...balances.map((balance) => formatMoney(balance[year * 12])),
+        ...columns.map(({ balances }) =>
+          year * 12 < balances.length ? formatMoney(balances[year * 12]) : '–',
+        ),
       ]),
     };
   });
+
+  /** Shows the spread of the scenario, or hides it if it's already shown. */
+  protected toggle(scenario: Scenario): void {
+    this.chosen.update((chosen) => (chosen === scenario ? undefined : scenario));
+  }
+
+  private percentilesOf(runs: readonly SimulationRun[]): Float64Array[] {
+    let balances = this.cache.get(runs);
+    if (!balances) {
+      balances = balancePercentiles(runs, PERCENTILES);
+      this.cache.set(runs, balances);
+    }
+    return balances;
+  }
+}
+
+/** The areas between the percentiles, and their labels. */
+function spreadSeries(
+  { color, balances }: { color: string; balances: readonly Float64Array[] },
+  hasLabels: boolean,
+  labelColor: string,
+) {
+  const hiddenLine = {
+    type: 'line' as const,
+    silent: true,
+    symbol: 'none',
+    color,
+    lineStyle: { opacity: 0 },
+  };
+  return [
+    // The areas are stacked on top of the lowest percentile, which itself is invisible.
+    ...PERCENTILES.map((_, index) => ({
+      ...hiddenLine,
+      stack: 'percentiles',
+      areaStyle: { opacity: index === 0 ? 0 : BAND_OPACITIES[index - 1] },
+      data: Array.from(balances[index], (balance, month) =>
+        index === 0 ? balance : balance - balances[index - 1][month],
+      ),
+    })),
+    // Invisible lines, that only hold the labels.
+    ...[...LABELS].map(([percentile, label]) => ({
+      ...hiddenLine,
+      endLabel: { show: hasLabels, formatter: label, color: labelColor, fontSize: 12 },
+      data: Array.from(balances[PERCENTILES.indexOf(percentile)]),
+    })),
+  ];
 }
 
 function describeDuration(months: number): string {

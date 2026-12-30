@@ -1,0 +1,102 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 10px 8px;
+  text-align: right;
+}
+
+tr {
+  border-bottom: 1px solid var(--app-border);
+}
+
+tbody tr {
+  transition: opacity 0.2s;
+
+  &.outdated {
+    opacity: 0.4;
+  }
+}
+
+tbody tr:last-child {
+  border-bottom: 0;
+}
+
+thead th {
+  color: var(--app-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  vertical-align: bottom;
+}
+
+.name {
+  padding-left: 0;
+  text-align: left;
+
+  div {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+}
+
+tbody .name {
+  font-weight: 500;
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.median {
+  font-weight: 600;
+}
+
+// On a phone: the numbers below the name.
+@media (width < 720px) {
+  table,
+  thead,
+  tbody {
+    display: block;
+  }
+
+  tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 5fr)) minmax(0, 4fr);
+    gap: 4px 8px;
+    padding: 10px 0;
+    font-size: 0.875rem;
+  }
+
+  th,
+  td {
+    padding: 0;
+    text-align: left;
+  }
+
+  thead th {
+    align-self: end;
+    font-size: 0.8125rem;
+  }
+
+  thead .name {
+    display: none;
+  }
+
+  tbody .name {
+    grid-column: 1 / -1;
+    font-size: 1rem;
+  }
+}

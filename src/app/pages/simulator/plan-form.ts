@@ -1,10 +1,22 @@
-import { Component, computed, effect, input, linkedSignal, untracked } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  untracked,
+} from '@angular/core';
 import { form, FormField, max, min, required, SchemaPath, validate } from '@angular/forms/signals';
+import { MatIconButton } from '@angular/material/button';
 import { MatCheckbox } from '@angular/material/checkbox';
-import { MatError, MatFormField, MatLabel, MatPrefix } from '@angular/material/form-field';
+import { MatError, MatFormField, MatPrefix } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { formatNumber } from '../../core/format';
 import { parseAmount } from '../../core/parse';
+import { Theme } from '../../core/theme';
 import { Scenario } from '../../scenario/scenario';
 
 export const MAX_HORIZON_YEARS = 40;
@@ -18,15 +30,34 @@ interface PlanFormModel {
   horizonYears: number | null;
 }
 
-/** Edits the settings of a scenario. Changes are applied immediately, as long as they are valid. */
+/** Edits the settings of a scenario, on one row. Changes are applied immediately, as long as they are valid. */
 @Component({
   selector: 'app-plan-form',
-  imports: [FormField, MatCheckbox, MatError, MatFormField, MatInput, MatLabel, MatPrefix],
+  imports: [
+    FormField,
+    MatCheckbox,
+    MatError,
+    MatFormField,
+    MatIcon,
+    MatIconButton,
+    MatInput,
+    MatPrefix,
+  ],
   templateUrl: './plan-form.html',
   styleUrl: './plan-form.scss',
 })
 export class PlanForm {
   readonly scenario = input.required<Scenario>();
+  /** The position in the list, to tell the rows apart with a screen reader. */
+  readonly number = input.required<number>();
+  readonly canDuplicate = input(true);
+  readonly duplicated = output<void>();
+  readonly removed = output<void>();
+
+  private readonly theme = inject(Theme);
+  protected readonly color = computed(
+    () => this.theme.chartPalette().series[this.scenario().colorSlot],
+  );
 
   private readonly model = linkedSignal<PlanFormModel>(() => {
     const scenario = this.scenario();
@@ -65,6 +96,7 @@ export class PlanForm {
   readonly isValid = computed(() => this.planForm().valid());
 
   constructor() {
+    effect(() => this.scenario().isOutdated.set(!this.isValid()));
     effect(() => {
       const { withDividends, afterInflation, startSavings, monthlySavings, horizonYears } =
         this.model();

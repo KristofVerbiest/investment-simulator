@@ -1,0 +1,46 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.tab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+// The minimum is the height of the tab "By date": if the page became shorter, it would jump when
+// the user opens another tab.
+.tab {
+  box-sizing: border-box;
+  align-content: start;
+  min-height: 422px;
+  padding-top: 20px;
+}
+
+app-histogram-chart {
+  transition: opacity 0.2s;
+
+  &.outdated {
+    opacity: 0.4;
+  }
+}
+
+.notice {
+  margin: 0;
+  padding: 12px 16px;
+  border-left: 3px solid var(--mat-sys-primary);
+  border-radius: 4px;
+  background: var(--app-highlight);
+  font-size: 0.875rem;
+
+  button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--mat-sys-primary);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+}

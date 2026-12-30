@@ -10,14 +10,14 @@
   <h2>Run a simulation</h2>
   <ol>
     <li>
-      In the <a routerLink="/">simulator</a>, fill in the <strong>start savings</strong> and the
-      <strong>monthly savings</strong>. Without monthly savings, you invest a lump sum: you invest
-      once and wait. With monthly savings, you add money every month, also known as dollar cost
-      averaging. You can also combine both.
+      In the <a routerLink="/">simulator</a>, choose <strong>Start a simulation</strong> and fill in
+      the <strong>start savings</strong> and the <strong>monthly savings</strong>. Without monthly
+      savings, you invest a lump sum: you invest once and wait. With monthly savings, you add money
+      every month, also known as dollar cost averaging. You can also combine both.
     </li>
     <li>
-      Fill in the <strong>investment horizon</strong>: the number of years before the result is
-      evaluated. The results are updated while you type.
+      Fill in the <strong>horizon</strong>: the number of years before the result is evaluated. The
+      results are updated while you type.
     </li>
     <li>
       Choose what the results include. <strong>Reinvest dividends</strong> uses the dividends to buy
@@ -25,12 +25,13 @@
       really worth, in dollars with a constant purchasing power.
     </li>
     <li>
-      Add more simulations to compare different plans with each other. A new simulation starts as a
-      copy of the last one, so you only have to fill in what's different.
+      Choose <strong>Add another simulation</strong> to compare several plans with each other. A new
+      plan starts as a copy of the last one, so you only have to fill in what's different. You can
+      also duplicate any other plan.
     </li>
   </ol>
 
-  <h2>Read the results</h2>
+  <h2>Understand the numbers</h2>
   <ul>
     <li>
       The <strong>final balance</strong> is the value of the portfolio at the end of the investment
@@ -39,36 +40,53 @@
     <li>
       The <strong>annualized return</strong> is the interest rate that a savings account would need
       to give the same result with the same deposits. You can use it to compare plans with different
-      amounts or horizons.
+      amounts or horizons. Be careful when one plan invests more gradually than another: the return
+      ignores the money that is still waiting to be invested. Compare the final balances instead.
     </li>
     <li>
-      The <strong>probability</strong> tells how many simulations did at least that well. With a
-      probability of 50%, half of the simulations were better. A result with a probability of 90%
-      was almost always achieved; one with a probability of 5% was exceptional.
+      The <strong>median</strong> is the result in the middle: half of the simulations were better,
+      and half were worse.
+    </li>
+  </ul>
+
+  <h2>Compare the results</h2>
+  <p>
+    The table shows the main results of every plan. Every tab below it answers a different question,
+    for all your plans together.
+  </p>
+  <ul>
+    <li>
+      <strong>Growth over time</strong>: how does the balance evolve from the start to the end of
+      the investment? The lines are the medians. Click a plan to see all percentiles: the colored
+      area shows its good and bad periods. Click it again to hide them.
+    </li>
+    <li>
+      <strong>Final balance</strong>: how much money can you expect, and how often did each amount
+      occur?
+    </li>
+    <li>
+      <strong>Returns</strong>: which return can you expect, and how often did each one occur?
+    </li>
+    <li>
+      <strong>By date</strong>: which periods were good, and which were bad? The dates are the end
+      of each period. Use the slider to zoom in.
     </li>
   </ul>
   <p>
-    You can change each of these three numbers and the other two are calculated. For example, fill
-    in a return of 5% to see how often that was achieved.
+    The <strong>bars in the tables</strong> show what you can expect. Half of the results are within
+    the thick bar. The thin line leaves out the best 10% and the worst 10%. The vertical mark is the
+    median. Point at a bar to see your chance of at least a certain result. A short bar means that
+    the result depended less on the starting date. The worst result is often far to the left of the
+    thin line.
   </p>
-
-  <h2>Explore the charts</h2>
-  <ul>
-    <li>
-      <strong>Returns</strong> shows how often each annualized return occurred. Click in the chart
-      to move the line and see how many simulations did better or worse. The line is the same for
-      all simulations.
-    </li>
-    <li>
-      <strong>Balance over time</strong> shows how the balance evolves from the start to the end of
-      the investment, for good and bad periods.
-    </li>
-    <li>
-      <strong>How the return depends on the timing</strong> shows which periods were good and which
-      were bad. Use the slider to zoom in.
-    </li>
-    <li>Every chart can also be shown as a table.</li>
-  </ul>
+  <p>
+    Do you have a <strong>goal</strong>? Fill in the amount that you want in the tab
+    <strong>Final balance</strong>, or the return that you want in the tab <strong>Returns</strong>.
+    The last column then shows the chance to reach your goal: the share of the simulations that did
+    at least that well. Your goal is also the line in the histogram: click in the histogram to move
+    it. The histogram shows one plan at a time; click a plan above it to see another one.
+  </p>
+  <p>Every chart can also be shown as a table.</p>
 
   <h2>The data</h2>
   <p>

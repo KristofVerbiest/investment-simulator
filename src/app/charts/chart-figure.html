@@ -1,7 +1,9 @@
 <figure>
   <figcaption>
     <div class="text">
-      <h3>{{ heading() }}</h3>
+      @if (showHeading()) {
+        <h3>{{ heading() }}</h3>
+      }
       <p><ng-content /></p>
     </div>
     <div class="actions">
@@ -18,6 +20,8 @@
       </button>
     </div>
   </figcaption>
+
+  <ng-content select="[figureLegend]" />
 
   @if (isTableShown()) {
     <!-- Focusable, so that it can be scrolled with the keyboard. -->

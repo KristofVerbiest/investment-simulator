@@ -38,7 +38,7 @@
       heading="Returns of a one-year investment, with dividends"
       [scenario]="oneYear"
       [range]="horizonRange()"
-      [showHint]="false"
+      hint=""
     />
     <app-returns-chart
       heading="One-year returns over time, with dividends"
@@ -78,7 +78,7 @@
         [scenario]="scenario"
         [range]="horizonRange()"
         [height]="160"
-        [showHint]="false"
+        hint=""
       />
     }
     <app-returns-chart
@@ -153,7 +153,7 @@
         [scenario]="scenario"
         [range]="timingRange()"
         [height]="200"
-        [showHint]="false"
+        hint=""
       />
     }
   </section>

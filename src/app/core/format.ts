@@ -29,6 +29,12 @@ export const formatPercent = (fraction: number, decimals = 1) => {
   return `${Number(text) === 0 ? text.replace('-', '') : text}%`;
 };
 
+/** 0.05 → 5%, 0.0525 → 5.25% */
+export const formatShortPercent = (fraction: number) => {
+  // Adding 0 turns -0 into 0.
+  return `${formatNumber(Number((fraction * 100).toFixed(2)) + 0, 2)}%`;
+};
+
 /** Jan 1950 */
 export const formatMonth = (date: number) => month.format(date);
 

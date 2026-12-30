@@ -1,14 +1,111 @@
-form {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 4px 16px;
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+
+  @include mat.form-field-overrides(
+    (
+      container-height: 40px,
+      container-vertical-padding: 8px,
+    )
+  );
 }
 
-.options {
-  display: flex;
-  flex-wrap: wrap;
-  grid-column: 1 / -1;
+form {
+  display: grid;
+  // Defined by the list, to line up the fields with the labels above the columns.
+  grid-template-columns: var(--plan-columns);
   column-gap: 16px;
+  align-items: start;
+}
+
+.dot {
+  width: 14px;
+  height: 14px;
+  margin-top: 13px;
+  border-radius: 50%;
+}
+
+mat-form-field {
+  width: 100%;
+  // The default minimum is too wide for two fields next to each other on a phone.
+  min-width: 0;
+}
+
+// Centers the boxes and buttons next to the fields, which are 40px high.
+mat-checkbox,
+.actions {
+  margin-top: 4px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+// The labels are above the columns, but the fields still need their own for screen readers.
+@media (width >= 900px) {
+  label,
+  .label {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+// On a phone or a small tablet, every plan is a small block.
+@media (width < 900px) {
+  form {
+    grid-template:
+      'dot start monthly' auto
+      '. horizon actions' auto
+      '. dividends dividends' auto
+      '. inflation inflation' auto / 14px minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px 12px;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--app-muted);
+    font-size: 0.875rem;
+  }
+
+  .dot {
+    grid-area: dot;
+    margin-top: 36px;
+  }
+
+  .start {
+    grid-area: start;
+  }
+
+  .monthly {
+    grid-area: monthly;
+  }
+
+  .horizon {
+    grid-area: horizon;
+  }
+
+  .actions {
+    grid-area: actions;
+    margin-top: 27px;
+  }
+
   // Lines up the boxes with the fields: the touch target is larger than the box.
-  margin: -8px 0 8px -7px;
+  mat-checkbox {
+    margin: -4px 0 -4px -7px;
+  }
+
+  .dividends {
+    grid-area: dividends;
+  }
+
+  .inflation {
+    grid-area: inflation;
+  }
 }

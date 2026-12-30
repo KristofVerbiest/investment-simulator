@@ -1,0 +1,29 @@
+<!-- The fields have their own labels for screen readers. -->
+<div class="labels" aria-hidden="true">
+  <span></span>
+  <span>Start savings</span>
+  <span>Monthly savings</span>
+  <span>Horizon (years)</span>
+  <span>Reinvest dividends</span>
+  <span>Adjust for inflation</span>
+</div>
+
+@for (scenario of store.scenarios(); track scenario) {
+  <app-plan-form
+    [scenario]="scenario"
+    [number]="$index + 1"
+    [canDuplicate]="store.freeSlots() > 0"
+    (duplicated)="store.duplicate(scenario)"
+    (removed)="store.remove(scenario)"
+  />
+}
+
+<div class="add">
+  <button matButton="tonal" [disabled]="store.freeSlots() === 0" (click)="store.add()">
+    <mat-icon svgIcon="add" />
+    Add another simulation
+  </button>
+  @if (store.freeSlots() === 0) {
+    <span>Remove a simulation to add another one.</span>
+  }
+</div>

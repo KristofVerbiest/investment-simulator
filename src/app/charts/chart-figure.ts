@@ -11,7 +11,8 @@ export interface FigureTable {
 
 /**
  * A chart with a heading and a description, that can also be shown as a table. The description is
- * passed as content; extra buttons can be added with the `figureActions` attribute.
+ * passed as content; extra buttons can be added with the `figureActions` attribute, and a legend above
+ * the chart with the `figureLegend` attribute.
  */
 @Component({
   selector: 'app-chart-figure',
@@ -21,6 +22,8 @@ export interface FigureTable {
 })
 export class ChartFigure {
   readonly heading = input.required<string>();
+  /** Without a visible heading, it still describes the chart to people who can't see it. */
+  readonly showHeading = input(true);
   readonly option = input.required<EChartsOption>();
   /** Passed as a signal, because it's only needed when the user asks for the table. */
   readonly table = input.required<Signal<FigureTable>>();

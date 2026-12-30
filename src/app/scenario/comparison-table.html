@@ -1,0 +1,84 @@
+<app-goal-input [kind]="show()" [goal]="goal()" />
+
+<!-- The roles are repeated, because browsers drop them when the layout changes on a phone. -->
+<table
+  role="table"
+  [attr.aria-label]="measure().label"
+  [class.wide-bars]="measure().columns.length === 0"
+>
+  <thead role="rowgroup">
+    <tr role="row">
+      <th role="columnheader" scope="col" class="name">Simulation</th>
+      <th role="columnheader" scope="col" class="range">
+        {{ measure().axisLabel }}
+        <div class="axis" aria-hidden="true">
+          @for (tick of ticks(); track tick.value) {
+            <span [style.left.%]="tick.position">{{ tick.label }}</span>
+          }
+        </div>
+      </th>
+      @for (column of measure().columns; track column) {
+        <th role="columnheader" scope="col">{{ column }}</th>
+      }
+      <th role="columnheader" scope="col">Chance to reach my goal</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    @for (row of rows(); track row.id) {
+      <tr role="row" [class.outdated]="row.isOutdated">
+        <th role="rowheader" scope="row" class="name">
+          <div>
+            <span class="dot" [style.background-color]="row.color"></span>
+            {{ row.name }}
+          </div>
+        </th>
+        <td role="cell" class="range">
+          <div class="plot" role="img" [attr.aria-label]="row.description">
+            @for (tick of ticks(); track tick.value) {
+              <span
+                class="grid"
+                [class.zero]="tick.value === 0"
+                [style.left.%]="tick.position"
+              ></span>
+            }
+            <span
+              class="line"
+              [style.background-color]="row.color"
+              [style.left.%]="row.line.left"
+              [style.width.%]="row.line.width"
+            ></span>
+            <span
+              class="bar"
+              [style.background-color]="row.color"
+              [style.left.%]="row.bar.left"
+              [style.width.%]="row.bar.width"
+            ></span>
+            <span class="median" [style.left.%]="row.medianPosition"></span>
+            <!-- Shifted to the left by the same part of its own width, so that it always fits. -->
+            <div
+              class="tooltip"
+              [style.left.%]="row.medianPosition"
+              [style.transform]="'translateX(-' + row.medianPosition + '%)'"
+            >
+              <div class="title">{{ row.name }}</div>
+              <div>Chance of at least</div>
+              @for (item of row.chances; track item.chance) {
+                <div class="chance">
+                  {{ item.chance }} <strong>{{ item.value }}</strong>
+                </div>
+              }
+            </div>
+          </div>
+        </td>
+        @for (figure of row.figures; track $index) {
+          <td role="cell">{{ figure }}</td>
+        }
+      </tr>
+    }
+  </tbody>
+</table>
+
+<p>
+  Half of the results are within the thick bar. The thin line leaves out the best 10% and the worst
+  10%. The vertical mark is the median.
+</p>

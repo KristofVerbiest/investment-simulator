@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { firstSampleOfEachMonth, MS_PER_DAY, parseSamples } from './sample';
-import { balancePercentiles, simulate } from './simulation';
+import {
+  balancePercentiles,
+  chanceOfMore,
+  simulate,
+  SimulationRun,
+  totalInvestment,
+} from './simulation';
 
 const samples = parseSamples(
   'date,value\n' +
@@ -60,6 +66,26 @@ describe('simulate', () => {
       }
     },
   );
+});
+
+describe('totalInvestment', () => {
+  it('adds the monthly savings to the start savings', () => {
+    expect(totalInvestment({ startSavings: 500, monthlySavings: 10, horizonYears: 2 })).toBe(740);
+  });
+});
+
+describe('chanceOfMore', () => {
+  const runsWith = (...endValues: number[]) =>
+    endValues.map((endValue) => ({ endValue }) as SimulationRun);
+
+  it('compares the runs that started in the same month', () => {
+    expect(chanceOfMore(runsWith(1, 5, 3, 9), runsWith(2, 4, 3, 1))).toBe(0.5);
+    expect(chanceOfMore(runsWith(2, 4, 3, 1), runsWith(1, 5, 3, 9))).toBe(0.25);
+  });
+
+  it('ignores rounding errors', () => {
+    expect(chanceOfMore(runsWith(0.1 + 0.2), runsWith(0.3))).toBe(0);
+  });
 });
 
 describe('balancePercentiles', () => {

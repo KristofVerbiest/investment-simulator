@@ -1,0 +1,34 @@
+:host {
+  --plan-columns: 14px repeat(3, minmax(0, 1fr)) 124px 124px 80px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.labels {
+  display: grid;
+  grid-template-columns: var(--plan-columns);
+  column-gap: 16px;
+  color: var(--app-muted);
+  font-size: 0.875rem;
+}
+
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  color: var(--app-muted);
+}
+
+@media (width < 900px) {
+  .labels {
+    display: none;
+  }
+
+  app-plan-form {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--app-border);
+  }
+}

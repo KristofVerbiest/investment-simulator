@@ -1,19 +1,29 @@
-import { Component, inject } from '@angular/core';
+import { afterNextRender, Component, ElementRef, inject, Injector, viewChild } from '@angular/core';
 import { MatButton } from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
 import { DataStatus } from '../../data/data-status';
 import { MarketData } from '../../data/market-data';
-import { ReturnsChart } from '../../scenario/returns-chart';
+import { PlanSummary } from '../../scenario/plan-summary';
 import { ScenarioStore } from '../../scenario/scenario-store';
-import { ScenarioCard } from './scenario-card';
+import { PlanList } from './plan-list';
+import { ResultTabs } from './result-tabs';
 
 @Component({
   selector: 'app-simulator-page',
-  imports: [DataStatus, MatButton, MatIcon, ReturnsChart, ScenarioCard],
+  imports: [DataStatus, MatButton, PlanList, PlanSummary, ResultTabs],
   templateUrl: './simulator-page.html',
   styleUrl: './simulator-page.scss',
 })
 export class SimulatorPage {
   protected readonly marketData = inject(MarketData);
   protected readonly store = inject(ScenarioStore);
+  private readonly injector = inject(Injector);
+  private readonly plans = viewChild<ElementRef<HTMLElement>>('plans');
+
+  /** Continues with the keyboard at the plan, because the button that had the focus disappears. */
+  protected start(): void {
+    this.store.add();
+    afterNextRender(() => this.plans()?.nativeElement.focus({ preventScroll: true }), {
+      injector: this.injector,
+    });
+  }
 }

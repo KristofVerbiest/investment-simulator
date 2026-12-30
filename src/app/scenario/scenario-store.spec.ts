@@ -24,6 +24,13 @@ describe('ScenarioStore', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [{ provide: MarketData, useValue: marketData }] });
     store = TestBed.inject(ScenarioStore);
+    store.add();
+  });
+
+  it('is empty until the user adds a scenario', () => {
+    store.remove(store.scenarios()[0]);
+    expect(store.scenarios()).toEqual([]);
+    expect(store.returnRange()).toEqual({ min: 0, max: 0 });
   });
 
   it('starts with a lump sum of 10 years', () => {
@@ -42,6 +49,16 @@ describe('ScenarioStore', () => {
 
     second.settings.update((settings) => ({ ...settings, horizonYears: 8 }));
     expect(first.settings().horizonYears).toBe(5);
+  });
+
+  it('duplicates a scenario next to the original', () => {
+    store.add();
+    const [first, second] = store.scenarios();
+    first.settings.update((settings) => ({ ...settings, horizonYears: 5 }));
+    store.duplicate(first);
+    expect(store.scenarios().map(({ settings }) => settings().horizonYears)).toEqual([5, 5, 10]);
+    expect(store.scenarios()[2]).toBe(second);
+    expect(store.scenarios().map(({ colorSlot }) => colorSlot)).toEqual([0, 2, 1]);
   });
 
   it('adds the default scenario when there is nothing to copy', () => {

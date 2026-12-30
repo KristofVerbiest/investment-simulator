@@ -7,29 +7,16 @@
 </div>
 
 @if (marketData.dataSets()) {
-  @for (scenario of store.scenarios(); track scenario) {
-    <app-scenario-card
-      [scenario]="scenario"
-      [returnRange]="store.returnRange()"
-      [(returnThreshold)]="store.returnThreshold"
-      (removed)="store.remove(scenario)"
-    />
-  }
-
-  <div class="add">
-    <button matButton="filled" [disabled]="store.freeSlots() === 0" (click)="store.add()">
-      <mat-icon svgIcon="add" />
-      Add simulation
-    </button>
-    @if (store.freeSlots() === 0) {
-      <span>Remove a simulation to add another one.</span>
-    }
-  </div>
-
   @if (store.scenarios().length > 0) {
-    <section class="card">
-      <app-returns-chart [scenarios]="store.scenarios()" [height]="320" [showSlider]="true" />
+    <section #plans class="card" tabindex="-1" aria-label="Your simulations">
+      <app-plan-list />
     </section>
+    <section class="card results">
+      <app-plan-summary [scenarios]="store.scenarios()" />
+      <app-result-tabs />
+    </section>
+  } @else {
+    <button matButton="filled" class="start" (click)="start()">Start a simulation</button>
   }
 } @else {
   <app-data-status />

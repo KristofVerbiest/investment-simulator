@@ -1,5 +1,6 @@
 import { annualizedReturn, CashFlow } from './annualized-return';
 import { Sample } from './sample';
+import { percentile } from './statistics';
 
 /** How somebody invests. A lump sum investment is a plan without monthly savings. */
 export interface InvestmentPlan {
@@ -11,6 +12,11 @@ export interface InvestmentPlan {
    * spread evenly over the remaining months, so every deposit is higher than the previous one.
    */
   readonly waitingInterest?: number;
+}
+
+/** The sum of all deposits, without interest on money that is waiting to be invested. */
+export function totalInvestment(plan: InvestmentPlan): number {
+  return plan.startSavings + plan.monthlySavings * plan.horizonYears * 12;
 }
 
 /** What would have happened to a plan that started in one specific month. */
@@ -67,6 +73,23 @@ function simulateRun(
   };
 }
 
+/** Different ways to calculate the same balance lead to different rounding errors. */
+const ROUNDING_TOLERANCE = 1e-9;
+
+/**
+ * The part (0-1) of the starting months in which the first plan ended with more money than the
+ * other one. Both must have the same horizon, so that their runs cover the same periods.
+ */
+export function chanceOfMore(
+  runs: readonly SimulationRun[],
+  otherRuns: readonly SimulationRun[],
+): number {
+  const wins = runs.filter(
+    ({ endValue }, index) => endValue > otherRuns[index].endValue * (1 + ROUNDING_TOLERANCE),
+  );
+  return wins.length / runs.length;
+}
+
 /**
  * For each percentile (0-100), the balance that this percentage of the runs stayed below, by number
  * of elapsed months.
@@ -81,8 +104,8 @@ export function balancePercentiles(
   for (let month = 0; month < months; month++) {
     runs.forEach((run, index) => (balances[index] = run.balances[month]));
     balances.sort();
-    percentiles.forEach((percentile, index) => {
-      result[index][month] = balances[Math.floor((balances.length * percentile) / 100)];
+    percentiles.forEach((percentage, index) => {
+      result[index][month] = percentile(balances, percentage);
     });
   }
   return result;

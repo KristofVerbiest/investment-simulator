@@ -4,6 +4,9 @@ import { MS_PER_DAY, Sample } from '../domain/sample';
 /** Enough gridlines to have one every 10 years when the whole period is shown. */
 const TIME_GRIDLINE_COUNT = 16;
 
+/** The maximum for `axisTicks`. */
+const MAX_TICK_INTERVALS = 6;
+
 /** Building blocks that give all charts the same look. */
 export const axisStyle = ({ mutedInk, axis, grid }: ChartPalette) => ({
   axisLabel: { color: mutedInk, fontSize: 12, hideOverlap: true },
@@ -28,6 +31,25 @@ export const timeAxis = (palette: ChartPalette, samples: readonly Sample[]) => (
   minInterval: 31 * MS_PER_DAY,
   splitLine: { ...axisStyle(palette).splitLine, show: true },
 });
+
+/**
+ * Round, whole numbers at equal distances, that include 0 and cover all values. The distance is 1, 2
+ * or 5, or one of those numbers followed by zeros.
+ */
+export function axisTicks(values: readonly number[]): number[] {
+  const min = Math.min(0, ...values);
+  const max = Math.max(0, ...values);
+  for (let power = 1; ; power *= 10) {
+    for (const step of [power, 2 * power, 5 * power]) {
+      const first = Math.floor(min / step);
+      // At least one interval, also when all values are 0.
+      const last = Math.max(Math.ceil(max / step), first + 1);
+      if (last - first <= MAX_TICK_INTERVALS) {
+        return Array.from({ length: last - first + 1 }, (_, index) => (first + index) * step);
+      }
+    }
+  }
+}
 
 export const legendStyle = ({ mutedInk, axis }: ChartPalette) => ({
   type: 'scroll' as const,

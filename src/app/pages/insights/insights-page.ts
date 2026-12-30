@@ -4,7 +4,7 @@ import { formatMoney, formatPercent } from '../../core/format';
 import { DataStatus } from '../../data/data-status';
 import { MarketData } from '../../data/market-data';
 import { annualizedReturn } from '../../domain/annualized-return';
-import { simulate, SimulationRun } from '../../domain/simulation';
+import { chanceOfMore, simulate, SimulationRun } from '../../domain/simulation';
 import { shareAtLeast, summarize } from '../../domain/statistics';
 import { HistogramChart } from '../../scenario/histogram-chart';
 import { ReturnsChart } from '../../scenario/returns-chart';
@@ -101,17 +101,10 @@ export class InsightsPage {
     return `${balanceAt(0.1)} to ${balanceAt(0.9)}`;
   }
 
-  /**
-   * How often the scenario had a higher final balance than the other runs. Both must have the same
-   * horizon, so that their runs cover the same periods.
-   */
+  /** How often the scenario had a higher final balance than the other runs. */
   protected chanceOfMore(scenario: Scenario, otherRuns?: readonly SimulationRun[]): string {
     if (!otherRuns) return '';
-    return this.percentOf(
-      scenario,
-      ({ runs }) =>
-        runs.filter((run, index) => run.endValue > otherRuns[index].endValue).length / runs.length,
-    );
+    return this.percentOf(scenario, ({ runs }) => chanceOfMore(runs, otherRuns));
   }
 
   protected worst(scenario: Scenario): string {
