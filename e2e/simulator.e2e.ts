@@ -32,6 +32,38 @@ for (const colorScheme of ['light', 'dark'] as const) {
   });
 }
 
+test('shows the fields of a plan on one line when they fit', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Uses its own sizes');
+  await page.getByRole('button', { name: 'Add another plan' }).click();
+  const plan = page.getByRole('group', { name: 'Plan 1' });
+  await plan.getByRole('textbox', { name: 'Starting amount' }).fill('1000000');
+  await plan.getByRole('textbox', { name: 'Monthly amount' }).fill('-10000');
+  // Shows the notice about withdrawals.
+  await plan.getByRole('checkbox', { name: 'Adjust for inflation' }).uncheck();
+  for (const [width, lines] of [
+    [360, 2],
+    [559, 2],
+    [560, 1],
+    [899, 1],
+  ]) {
+    await page.setViewportSize({ width, height: 900 });
+    const boxes = await Promise.all(
+      [
+        plan.getByRole('textbox', { name: 'Starting amount' }),
+        plan.getByRole('textbox', { name: 'Monthly amount' }),
+        plan.getByRole('spinbutton', { name: 'Horizon (years)' }),
+      ].map(async (field) => (await field.boundingBox())!),
+    );
+    expect(new Set(boxes.map(({ y }) => Math.round(y))).size, `${width}px`).toBe(lines);
+    for (const box of boxes) expect(box.width).toBeLessThanOrEqual(140);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.locator('app-plan-list').screenshot({
+      path: `test-results/screenshots/plans-${width}.png`,
+      animations: 'disabled',
+    });
+  }
+});
+
 test('uses the full width of a phone', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Only for narrow screens');
   for (const name of ['Simulator', 'Insights', 'How it works']) {
@@ -188,12 +220,9 @@ test('builds up the page around a goal', async ({ page, isMobile }, { project })
   await expect(chance).toHaveCount(0);
 });
 
-test('leads from the goal to the plans and back', async ({ page }, { project }) => {
+test('leads from the goal to the plans', async ({ page }, { project }) => {
   const takeScreenshot = (name: string) =>
     page.screenshot({ path: `test-results/screenshots/loop-${name}-${project.name}.png` });
-  const seeChance = page.getByRole('button', { name: 'See my chance' });
-  const chance = page.getByRole('columnheader', { name: 'Chance to reach my goal' });
-  await expect(seeChance).toHaveCount(0);
   await page.getByRole('button', { name: 'Set a goal' }).click();
   await page.getByRole('button', { name: '$2,000' }).click();
   const addAnother = page
@@ -213,19 +242,9 @@ test('leads from the goal to the plans and back', async ({ page }, { project }) 
   // The value is selected, so typing replaces it.
   await page.keyboard.type('1500');
   await expect(amount).toHaveValue('1500');
-  await expect(seeChance).toBeInViewport();
   await takeScreenshot('new-plan');
 
-  await seeChance.click();
-  // The scrolling has to finish: the card isn't behind the header of the page.
-  await expect(chance).toBeInViewport();
-  await expect(async () => {
-    const card = (await page.getByRole('region', { name: 'Your goal' }).boundingBox())!;
-    const header = (await page.locator('header').first().boundingBox())!;
-    expect(card.y).toBeGreaterThanOrEqual(header.y + header.height);
-  }).toPass({ timeout: 5000 });
-  await expect(page.getByRole('region', { name: 'Your goal' })).toBeFocused();
-  await takeScreenshot('chance');
+  await expect(page.locator('app-comparison-table tbody tr')).toHaveCount(2);
 
   await page.getByRole('button', { name: 'Change my plans' }).click();
   await expect(page.getByRole('region', { name: 'Your plans' })).toBeFocused();

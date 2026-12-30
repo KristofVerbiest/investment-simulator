@@ -10,19 +10,13 @@
 @if (marketData.dataSets()) {
   @if (store.scenarios().length > 0) {
     <section #plans class="card" tabindex="-1" aria-label="Your plans">
-      <app-plan-list>
-        @if (store.goal()) {
-          <button matButton type="button" class="see-chance" (click)="showGoal()">
-            See my chance
-          </button>
-        }
-      </app-plan-list>
+      <app-plan-list />
     </section>
     <section class="card results">
       <app-plan-summary [scenarios]="store.scenarios()" />
       <app-balance-chart [scenarios]="store.scenarios()" />
     </section>
-    <section #goal class="card" tabindex="-1" aria-label="Your goal">
+    <section class="card" aria-label="Your goal">
       <app-goal-section (addPlan)="addPlan()" (changePlans)="showPlans()" />
     </section>
   } @else {

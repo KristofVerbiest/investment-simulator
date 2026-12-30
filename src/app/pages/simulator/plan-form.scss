@@ -1,5 +1,9 @@
 @use '@angular/material' as mat;
 
+// On a small screen. Wide enough for $1,000,000. Written out per column, because `grid-template` doesn't
+// allow `repeat()`.
+$field: minmax(0, 140px);
+
 :host {
   display: block;
 
@@ -72,11 +76,11 @@ mat-form-field {
 @media (width < 900px) {
   form {
     grid-template:
-      'dot start monthly' auto
-      '. horizon actions' auto
-      '. dividends dividends' auto
-      '. inflation inflation' auto
-      '. notice notice' auto / 14px minmax(0, 1fr) minmax(0, 1fr);
+      'dot start monthly .' auto
+      '. horizon actions actions' auto
+      '. dividends dividends dividends' auto
+      '. inflation inflation inflation' auto
+      '. notice notice notice' auto / 14px $field $field minmax(0, 1fr);
     gap: 8px 12px;
   }
 
@@ -137,5 +141,15 @@ mat-form-field {
 
   .inflation {
     grid-area: inflation;
+  }
+}
+
+// With enough room for all fields on one line.
+@media (560px <= width < 900px) {
+  form {
+    grid-template:
+      'dot start monthly horizon actions' auto
+      '. dividends dividends inflation inflation' auto
+      '. notice notice notice notice' auto / 14px $field $field $field minmax(80px, 1fr);
   }
 }
