@@ -83,6 +83,19 @@ describe('HistogramChart', () => {
     ]);
   });
 
+  it('can have the same axis as the histogram of a plan with higher balances', async () => {
+    fixture.componentRef.setInput('highestBalance', 18_000);
+    await show('balance', 1500);
+    const { option } = fixture.debugElement.query(By.directive(FakeChart))
+      .componentInstance as FakeChart;
+    expect((option() as { xAxis: { max: number } }).xAxis.max).toBe(20_000);
+    // The bars are $500 wide.
+    click(2040);
+    expect(fixture.componentInstance.threshold()).toBe(2000);
+    click(2300);
+    expect(fixture.componentInstance.threshold()).toBe(2500);
+  });
+
   it('can leave out the shares', async () => {
     fixture.componentRef.setInput('showShares', false);
     fixture.componentRef.setInput('hint', 'Click to change your goal.');

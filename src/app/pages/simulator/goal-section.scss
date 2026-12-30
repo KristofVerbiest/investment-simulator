@@ -21,6 +21,54 @@ p:not(.notice) {
   color: var(--app-muted);
 }
 
+// Clearly separate from the chances, and less important.
+.more {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--app-border);
+
+  h3 {
+    margin: 0;
+    color: var(--app-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  h4 {
+    display: inline;
+    font-size: 1rem;
+    font-weight: 400;
+  }
+}
+
+.next-step {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  justify-content: space-between;
+  // More distance than between the results, because this is the next step.
+  margin-top: 12px;
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--app-highlight);
+
+  h3 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
 .start {
   justify-self: start;
 }
@@ -52,9 +100,13 @@ app-goal-input {
   }
 }
 
-app-histogram-chart {
+app-histogram-chart,
+app-returns-chart {
   display: block;
   margin-top: 12px;
+}
+
+app-histogram-chart {
   transition: opacity 0.2s;
 
   &.outdated {

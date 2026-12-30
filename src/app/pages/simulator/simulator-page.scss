@@ -1,6 +1,17 @@
-// Only gets the focus when the simulation starts, because the button disappears.
+// Only gets the focus when a button leads to it.
 section:focus {
   outline: none;
+}
+
+// Not behind the header of the page.
+section {
+  scroll-margin-top: 76px;
+}
+
+@media (width < 720px) {
+  section {
+    scroll-margin-top: 112px;
+  }
 }
 
 .start {
@@ -11,11 +22,6 @@ section:focus {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 20px;
-}
-
-app-returns-chart {
-  display: block;
-  margin-top: 20px;
 }
 
 :host {

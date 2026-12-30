@@ -20,11 +20,16 @@ export interface Outcome {
 /** What the user can look at, or can have as a goal. */
 export type ResultKind = 'balance' | 'annualizedReturn';
 
-/** The final balance or the return of every simulated period. */
+/** The final balance or the return of every simulated period. Balances are sorted, returns aren't. */
 export function resultsOf(outcome: Outcome, kind: ResultKind): readonly number[] {
   return kind === 'balance'
     ? outcome.runsByEndValue.map(({ endValue }) => endValue)
     : outcome.returns;
+}
+
+/** The final balance or the return of one simulated period. */
+export function resultOf(run: SimulationRun, kind: ResultKind): number {
+  return kind === 'balance' ? run.endValue : run.annualizedReturn;
 }
 
 let nextId = 1;
@@ -108,17 +113,21 @@ export function haveDifferentTiming(scenarios: readonly Scenario[]): boolean {
 }
 
 /**
- * Whether two scenarios have the same return in every period. That doesn't require the same
- * settings: the return of a lump sum doesn't depend on the amount, for example.
+ * Whether two scenarios have the same return or final balance in every period. That doesn't require
+ * the same settings: the return of a lump sum doesn't depend on the amount, for example.
  */
-export function haveSameReturns(a: Scenario, b: Scenario): boolean {
-  const returns = a.outcome()?.returns;
-  const others = b.outcome()?.returns;
+export function haveSameResults(a: Scenario, b: Scenario, kind: ResultKind): boolean {
+  const runs = a.outcome()?.runs;
+  const others = b.outcome()?.runs;
   return (
-    !!returns &&
-    returns.length === others?.length &&
-    // Different amounts lead to different rounding errors.
-    returns.every((value, index) => Math.abs(value - others[index]) < 1e-6)
+    !!runs &&
+    runs.length === others?.length &&
+    runs.every((run, index) => {
+      const value = resultOf(run, kind);
+      // Different amounts lead to different rounding errors.
+      const tolerance = 1e-6 * Math.max(1, Math.abs(value));
+      return Math.abs(value - resultOf(others[index], kind)) < tolerance;
+    })
   );
 }
 
@@ -135,14 +144,11 @@ export function haveMixedInflation(scenarios: readonly Scenario[]): boolean {
   return new Set(scenarios.map((scenario) => scenario.settings().afterInflation)).size > 1;
 }
 
-/** The share (0-1) of the most common return in the histograms of all scenarios. */
-export function highestShare(scenarios: readonly Scenario[]): number {
+/** The highest final balance of all scenarios, so that their histograms can be compared. */
+export function highestBalance(scenarios: readonly Scenario[]): number {
   return Math.max(
     0,
-    ...scenarios.flatMap((scenario) => {
-      const outcome = scenario.outcome();
-      return outcome?.histogram.map(({ count }) => count / outcome.returns.length) ?? [];
-    }),
+    ...scenarios.map((scenario) => scenario.outcome()?.runsByEndValue.at(-1)?.endValue ?? 0),
   );
 }
 

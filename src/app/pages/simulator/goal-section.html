@@ -32,41 +32,78 @@
     </p>
   }
 
-  <!-- For advanced users, so it's only shown when they ask for it. -->
-  <details #histogram [open]="showHistogram()" (toggle)="showHistogram.set(histogram.open)">
-    <summary>
-      <h3>{{ histogramTitles[goal.kind] }}</h3>
-    </summary>
-    @if (showHistogram() && inHistogram(); as scenario) {
-      <app-histogram-chart
-        [class.outdated]="scenario.isOutdated()"
-        [show]="goal.kind"
-        [heading]="histogramTitles[goal.kind]"
-        [showHeading]="false"
-        [scenario]="scenario"
-        [showShares]="false"
-        hint="Click in the chart to move the goal."
-        [range]="store.returnRange()"
-        [highestShare]="goal.kind === 'balance' ? undefined : highestShare()"
-        [threshold]="goal.lastValidValue()"
-        (thresholdChange)="goal.set($event)"
-      >
-        @if (store.scenarios().length > 1) {
-          <app-scenario-picker
-            figureLegend
-            aria-label="Show the histogram of"
-            [scenarios]="store.scenarios()"
-            [selected]="scenario"
-            (picked)="inspected.set($event)"
-          />
-        }
-      </app-histogram-chart>
-    }
-  </details>
+  <!-- For advanced users, so the charts are only shown when they ask for them. -->
+  <div class="more">
+    <h3>More details</h3>
+    <details #histogram [open]="showHistogram()" (toggle)="showHistogram.set(histogram.open)">
+      <summary>
+        <h4>{{ histogramTitles[goal.kind] }}</h4>
+      </summary>
+      @if (showHistogram() && inHistogram(); as scenario) {
+        <app-histogram-chart
+          [class.outdated]="scenario.isOutdated()"
+          [show]="goal.kind"
+          [heading]="histogramTitles[goal.kind]"
+          [showHeading]="false"
+          [scenario]="scenario"
+          [showShares]="false"
+          hint="Click in the chart to move the goal."
+          [range]="store.returnRange()"
+          [highestBalance]="highestBalance()"
+          [threshold]="goal.lastValidValue()"
+          (thresholdChange)="goal.set($event)"
+        >
+          @if (store.scenarios().length > 1) {
+            <app-scenario-picker
+              figureLegend
+              aria-label="Show the histogram of"
+              [scenarios]="store.scenarios()"
+              [selected]="scenario"
+              (picked)="inspected.set($event)"
+            />
+          }
+        </app-histogram-chart>
+      }
+    </details>
+
+    <details #dates [open]="showDates()" (toggle)="showDates.set(dates.open)">
+      <summary>
+        <h4>{{ datesTitle }}</h4>
+      </summary>
+      @if (showDates()) {
+        <app-returns-chart
+          [show]="goal.kind"
+          [heading]="datesTitle"
+          [showHeading]="false"
+          [scenarios]="store.scenarios()"
+          [threshold]="goal.lastValidValue()"
+          [height]="320"
+          [showSlider]="true"
+          [showShortNames]="true"
+        />
+      }
+    </details>
+  </div>
+
+  <!-- The next step: back to the plans, at the top of the page. -->
+  <div class="next-step">
+    <div>
+      <h3>What if you changed your plan?</h3>
+      <p>Try another amount or another horizon, and see the impact on your goal.</p>
+    </div>
+    <div class="buttons">
+      @if (store.freeSlots() > 0) {
+        <button matButton="filled" type="button" (click)="addPlan.emit()">Add another plan</button>
+      }
+      <button matButton="outlined" type="button" (click)="changePlans.emit()">
+        {{ store.scenarios().length === 1 ? 'Change my plan' : 'Change my plans' }}
+      </button>
+    </div>
+  </div>
 } @else {
   <div>
     <h2>Do you have a goal?</h2>
-    <p>See how often your plans would have reached it.</p>
+    <p>See how often, and when, your plans would have reached it.</p>
   </div>
   <button #next matButton="filled" type="button" class="start" (click)="setChoosing(true)">
     Set a goal

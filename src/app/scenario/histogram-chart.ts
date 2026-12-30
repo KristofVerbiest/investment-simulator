@@ -10,9 +10,10 @@ import {
   formatShortPercent,
 } from '../core/format';
 import { Theme } from '../core/theme';
-import { HistogramBin, moneyHistogram, shareAtLeast } from '../domain/statistics';
+import { HistogramBin, moneyBinSize, moneyHistogram, shareAtLeast } from '../domain/statistics';
 import {
   commonReturnRange,
+  highestBalance,
   Outcome,
   ResultKind,
   resultsOf,
@@ -27,7 +28,7 @@ interface Kind {
   readonly name: string;
   /** The number of units on the axis for a value of 1. */
   readonly scale: number;
-  readonly binsOf: (outcome: Outcome) => readonly HistogramBin[];
+  readonly binsOf: (outcome: Outcome, moneyBinSize: number) => readonly HistogramBin[];
   readonly formatEdge: (value: number) => string;
   readonly formatThreshold: (value: number) => string;
   /** Completes the title of the tooltip. */
@@ -46,7 +47,7 @@ const KINDS: Record<ResultKind, Kind> = {
   balance: {
     name: 'Final balance',
     scale: 1,
-    binsOf: (outcome) => moneyHistogram(resultsOf(outcome, 'balance')),
+    binsOf: (outcome, size) => moneyHistogram(resultsOf(outcome, 'balance'), size),
     formatEdge: formatMoney,
     formatThreshold: formatMoney,
     describeThreshold: (threshold) => `A final balance of at least ${threshold}`,
@@ -83,6 +84,8 @@ export class HistogramChart {
   readonly show = input<ResultKind>('annualizedReturn');
   /** The returns on the axis, to give several histograms the same scale. */
   readonly range = input<ReturnRange>();
+  /** The highest balance on the axis, to give several histograms the same scale and bars. */
+  readonly highestBalance = input<number>();
   readonly threshold = model(0);
   readonly heading = input('How often did each return occur?');
   /** Not needed when the chart is in a panel with the same title. */
@@ -92,8 +95,6 @@ export class HistogramChart {
   readonly hint = input('Click in the chart to move the line.');
   /** Mentions how many returns are below and above the threshold. Not available for balances. */
   readonly showShares = input(true);
-  /** The share (0-1) that must fit in the chart, to give several histograms the same height. */
-  readonly highestShare = input<number>();
 
   private readonly theme = inject(Theme);
   private readonly kind = computed(() => KINDS[this.show()]);
@@ -101,9 +102,13 @@ export class HistogramChart {
     const outcome = this.scenario().outcome();
     return outcome ? resultsOf(outcome, this.show()) : [];
   });
+  private readonly highest = computed(
+    () => this.highestBalance() ?? highestBalance([this.scenario()]),
+  );
+  private readonly moneyBinSize = computed(() => moneyBinSize(this.highest()));
   private readonly bins = computed(() => {
     const outcome = this.scenario().outcome();
-    return outcome ? this.kind().binsOf(outcome) : [];
+    return outcome ? this.kind().binsOf(outcome, this.moneyBinSize()) : [];
   });
 
   protected readonly thresholdLabel = computed(() => this.kind().formatThreshold(this.threshold()));
@@ -113,7 +118,9 @@ export class HistogramChart {
   /** The horizontal axis, in its own units: percentages or dollars. */
   private readonly axis = computed(() => {
     if (this.show() === 'balance') {
-      const ticks = axisTicks(this.bins().map(({ to }) => to));
+      const size = this.moneyBinSize();
+      // The end of the last bar.
+      const ticks = axisTicks([(Math.floor(this.highest() / size) + 1) * size]);
       const max = ticks[ticks.length - 1];
       return {
         min: 0,
@@ -141,8 +148,7 @@ export class HistogramChart {
       return Array.from({ length: max - min + 1 }, (_, index) => min + index);
     }
     if (this.bins().length === 0) return [];
-    const [{ from, to }] = this.bins();
-    const size = to - from;
+    const size = this.moneyBinSize();
     // An amount of 0 isn't useful: every simulation ends with at least that.
     return Array.from({ length: Math.round(max / size) }, (_, index) => (index + 1) * size);
   });
@@ -154,13 +160,10 @@ export class HistogramChart {
     const bins = this.bins();
     const { scale, formatThreshold, describeThreshold } = this.kind();
     const { min, max, interval, format, showsEnds } = this.axis();
-    const highestShare = this.highestShare();
-    // A multiple of 3, to divide the axis in three round intervals.
-    const yMax = highestShare ? Math.ceil((highestShare * 100) / 3) * 3 : undefined;
 
     return {
       animation: false,
-      grid: { left: 44, right: showsEnds ? 28 : 16, top: 24, bottom: 28 },
+      grid: { left: showsEnds ? 28 : 16, right: showsEnds ? 28 : 16, top: 24, bottom: 28 },
       tooltip: {
         ...tooltipStyle(palette),
         // Shows what a click does: it moves the threshold to this line.
@@ -193,15 +196,8 @@ export class HistogramChart {
           showMaxLabel: showsEnds,
         },
       },
-      yAxis: {
-        ...axisStyle(palette),
-        axisLine: { show: false },
-        type: 'value',
-        splitNumber: 3,
-        max: yMax,
-        interval: yMax && yMax / 3,
-        axisLabel: { ...axisStyle(palette).axisLabel, formatter: '{value}%' },
-      },
+      // The share of a bar depends on its width, so only the shape matters: it uses the full height.
+      yAxis: { type: 'value', show: false, max: 'dataMax' },
       series: [
         {
           type: 'custom',

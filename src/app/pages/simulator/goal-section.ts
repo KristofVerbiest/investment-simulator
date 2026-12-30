@@ -5,6 +5,7 @@ import {
   ElementRef,
   inject,
   Injector,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -13,10 +14,11 @@ import { ComparisonTable } from '../../scenario/comparison-table';
 import { Goal } from '../../scenario/goal';
 import { GoalInput } from '../../scenario/goal-input';
 import { HistogramChart } from '../../scenario/histogram-chart';
+import { ReturnsChart } from '../../scenario/returns-chart';
 import {
   haveDifferentTiming,
   haveMixedInflation,
-  highestShare,
+  highestBalance,
   ResultKind,
   Scenario,
 } from '../../scenario/scenario';
@@ -30,11 +32,24 @@ import { GoalPicker } from './goal-picker';
  */
 @Component({
   selector: 'app-goal-section',
-  imports: [ComparisonTable, GoalInput, GoalPicker, HistogramChart, MatButton, ScenarioPicker],
+  imports: [
+    ComparisonTable,
+    GoalInput,
+    GoalPicker,
+    HistogramChart,
+    MatButton,
+    ReturnsChart,
+    ScenarioPicker,
+  ],
   templateUrl: './goal-section.html',
   styleUrl: './goal-section.scss',
 })
 export class GoalSection {
+  /** The user wants to compare the plans with a new one. */
+  readonly addPlan = output<void>();
+  /** The user wants to go back to the plans. */
+  readonly changePlans = output<void>();
+
   protected readonly store = inject(ScenarioStore);
   private readonly injector = inject(Injector);
   /** Where to continue with the keyboard when the content of this section is replaced. */
@@ -46,7 +61,8 @@ export class GoalSection {
     haveDifferentTiming(this.store.scenarios()),
   );
   protected readonly hasMixedInflation = computed(() => haveMixedInflation(this.store.scenarios()));
-  protected readonly highestShare = computed(() => highestShare(this.store.scenarios()));
+  /** The histogram has the same axis for every plan, so that the user can compare them. */
+  protected readonly highestBalance = computed(() => highestBalance(this.store.scenarios()));
 
   protected readonly histogramTitles: Record<ResultKind, string> = {
     balance: 'How often did each final balance occur?',
@@ -54,6 +70,10 @@ export class GoalSection {
   };
   /** Stays open when the user changes the goal. */
   protected readonly showHistogram = signal(false);
+
+  protected readonly datesTitle = 'Which times were good enough for my goal?';
+  /** Stays open too. The chart is only created when the user opens its panel. */
+  protected readonly showDates = signal(false);
 
   /** The scenario that the user wants to see in the histogram. */
   protected readonly inspected = signal<Scenario | undefined>(undefined);
