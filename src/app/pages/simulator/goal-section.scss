@@ -21,6 +21,29 @@ p:not(.notice) {
   color: var(--app-muted);
 }
 
+// Clearly separate from the chances, and less important.
+.more {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--app-border);
+
+  h3 {
+    margin: 0;
+    color: var(--app-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  h4 {
+    display: inline;
+    font-size: 1rem;
+    font-weight: 400;
+  }
+}
+
 .next-step {
   display: flex;
   flex-wrap: wrap;
