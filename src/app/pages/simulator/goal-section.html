@@ -63,10 +63,28 @@
       </app-histogram-chart>
     }
   </details>
+
+  <details #dates [open]="showDates()" (toggle)="showDates.set(dates.open)">
+    <summary>
+      <h3>{{ datesTitle }}</h3>
+    </summary>
+    @if (showDates()) {
+      <app-returns-chart
+        [show]="goal.kind"
+        [heading]="datesTitle"
+        [showHeading]="false"
+        [scenarios]="store.scenarios()"
+        [threshold]="goal.lastValidValue()"
+        [height]="320"
+        [showSlider]="true"
+        [showShortNames]="true"
+      />
+    }
+  </details>
 } @else {
   <div>
     <h2>Do you have a goal?</h2>
-    <p>See how often your plans would have reached it.</p>
+    <p>See how often, and when, your plans would have reached it.</p>
   </div>
   <button #next matButton="filled" type="button" class="start" (click)="setChoosing(true)">
     Set a goal

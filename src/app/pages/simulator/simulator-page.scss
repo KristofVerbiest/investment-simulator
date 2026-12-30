@@ -13,11 +13,6 @@ section:focus {
   gap: 20px;
 }
 
-app-returns-chart {
-  display: block;
-  margin-top: 20px;
-}
-
 :host {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

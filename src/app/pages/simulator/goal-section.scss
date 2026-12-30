@@ -52,9 +52,13 @@ app-goal-input {
   }
 }
 
-app-histogram-chart {
+app-histogram-chart,
+app-returns-chart {
   display: block;
   margin-top: 12px;
+}
+
+app-histogram-chart {
   transition: opacity 0.2s;
 
   &.outdated {

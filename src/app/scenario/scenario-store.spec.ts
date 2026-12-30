@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { MarketData } from '../data/market-data';
 import { firstSampleOfEachMonth, Sample } from '../domain/sample';
 import { Goal } from './goal';
-import { haveSameReturns } from './scenario';
+import { haveSameResults } from './scenario';
 import { ScenarioStore } from './scenario-store';
 
 /** Prices that rise by 1% a month. */
@@ -91,10 +91,11 @@ describe('ScenarioStore', () => {
     store.add();
     const [first, second] = store.scenarios();
     second.settings.update((settings) => ({ ...settings, startSavings: 777, horizonYears: 10 }));
-    expect(haveSameReturns(first, second)).toBe(true);
+    expect(haveSameResults(first, second, 'annualizedReturn')).toBe(true);
+    expect(haveSameResults(first, second, 'balance')).toBe(false);
 
     second.settings.update((settings) => ({ ...settings, horizonYears: 5 }));
-    expect(haveSameReturns(first, second)).toBe(false);
+    expect(haveSameResults(first, second, 'annualizedReturn')).toBe(false);
   });
 
   it('keeps the colors of the other scenarios when one is removed', () => {

@@ -103,7 +103,7 @@ test('builds up the page around a goal', async ({ page, isMobile }, { project })
 
   await picker.getByRole('textbox', { name: 'Other amount' }).fill('5000');
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'My goal' })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'My goal:' })).toBeFocused();
   await expect(chance).toHaveCount(1);
   await expect(page.locator('app-histogram-chart')).toHaveCount(0);
   await takeScreenshot('without-histogram');
@@ -185,16 +185,48 @@ test('previews another goal in the histogram', async ({ page, isMobile }, { proj
   await expect(page.locator('app-comparison-table tbody .result')).toHaveText(chance);
 });
 
-test('shows the results by date in a panel', async ({ page }, { project }) => {
-  const chart = page.locator('app-returns-chart canvas');
+test('shows which times were good enough for the goal', async ({ page }, { project }) => {
+  const takeScreenshot = (name: string) =>
+    page.locator('app-goal-section').screenshot({
+      path: `test-results/screenshots/by-date-${name}-${project.name}.png`,
+      animations: 'disabled',
+    });
+  const chart = page.locator('app-returns-chart');
+  const goalLine = chart.getByText('The dashed line is your goal.');
+  // The same returns as the first plan, but not the same balances.
+  await page.getByRole('button', { name: 'Add another plan' }).click();
+  await page.getByRole('textbox', { name: 'Starting amount' }).last().fill('2000');
+  await page.getByRole('button', { name: 'Set a goal' }).click();
+  await page
+    .getByRole('group', { name: 'What do you want to achieve?' })
+    .getByRole('textbox', { name: 'Other amount' })
+    .fill('3000');
+  await page.keyboard.press('Enter');
   await expect(chart).toHaveCount(0);
-  await page.getByText('Which periods were good, and which were bad?').click();
-  await expect(chart).toBeVisible();
-  await page.screenshot({
-    path: `test-results/screenshots/by-date-${project.name}.png`,
-    fullPage: true,
-    animations: 'disabled',
-  });
+
+  await page.getByText('Which times were good enough for my goal?').click();
+  await expect(chart.locator('canvas')).toBeVisible();
+  await expect(chart).toContainText('The final balance of every simulation');
+  await expect(chart).not.toContainText('alternating colors');
+  await expect(goalLine).toBeVisible();
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await takeScreenshot(`balance-${colorScheme}`);
+  }
+  await page.getByRole('textbox', { name: 'A final balance of at least' }).fill('5000000');
+  await expect(goalLine).toHaveCount(0);
+
+  // The panel stays open when the goal changes.
+  await page.getByRole('button', { name: 'Change goal' }).click();
+  await page.getByRole('button', { name: /^5%/ }).click();
+  await expect(chart.locator('canvas')).toBeVisible();
+  await expect(chart).toContainText('The annualized return of every simulation');
+  await expect(chart).toContainText('alternating colors');
+  await expect(goalLine).toBeVisible();
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await takeScreenshot(`return-${colorScheme}`);
+  }
 });
 
 test('draws conclusions about withdrawals', async ({ page }, { project }) => {

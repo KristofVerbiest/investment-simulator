@@ -2,6 +2,7 @@ import { Component, input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MarketData } from '../../data/market-data';
 import { HistogramChart } from '../../scenario/histogram-chart';
+import { ReturnsChart } from '../../scenario/returns-chart';
 import { ScenarioStore } from '../../scenario/scenario-store';
 import { GoalSection } from './goal-section';
 
@@ -17,6 +18,18 @@ class FakeHistogram {
   readonly range = input<unknown>();
   readonly highestShare = input<number>();
   readonly threshold = input<number>();
+}
+
+@Component({ selector: 'app-returns-chart', template: '{{ show() }} {{ threshold() }}' })
+class FakeReturnsChart {
+  readonly show = input<string>();
+  readonly threshold = input<number>();
+  readonly scenarios = input<unknown>();
+  readonly heading = input<string>();
+  readonly showHeading = input<boolean>();
+  readonly height = input<number>();
+  readonly showSlider = input<boolean>();
+  readonly showShortNames = input<boolean>();
 }
 
 /** Constant prices, so that the final balance is what was paid in. */
@@ -48,8 +61,8 @@ describe('GoalSection', () => {
       providers: [{ provide: MarketData, useValue: { dataSet: () => ({ monthlySamples }) } }],
     });
     TestBed.overrideComponent(GoalSection, {
-      remove: { imports: [HistogramChart] },
-      add: { imports: [FakeHistogram] },
+      remove: { imports: [HistogramChart, ReturnsChart] },
+      add: { imports: [FakeHistogram, FakeReturnsChart] },
     });
     store = TestBed.inject(ScenarioStore);
     store.add();
@@ -84,6 +97,25 @@ describe('GoalSection', () => {
     await click('Change goal');
     await click('5%');
     expect(histogram()).toBe('annualizedReturn');
+  });
+
+  it('shows the goal in the chart by date, when the user asks for it', async () => {
+    const chart = () => element().querySelector('app-returns-chart')?.textContent;
+    await click('Set a goal');
+    await click('$1,000');
+    expect(chart()).toBeUndefined();
+
+    const panel = element().querySelectorAll('details')[1];
+    expect(panel.textContent).toContain('Which times were good enough for my goal?');
+    panel.open = true;
+    panel.dispatchEvent(new Event('toggle'));
+    await fixture.whenStable();
+    expect(chart()).toBe('balance 1000');
+    expect(element().querySelector('app-histogram-chart')).toBeNull();
+
+    await click('Change goal');
+    await click('5%');
+    expect(chart()).toBe('annualizedReturn 0.05');
   });
 
   it('accepts an own value, if it is valid', async () => {

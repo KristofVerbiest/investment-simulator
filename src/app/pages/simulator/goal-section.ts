@@ -13,6 +13,7 @@ import { ComparisonTable } from '../../scenario/comparison-table';
 import { Goal } from '../../scenario/goal';
 import { GoalInput } from '../../scenario/goal-input';
 import { HistogramChart } from '../../scenario/histogram-chart';
+import { ReturnsChart } from '../../scenario/returns-chart';
 import {
   haveDifferentTiming,
   haveMixedInflation,
@@ -30,7 +31,15 @@ import { GoalPicker } from './goal-picker';
  */
 @Component({
   selector: 'app-goal-section',
-  imports: [ComparisonTable, GoalInput, GoalPicker, HistogramChart, MatButton, ScenarioPicker],
+  imports: [
+    ComparisonTable,
+    GoalInput,
+    GoalPicker,
+    HistogramChart,
+    MatButton,
+    ReturnsChart,
+    ScenarioPicker,
+  ],
   templateUrl: './goal-section.html',
   styleUrl: './goal-section.scss',
 })
@@ -54,6 +63,10 @@ export class GoalSection {
   };
   /** Stays open when the user changes the goal. */
   protected readonly showHistogram = signal(false);
+
+  protected readonly datesTitle = 'Which times were good enough for my goal?';
+  /** Stays open too. The chart is only created when the user opens its panel. */
+  protected readonly showDates = signal(false);
 
   /** The scenario that the user wants to see in the histogram. */
   protected readonly inspected = signal<Scenario | undefined>(undefined);
