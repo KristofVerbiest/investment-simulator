@@ -86,6 +86,29 @@ test('uses the full width of a phone', async ({ page, isMobile }) => {
   }
 });
 
+test('shows the good and bad times in the chart of the balance', async ({ page }, { project }) => {
+  const chart = page.locator('app-balance-chart app-chart');
+  const tooltip = chart.locator('.chart-tooltip');
+  const takeScreenshot = (name: string) =>
+    chart.screenshot({ path: `test-results/screenshots/balance-${name}-${project.name}.png` });
+  await chart.scrollIntoViewIfNeeded();
+  await takeScreenshot('labels');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await takeScreenshot('labels-dark');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await chart.click({ position: { x: 180, y: 150 } });
+  await expect(tooltip.locator('.label')).toHaveText(['Good times', 'Typical', 'Bad times']);
+  await takeScreenshot('tooltip');
+
+  // The bad times end with $0.
+  await page.mouse.move(0, 0);
+  await page.getByRole('textbox', { name: 'Starting amount' }).fill('100000');
+  await page.getByRole('textbox', { name: 'Monthly amount' }).fill('-900');
+  await expect(page.locator('app-plan-summary tbody td').first()).toHaveText('$0');
+  await chart.scrollIntoViewIfNeeded();
+  await takeScreenshot('labels-withdrawals');
+});
+
 test('simulates withdrawals', async ({ page }, { project }) => {
   await page.getByRole('textbox', { name: 'Starting amount' }).fill('100000');
   await page.getByRole('textbox', { name: 'Monthly amount' }).fill('-1000');

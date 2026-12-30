@@ -1,8 +1,15 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { ChartFigure, FigureTable } from '../charts/chart-figure';
-import { axisStyle, axisTicks, tooltipContent, tooltipStyle } from '../charts/chart-options';
+import {
+  axisStyle,
+  axisTicks,
+  tooltipContent,
+  TooltipRow,
+  tooltipStyle,
+} from '../charts/chart-options';
 import { EChartsOption } from '../charts/echarts';
 import { formatCompactMoney, formatMoney, formatYears } from '../core/format';
+import { ChartPalette } from '../core/palette';
 import { Theme } from '../core/theme';
 import { balancePercentiles, SimulationRun } from '../domain/simulation';
 import { Scenario } from './scenario';
@@ -15,6 +22,10 @@ const PERCENTILES = [10, 20, 30, 40, 50, 60, 70, 80, 90];
 const BAND_OPACITIES = [0.12, 0.2, 0.3, 0.42, 0.42, 0.3, 0.2, 0.12];
 /** Opacity of the other lines when a scenario is selected: they can still be compared with it. */
 const FADED_OPACITY = 0.4;
+/** The space around the lines, for the axes and for a label above the highest line. */
+const GRID = { left: 60, right: 16, top: 28, bottom: 44 };
+/** The height of a label, in pixels. */
+const LABEL_HEIGHT = 20;
 const LABELS = new Map<number, string>(SPREAD.map(({ percentile, label }) => [percentile, label]));
 
 const [LOWEST, MEDIAN, HIGHEST] = SPREAD.map(({ percentile }) => PERCENTILES.indexOf(percentile));
@@ -81,7 +92,7 @@ export class BalanceChart {
 
     return {
       animation: false,
-      grid: { left: 60, right: 104, top: 12, bottom: 44 },
+      grid: GRID,
       tooltip: {
         ...tooltipStyle(palette),
         formatter: (params) => {
@@ -91,11 +102,7 @@ export class BalanceChart {
             items
               // The others have already ended.
               .filter((item) => month < item.balances[MEDIAN].length)
-              .map((item) => ({
-                color: item.color,
-                label: items.length === 1 ? 'Typical' : item.name,
-                value: formatMoney(item.balances[MEDIAN][month]),
-              })),
+              .flatMap((item) => tooltipRows(item, month, items.length === 1, item === selected)),
           );
         },
       },
@@ -130,9 +137,18 @@ export class BalanceChart {
           z: item === selected ? 4 : 3,
           data: Array.from(item.balances[MEDIAN]),
         })),
-        // Halfway the chart, the labels would be on top of the lines of the longer scenarios.
         ...(selected
-          ? spreadSeries(selected, selected.balances[0].length === months.length, palette.mutedInk)
+          ? spreadSeries(
+              selected,
+              // Halfway the chart, the labels would be on top of the lines of the longer scenarios.
+              selected.balances[0].length === months.length
+                ? placeLabels(
+                    selected.balances,
+                    (highest * LABEL_HEIGHT) / (this.height() - GRID.top - GRID.bottom),
+                  )
+                : new Map(),
+              palette,
+            )
           : []),
       ],
     };
@@ -182,11 +198,53 @@ export class BalanceChart {
   }
 }
 
-/** The areas between the percentiles, and their labels. */
+/**
+ * The typical balance of a scenario, and also the good and bad times if they are visible in the chart.
+ * From high to low, like in the chart, unless the name of the scenario has to come first.
+ */
+function tooltipRows(
+  { color, name, balances }: { color: string; name: string; balances: readonly Float64Array[] },
+  month: number,
+  isOnlyOne: boolean,
+  showSpread: boolean,
+): TooltipRow[] {
+  const typical = {
+    color,
+    label: isOnlyOne ? 'Typical' : name,
+    value: formatMoney(balances[MEDIAN][month]),
+  };
+  if (!showSpread) return [typical];
+  const good = { label: 'Good times', value: formatMoney(balances[HIGHEST][month]) };
+  const bad = { label: 'Bad times', value: formatMoney(balances[LOWEST][month]) };
+  return isOnlyOne ? [good, typical, bad] : [typical, good, bad];
+}
+
+type LabelSide = 'above' | 'below';
+
+/**
+ * On which side of the lines their labels fit, by percentile. A label that would be on top of another
+ * one is left out; the tooltip shows the same names.
+ *
+ * @param labelHeight In the unit of the balances.
+ */
+export function placeLabels(
+  balances: readonly Float64Array[],
+  labelHeight: number,
+): Map<number, LabelSide> {
+  const [bad, typical, good] = [LOWEST, MEDIAN, HIGHEST].map((index) => balances[index].at(-1)!);
+  const sides = new Map<number, LabelSide>([[PERCENTILES[HIGHEST], 'above']]);
+  if (good - typical >= labelHeight) sides.set(PERCENTILES[MEDIAN], 'above');
+  // Below the line, there has to be room above the axis.
+  if (bad >= labelHeight) sides.set(PERCENTILES[LOWEST], 'below');
+  else if (typical - bad >= labelHeight) sides.set(PERCENTILES[LOWEST], 'above');
+  return sides;
+}
+
+/** The areas between the percentiles, and the labels that have a side. */
 function spreadSeries(
   { color, balances }: { color: string; balances: readonly Float64Array[] },
-  hasLabels: boolean,
-  labelColor: string,
+  labelSides: ReadonlyMap<number, LabelSide>,
+  { ink, surface }: ChartPalette,
 ) {
   const hiddenLine = {
     type: 'line' as const,
@@ -208,7 +266,20 @@ function spreadSeries(
     // Invisible lines, that only hold the labels.
     ...[...LABELS].map(([percentile, label]) => ({
       ...hiddenLine,
-      endLabel: { show: hasLabels, formatter: label, color: labelColor, fontSize: 12 },
+      endLabel: {
+        show: labelSides.has(percentile),
+        formatter: label,
+        color: ink,
+        fontSize: 12,
+        // Inside the chart, at the end of the line. The outline keeps it readable on top of a line.
+        align: 'right' as const,
+        verticalAlign:
+          labelSides.get(percentile) === 'below' ? ('top' as const) : ('bottom' as const),
+        distance: 0,
+        padding: [4, 2],
+        textBorderColor: surface,
+        textBorderWidth: 2,
+      },
       data: Array.from(balances[PERCENTILES.indexOf(percentile)]),
     })),
   ];

@@ -6,7 +6,7 @@ import { By } from '@angular/platform-browser';
 import { ChartFigure } from '../charts/chart-figure';
 import { MarketData } from '../data/market-data';
 import { Sample } from '../domain/sample';
-import { BalanceChart } from './balance-chart';
+import { BalanceChart, placeLabels } from './balance-chart';
 import { Scenario } from './scenario';
 
 /** Charts can't be drawn in the test environment. */
@@ -123,7 +123,7 @@ describe('BalanceChart', () => {
     expect(texts('thead th')).toHaveLength(10);
   });
 
-  it('only shows the medians in the tooltip', async () => {
+  it('shows the good and bad times in the tooltip when they are in the chart', async () => {
     const tooltip = (month: number) => {
       const chart = fixture.debugElement.query(By.directive(FakeChart));
       const option = (chart.componentInstance as FakeChart).option() as {
@@ -135,12 +135,51 @@ describe('BalanceChart', () => {
     const [first, second] = [createScenario(1000, 1, 0), createScenario(500, 2, 1)];
     fixture.componentRef.setInput('scenarios', [first]);
     await fixture.whenStable();
-    expect(tooltip(12)).toEqual(['After 1 year', 'Typical$1,000']);
+    expect(tooltip(12)).toEqual([
+      'After 1 year',
+      'Good times$1,000',
+      'Typical$1,000',
+      'Bad times$1,000',
+    ]);
 
     fixture.componentRef.setInput('scenarios', [first, second]);
     await fixture.whenStable();
     expect(tooltip(12)).toEqual(['After 1 year', '$1,000, 1 year$1,000', '$500, 2 years$500']);
     // The first one has ended by then.
     expect(tooltip(24)).toEqual(['After 2 years', '$500, 2 years$500']);
+
+    element().querySelectorAll<HTMLButtonElement>('app-scenario-picker button')[1].click();
+    await fixture.whenStable();
+    expect(tooltip(12)).toEqual([
+      'After 1 year',
+      '$1,000, 1 year$1,000',
+      '$500, 2 years$500',
+      'Good times$500',
+      'Bad times$500',
+    ]);
+  });
+});
+
+describe('placeLabels', () => {
+  /** The final balances of all percentiles, of which only the 10th, 50th and 90th matter. */
+  const place = (bad: number, typical: number, good: number) =>
+    Object.fromEntries(
+      placeLabels(
+        [bad, 0, 0, 0, typical, 0, 0, 0, good].map((balance) => Float64Array.of(balance)),
+        100,
+      ),
+    );
+
+  it('puts the label of the bad times below the line', () => {
+    expect(place(1000, 2000, 3000)).toEqual({ 10: 'below', 50: 'above', 90: 'above' });
+  });
+
+  it('puts it above the line when the balance is almost $0', () => {
+    expect(place(0, 2000, 3000)).toEqual({ 10: 'above', 50: 'above', 90: 'above' });
+  });
+
+  it('leaves out labels that would overlap', () => {
+    expect(place(0, 0, 3000)).toEqual({ 50: 'above', 90: 'above' });
+    expect(place(1000, 2000, 2050)).toEqual({ 10: 'below', 90: 'above' });
   });
 });
