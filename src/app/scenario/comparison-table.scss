@@ -58,6 +58,21 @@ tbody .name {
   font-weight: 500;
 }
 
+.result {
+  text-align: left;
+}
+
+thead .result {
+  color: var(--app-ink);
+  font-weight: 600;
+}
+
+tbody .result {
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
 .dot {
   flex-shrink: 0;
   width: 14px;
@@ -215,7 +230,7 @@ tbody .range {
   }
 }
 
-// On a phone: the name, the numbers and the bar below each other.
+// On a phone: the name and the result, the other numbers and the bar below each other.
 @media (width < 720px) {
   table,
   thead,
@@ -226,8 +241,9 @@ tbody .range {
 
   tr {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     gap: 4px 12px;
+    align-items: center;
     padding: 12px 0;
   }
 
@@ -237,9 +253,12 @@ tbody .range {
     text-align: left;
   }
 
-  .name {
+  .result {
+    text-align: right;
+  }
+
+  thead .result {
     grid-column: 1 / -1;
-    margin-bottom: 4px;
   }
 
   thead .name {
@@ -274,6 +293,7 @@ tbody .range {
   }
 
   tfoot .name,
+  tfoot .result,
   tfoot .rest {
     display: none;
   }

@@ -7,6 +7,8 @@
   <thead role="rowgroup">
     <tr role="row">
       <th role="columnheader" scope="col" class="name">Plan</th>
+      <!-- The most important result, so it comes first. -->
+      <th role="columnheader" scope="col" class="result">Chance to reach my goal</th>
       <!-- The goal above the table already mentions what is on the axis. -->
       <th role="columnheader" scope="col" class="range" [attr.aria-label]="measure().axisLabel">
         <div class="axis" aria-hidden="true">
@@ -19,7 +21,6 @@
       @for (column of measure().columns; track column) {
         <th role="columnheader" scope="col">{{ column }}</th>
       }
-      <th role="columnheader" scope="col">Chance to reach my goal</th>
     </tr>
   </thead>
   <tbody role="rowgroup">
@@ -31,6 +32,7 @@
             {{ row.name }}
           </div>
         </th>
+        <td role="cell" class="result">{{ row.chanceOfGoal }}</td>
         <td role="cell" class="range">
           <div class="plot" role="img" [attr.aria-label]="row.description">
             @for (tick of ticks(); track tick.value) {
@@ -82,12 +84,15 @@
   <tfoot aria-hidden="true">
     <tr>
       <td class="name"></td>
+      <td class="result"></td>
       <td class="range">
         <div class="goal-label" [class]="goalMark().side">
           <span [style.left.%]="goalMark().position">{{ goalMark().label }}</span>
         </div>
       </td>
-      <td class="rest" [attr.colspan]="measure().columns.length + 1"></td>
+      @if (measure().columns.length > 0) {
+        <td class="rest" [attr.colspan]="measure().columns.length"></td>
+      }
     </tr>
   </tfoot>
 </table>

@@ -45,10 +45,10 @@ describe('ComparisonTable', () => {
   it('shows the returns of every scenario', () => {
     const [first, second] = rows();
     // 1 of the 49 periods of a year ends with the crash, and 1 of the 37 periods of two years.
-    expect([0, 1, 3].map((column) => first[column])).toEqual(['1 year', '12.7%', '98.0%']);
-    expect([0, 1, 3].map((column) => second[column])).toEqual(['2 years', '12.7%', '97.3%']);
-    expect(parseFloat(first[2] ?? '')).toBeCloseTo(-43.7, 0);
-    expect(parseFloat(second[2] ?? '')).toBeCloseTo(-20.3, 0);
+    expect(first.slice(0, 3)).toEqual(['1 year', '98.0%', '12.7%']);
+    expect(second.slice(0, 3)).toEqual(['2 years', '97.3%', '12.7%']);
+    expect(parseFloat(first[3] ?? '')).toBeCloseTo(-43.7, 0);
+    expect(parseFloat(second[3] ?? '')).toBeCloseTo(-20.3, 0);
   });
 
   it('only shows the chance next to the bars of the final balances', async () => {
@@ -65,11 +65,11 @@ describe('ComparisonTable', () => {
     const goal = new Goal('annualizedReturn', 0.13);
     fixture.componentRef.setInput('goal', goal);
     await fixture.whenStable();
-    expect(rows().map((row) => row.at(-1))).toEqual(['0.0%', '0.0%']);
+    expect(rows().map((row) => row[1])).toEqual(['0.0%', '0.0%']);
 
     goal.enter('abc');
     await fixture.whenStable();
-    expect(rows().map((row) => row.at(-1))).toEqual(['–', '–']);
+    expect(rows().map((row) => row[1])).toEqual(['–', '–']);
   });
 
   it('marks the goal, also when it is outside of the axis', async () => {

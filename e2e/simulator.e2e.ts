@@ -159,7 +159,7 @@ test('previews another goal in the histogram', async ({ page, isMobile }, { proj
   await expect(page.getByRole('textbox', { name: 'A final balance of at least' })).toHaveValue(
     amount,
   );
-  await expect(page.locator('app-comparison-table tbody td').last()).toHaveText(chance);
+  await expect(page.locator('app-comparison-table tbody .result')).toHaveText(chance);
 });
 
 test('shows the results by date in a panel', async ({ page }, { project }) => {
