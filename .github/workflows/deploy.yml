@@ -26,7 +26,7 @@ jobs:
       # GitHub Pages serves 404.html for unknown paths. By making it a copy of the app, links to
       # pages such as /insights keep working.
       - run: cp dist/investment-simulator/browser/index.html dist/investment-simulator/browser/404.html
-      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e:install -- --with-deps
       - id: e2e
         run: npm run e2e
       - uses: actions/upload-artifact@v7
