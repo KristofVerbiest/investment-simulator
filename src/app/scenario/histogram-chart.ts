@@ -11,7 +11,14 @@ import {
 } from '../core/format';
 import { Theme } from '../core/theme';
 import { HistogramBin, moneyHistogram, shareAtLeast } from '../domain/statistics';
-import { commonReturnRange, Outcome, ReturnRange, Scenario } from './scenario';
+import {
+  commonReturnRange,
+  Outcome,
+  ResultKind,
+  resultsOf,
+  ReturnRange,
+  Scenario,
+} from './scenario';
 
 const BAR_GAP = 2;
 
@@ -20,19 +27,15 @@ interface Kind {
   readonly name: string;
   /** The number of units on the axis for a value of 1. */
   readonly scale: number;
-  readonly valuesOf: (outcome: Outcome) => readonly number[];
   readonly binsOf: (outcome: Outcome) => readonly HistogramBin[];
   readonly formatEdge: (value: number) => string;
   readonly formatThreshold: (value: number) => string;
 }
 
-const endValuesOf = ({ runsByEndValue }: Outcome) => runsByEndValue.map(({ endValue }) => endValue);
-
-const KINDS = {
+const KINDS: Record<ResultKind, Kind> = {
   annualizedReturn: {
     name: 'Annualized return',
     scale: 100,
-    valuesOf: ({ returns }) => returns,
     binsOf: ({ histogram }) => histogram,
     formatEdge: (value) => formatPercent(value, 0),
     formatThreshold: formatShortPercent,
@@ -40,12 +43,11 @@ const KINDS = {
   balance: {
     name: 'Final balance',
     scale: 1,
-    valuesOf: endValuesOf,
-    binsOf: (outcome) => moneyHistogram(endValuesOf(outcome)),
+    binsOf: (outcome) => moneyHistogram(resultsOf(outcome, 'balance')),
     formatEdge: formatMoney,
     formatThreshold: formatMoney,
   },
-} satisfies Record<string, Kind>;
+};
 
 /**
  * How often each annualized return or final balance occurred, split in two parts by a threshold. A
@@ -73,7 +75,7 @@ const KINDS = {
 })
 export class HistogramChart {
   readonly scenario = input.required<Scenario>();
-  readonly show = input<keyof typeof KINDS>('annualizedReturn');
+  readonly show = input<ResultKind>('annualizedReturn');
   /** The returns on the axis, to give several histograms the same scale. */
   readonly range = input<ReturnRange>();
   readonly threshold = model(0);
@@ -87,10 +89,10 @@ export class HistogramChart {
   readonly highestShare = input<number>();
 
   private readonly theme = inject(Theme);
-  private readonly kind = computed<Kind>(() => KINDS[this.show()]);
+  private readonly kind = computed(() => KINDS[this.show()]);
   private readonly values = computed(() => {
     const outcome = this.scenario().outcome();
-    return outcome ? this.kind().valuesOf(outcome) : [];
+    return outcome ? resultsOf(outcome, this.show()) : [];
   });
   private readonly bins = computed(() => {
     const outcome = this.scenario().outcome();

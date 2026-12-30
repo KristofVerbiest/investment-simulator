@@ -2,8 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MarketData } from '../data/market-data';
 import { firstSampleOfEachMonth, Sample } from '../domain/sample';
 import { ComparisonTable } from './comparison-table';
+import { Goal } from './goal';
 import { Scenario } from './scenario';
-import { createBalanceThreshold, createReturnThreshold } from './threshold';
 
 /** Prices that rise by 1% a month, and halve at the end. */
 const samples: Sample[] = Array.from({ length: 61 }, (_, month) => ({
@@ -35,16 +35,9 @@ describe('ComparisonTable', () => {
       [...row.querySelectorAll('th, td:not(.range)')].map((cell) => cell.textContent?.trim()),
     );
 
-  const input = () =>
-    (fixture.nativeElement as HTMLElement).querySelector('input') as HTMLInputElement;
-  const enter = async (text: string) => {
-    input().value = text;
-    input().dispatchEvent(new Event('input'));
-    await fixture.whenStable();
-  };
   beforeEach(async () => {
     fixture = TestBed.createComponent(ComparisonTable);
-    fixture.componentRef.setInput('goal', createReturnThreshold());
+    fixture.componentRef.setInput('goal', new Goal('annualizedReturn', 0.05));
     fixture.componentRef.setInput('scenarios', [createScenario(1, 0), createScenario(2, 1)]);
     await fixture.whenStable();
   });
@@ -59,10 +52,8 @@ describe('ComparisonTable', () => {
   });
 
   it('only shows the chance next to the bars of the final balances', async () => {
-    fixture.componentRef.setInput('show', 'balance');
-    fixture.componentRef.setInput('goal', createBalanceThreshold());
+    fixture.componentRef.setInput('goal', new Goal('balance', 1200));
     await fixture.whenStable();
-    await enter('1200');
     // 1.01^12 and 1.01^24.
     expect(rows()).toEqual([
       ['1 year', '0.0%'],
@@ -71,10 +62,13 @@ describe('ComparisonTable', () => {
   });
 
   it('calculates the chance of the entered return', async () => {
-    await enter('13');
+    const goal = new Goal('annualizedReturn', 0.13);
+    fixture.componentRef.setInput('goal', goal);
+    await fixture.whenStable();
     expect(rows().map((row) => row.at(-1))).toEqual(['0.0%', '0.0%']);
 
-    await enter('abc');
+    goal.enter('abc');
+    await fixture.whenStable();
     expect(rows().map((row) => row.at(-1))).toEqual(['–', '–']);
   });
 

@@ -22,8 +22,6 @@ export interface FigureTable {
 })
 export class ChartFigure {
   readonly heading = input.required<string>();
-  /** Without a visible heading, it still describes the chart to people who can't see it. */
-  readonly showHeading = input(true);
   readonly option = input.required<EChartsOption>();
   /** Passed as a signal, because it's only needed when the user asks for the table. */
   readonly table = input.required<Signal<FigureTable>>();

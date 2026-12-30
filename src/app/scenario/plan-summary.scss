@@ -66,7 +66,8 @@ tbody .name {
   border-radius: 50%;
 }
 
-.median {
+td.median,
+.goal {
   font-weight: 600;
 }
 
@@ -86,8 +87,8 @@ tbody .name {
     font-size: 0.875rem;
   }
 
-  // Five numbers don't fit next to each other.
-  .with-withdrawals tr {
+  // More than four numbers don't fit next to each other.
+  .many-columns tr {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 

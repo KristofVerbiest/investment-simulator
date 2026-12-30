@@ -1,0 +1,71 @@
+@if (isChoosing()) {
+  <app-goal-picker
+    #next
+    [scenarios]="store.scenarios()"
+    (picked)="choose($event)"
+    (cancelled)="setChoosing(false)"
+  />
+} @else if (store.goal(); as goal) {
+  <div class="header">
+    <h2 #next tabindex="-1">My goal</h2>
+    <div>
+      <button matButton type="button" (click)="setChoosing(true)">Change goal</button>
+      <button matButton type="button" (click)="removeGoal()">Remove goal</button>
+    </div>
+  </div>
+  <app-goal-input [goal]="goal" />
+
+  @if (hasMixedInflation()) {
+    <p class="notice">
+      Only some of your plans are adjusted for inflation, so this goal doesn't mean the same for all
+      of them. The plans without the adjustment look better than they are.
+    </p>
+  }
+
+  <app-comparison-table [scenarios]="store.scenarios()" [goal]="goal" />
+
+  @if (goal.kind === 'annualizedReturn' && haveDifferentTiming()) {
+    <p class="notice">
+      Be careful when you compare these returns: they only count money from the moment that it's
+      invested, and ignore the money that is still waiting.
+      <button type="button" (click)="setChoosing(true)">Set an amount as the goal</button>
+    </p>
+  }
+
+  @if (inHistogram(); as scenario) {
+    <app-histogram-chart
+      [class.outdated]="scenario.isOutdated()"
+      [show]="goal.kind"
+      [heading]="
+        goal.kind === 'balance'
+          ? 'How often did each final balance occur?'
+          : 'How often did each return occur?'
+      "
+      [scenario]="scenario"
+      [showShares]="false"
+      hint="Click in the chart to move the goal."
+      [range]="store.returnRange()"
+      [highestShare]="goal.kind === 'balance' ? undefined : highestShare()"
+      [threshold]="goal.lastValidValue()"
+      (thresholdChange)="goal.set($event)"
+    >
+      @if (store.scenarios().length > 1) {
+        <app-scenario-picker
+          figureLegend
+          aria-label="Show the histogram of"
+          [scenarios]="store.scenarios()"
+          [selected]="scenario"
+          (picked)="inspected.set($event)"
+        />
+      }
+    </app-histogram-chart>
+  }
+} @else {
+  <div>
+    <h2>Do you have a goal?</h2>
+    <p>See how often your plans would have reached it.</p>
+  </div>
+  <button #next matButton="filled" type="button" class="start" (click)="setChoosing(true)">
+    Set a goal
+  </button>
+}

@@ -35,8 +35,6 @@ const [LOWEST, MEDIAN, HIGHEST] = [10, 50, 90].map((percentile) => PERCENTILES.i
 export class BalanceChart {
   readonly scenarios = input.required<readonly Scenario[]>();
   readonly heading = input('How does the balance change over time?');
-  /** Not needed when the chart is in a tab with a name. */
-  readonly showHeading = input(false);
   readonly height = input(320);
 
   private readonly theme = inject(Theme);

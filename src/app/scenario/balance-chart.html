@@ -1,10 +1,4 @@
-<app-chart-figure
-  [heading]="heading()"
-  [showHeading]="showHeading()"
-  [option]="option()"
-  [table]="table"
-  [height]="height()"
->
+<app-chart-figure [heading]="heading()" [option]="option()" [table]="table" [height]="height()">
   @if (scenarios().length > 1) {
     Click a plan to see all percentiles.
   }

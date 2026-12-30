@@ -17,6 +17,16 @@ export interface Outcome {
   readonly histogram: readonly HistogramBin[];
 }
 
+/** What the user can look at, or can have as a goal. */
+export type ResultKind = 'balance' | 'annualizedReturn';
+
+/** The final balance or the return of every simulated period. */
+export function resultsOf(outcome: Outcome, kind: ResultKind): readonly number[] {
+  return kind === 'balance'
+    ? outcome.runsByEndValue.map(({ endValue }) => endValue)
+    : outcome.returns;
+}
+
 let nextId = 1;
 
 /** An investment plan of the user. The outcome is recalculated when the settings change. */
@@ -115,6 +125,14 @@ export function haveSameReturns(a: Scenario, b: Scenario): boolean {
 export interface ReturnRange {
   readonly min: number;
   readonly max: number;
+}
+
+/**
+ * Whether only some of the scenarios are adjusted for inflation. The same goal then doesn't mean the
+ * same for all of them.
+ */
+export function haveMixedInflation(scenarios: readonly Scenario[]): boolean {
+  return new Set(scenarios.map((scenario) => scenario.settings().afterInflation)).size > 1;
 }
 
 /** The share (0-1) of the most common return in the histograms of all scenarios. */

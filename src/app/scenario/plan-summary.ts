@@ -4,6 +4,7 @@ import { formatMoney, formatPercent, formatYears } from '../core/format';
 import { Theme } from '../core/theme';
 import { chanceOfRunningOut, totalInvestment } from '../domain/simulation';
 import { shareAtLeast, summarize } from '../domain/statistics';
+import { formatChance, Goal } from './goal';
 import { describeAmount, hasWithdrawals, Scenario, ScenarioSettings } from './scenario';
 
 /** The main results of every scenario, for somebody who sees them for the first time. */
@@ -12,7 +13,7 @@ import { describeAmount, hasWithdrawals, Scenario, ScenarioSettings } from './sc
   imports: [HelpIcon],
   template: `
     <!-- The roles are repeated, because browsers drop them when the layout changes on a phone. -->
-    <table role="table" [class.with-withdrawals]="showRanOut()">
+    <table role="table" [class.many-columns]="showRanOut() || goal()">
       <thead role="rowgroup">
         <tr role="row">
           <th role="columnheader" scope="col" class="name">Plan</th>
@@ -25,6 +26,9 @@ import { describeAmount, hasWithdrawals, Scenario, ScenarioSettings } from './sc
           </th>
           @if (showRanOut()) {
             <th role="columnheader" scope="col">Chance of running out of money</th>
+          }
+          @if (goal()) {
+            <th role="columnheader" scope="col">Chance to reach my goal</th>
           }
         </tr>
       </thead>
@@ -44,6 +48,9 @@ import { describeAmount, hasWithdrawals, Scenario, ScenarioSettings } from './sc
             @if (showRanOut()) {
               <td role="cell">{{ row.chanceOfRunningOut }}</td>
             }
+            @if (goal()) {
+              <td role="cell" class="goal">{{ row.chanceOfGoal }}</td>
+            }
           </tr>
         }
       </tbody>
@@ -53,6 +60,8 @@ import { describeAmount, hasWithdrawals, Scenario, ScenarioSettings } from './sc
 })
 export class PlanSummary {
   readonly scenarios = input.required<readonly Scenario[]>();
+  /** Repeated here, close to the plans, to see at once how a change of a plan affects the goal. */
+  readonly goal = input<Goal>();
 
   private readonly theme = inject(Theme);
 
@@ -67,6 +76,7 @@ export class PlanSummary {
 
   protected readonly rows = computed(() => {
     const colors = this.theme.chartPalette().series;
+    const goal = this.goal();
     return this.scenarios().flatMap((scenario) => {
       const outcome = scenario.outcome();
       if (!outcome) return [];
@@ -85,6 +95,7 @@ export class PlanSummary {
           chanceOfRunningOut: hasWithdrawals(settings)
             ? formatPercent(chanceOfRunningOut(outcome.runs))
             : '–',
+          chanceOfGoal: goal && formatChance(outcome, goal),
         },
       ];
     });

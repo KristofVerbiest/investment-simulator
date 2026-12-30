@@ -136,6 +136,29 @@ h1 {
   }
 }
 
+// The value of a goal, where it's chosen and where it's adjusted.
+.goal-field {
+  box-sizing: border-box;
+  width: 112px;
+  padding: 6px 10px;
+  border: 1px solid var(--app-input-border);
+  border-radius: 8px;
+  background: var(--app-surface);
+  color: var(--app-ink);
+  font: inherit;
+  text-align: right;
+
+  &:focus {
+    border-color: var(--mat-sys-primary);
+    outline: 1px solid var(--mat-sys-primary);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--mat-sys-error);
+    outline-color: var(--mat-sys-error);
+  }
+}
+
 // A remark about the results, with a button that offers an alternative.
 .notice {
   margin: 0;

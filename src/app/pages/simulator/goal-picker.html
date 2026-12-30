@@ -1,0 +1,38 @@
+<h2 id="goal-question">What do you want to achieve?</h2>
+
+@for (choice of choices(); track choice.kind) {
+  <div class="choice" role="group" [attr.aria-label]="choice.title">
+    <h3>{{ choice.title }}</h3>
+    <div class="suggestions">
+      @for (suggestion of choice.suggestions; track suggestion.value) {
+        <button matButton="tonal" type="button" (click)="pick(choice.kind, suggestion.value)">
+          {{ suggestion.label }}
+        </button>
+      }
+    </div>
+    <form (submit)="$event.preventDefault(); pickOwn(choice.kind, own.value)">
+      <label>
+        {{ choice.ownLabel }}
+        <span class="entry">
+          {{ choice.format.prefix }}
+          <input
+            #own
+            type="text"
+            class="goal-field"
+            inputmode="decimal"
+            autocomplete="off"
+            [attr.aria-invalid]="invalidKind() === choice.kind"
+            (input)="invalidKind.set(undefined)"
+          />
+          {{ choice.format.suffix }}
+        </span>
+      </label>
+      <button matButton="outlined" type="submit" [attr.aria-label]="choice.submitLabel">Set</button>
+      <span class="error" aria-live="polite">
+        {{ invalidKind() === choice.kind ? choice.format.error : '' }}
+      </span>
+    </form>
+  </div>
+}
+
+<button matButton type="button" class="cancel" (click)="cancelled.emit()">Cancel</button>

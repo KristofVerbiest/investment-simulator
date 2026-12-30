@@ -45,15 +45,74 @@ test('simulates withdrawals', async ({ page }, { project }) => {
   await expect(inflation).toBeChecked();
   await expect(inflation).toBeFocused();
 
-  for (const tab of ['Balance over time', 'Final balance', 'Returns']) {
-    await page.getByRole('tab', { name: tab }).click();
-    await expect(page.locator('app-chart canvas, app-chart svg').first()).toBeVisible();
-    await page.screenshot({
-      path: `test-results/screenshots/withdrawals-${tab.replaceAll(' ', '-')}-${project.name}.png`,
+  await page.getByRole('button', { name: 'Set a goal' }).click();
+  await page.getByRole('group', { name: 'An amount of money' }).getByRole('button').first().click();
+  await expect(page.locator('app-histogram-chart canvas')).toBeVisible();
+  // Long names, also in hidden tooltips, must not make the page wider than the screen.
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - window.screen.width),
+  ).toBeLessThanOrEqual(0);
+  await page.screenshot({
+    path: `test-results/screenshots/withdrawals-goal-${project.name}.png`,
+    fullPage: true,
+    animations: 'disabled',
+  });
+});
+
+test('builds up the page around a goal', async ({ page }, { project }) => {
+  const takeScreenshot = (name: string) =>
+    page.screenshot({
+      path: `test-results/screenshots/goal-${name}-${project.name}.png`,
       fullPage: true,
       animations: 'disabled',
     });
-  }
+  const chance = page.getByRole('columnheader', { name: 'Chance to reach my goal' });
+  const picker = page.getByRole('group', { name: 'What do you want to achieve?' });
+  await page.getByRole('button', { name: 'Add another plan' }).click();
+  await page.getByRole('textbox', { name: 'Monthly savings' }).last().fill('50');
+
+  await page.getByRole('button', { name: 'Set a goal' }).click();
+  await expect(picker).toBeFocused();
+  await expect(chance).toHaveCount(0);
+  await takeScreenshot('choices');
+
+  await picker.getByRole('textbox', { name: 'Another amount' }).fill('5000');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'My goal' })).toBeFocused();
+  // In the summary and next to the bars.
+  await expect(chance).toHaveCount(2);
+  await expect(page.locator('app-histogram-chart canvas')).toBeVisible();
+  const goal = page.getByRole('textbox', { name: 'A final balance of at least' });
+  await expect(goal).toHaveValue('5,000');
+  await takeScreenshot('balance');
+
+  // The goal survives a visit to another page.
+  await page.getByRole('link', { name: 'Insights' }).click();
+  await page.getByRole('link', { name: 'Simulator', exact: true }).click();
+  await expect(goal).toHaveValue('5,000');
+
+  await page.getByRole('button', { name: 'Change goal' }).click();
+  await picker.getByRole('button', { name: '5%' }).click();
+  await expect(page.getByRole('textbox', { name: 'A return of at least' })).toHaveValue('5');
+  await expect(page.locator('app-histogram-chart canvas')).toBeVisible();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await takeScreenshot('return-dark');
+
+  await page.getByRole('button', { name: 'Remove goal' }).click();
+  await expect(page.getByRole('button', { name: 'Set a goal' })).toBeFocused();
+  await expect(chance).toHaveCount(0);
+});
+
+test('shows the results by date in a panel', async ({ page }, { project }) => {
+  const chart = page.locator('app-returns-chart canvas');
+  await expect(chart).toHaveCount(0);
+  await page.getByText('Which periods were good, and which were bad?').click();
+  await expect(chart).toBeVisible();
+  await page.screenshot({
+    path: `test-results/screenshots/by-date-${project.name}.png`,
+    fullPage: true,
+    animations: 'disabled',
+  });
 });
 
 test('draws conclusions about withdrawals', async ({ page }, { project }) => {

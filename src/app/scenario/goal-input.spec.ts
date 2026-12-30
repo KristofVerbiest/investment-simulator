@@ -1,15 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Goal } from './goal';
 import { GoalInput } from './goal-input';
-import { createBalanceThreshold, createReturnThreshold, Threshold } from './threshold';
 
 describe('GoalInput', () => {
   let fixture: ComponentFixture<GoalInput>;
 
   const element = () => fixture.nativeElement as HTMLElement;
   const input = () => element().querySelector('input') as HTMLInputElement;
-  const show = async (kind: 'balance' | 'annualizedReturn', goal: Threshold) => {
+  const show = async (goal: Goal) => {
     fixture = TestBed.createComponent(GoalInput);
-    fixture.componentRef.setInput('kind', kind);
     fixture.componentRef.setInput('goal', goal);
     await fixture.whenStable();
   };
@@ -20,8 +19,8 @@ describe('GoalInput', () => {
   };
 
   it('adds thousands separators when the user is done', async () => {
-    const goal = createBalanceThreshold();
-    await show('balance', goal);
+    const goal = new Goal('balance', 2000);
+    await show(goal);
     await enter('1250');
     expect(input().value).toBe('1250');
     expect(goal.value()).toBe(1250);
@@ -32,7 +31,7 @@ describe('GoalInput', () => {
   });
 
   it('explains what is wrong', async () => {
-    await show('annualizedReturn', createReturnThreshold());
+    await show(new Goal('annualizedReturn', 0.05));
     expect(input().getAttribute('aria-invalid')).toBe('false');
     await enter('abc');
     expect(input().getAttribute('aria-invalid')).toBe('true');

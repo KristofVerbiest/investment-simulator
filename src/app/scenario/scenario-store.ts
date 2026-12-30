@@ -1,8 +1,8 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { SERIES_COLOR_COUNT } from '../core/palette';
 import { MarketData } from '../data/market-data';
+import { Goal } from './goal';
 import { commonReturnRange, Scenario, ScenarioSettings } from './scenario';
-import { createBalanceThreshold, createReturnThreshold } from './threshold';
 
 const DEFAULT_SETTINGS: ScenarioSettings = {
   withDividends: true,
@@ -25,9 +25,8 @@ export class ScenarioStore {
   /** Every scenario has its own color, so there can't be more scenarios than colors. */
   readonly freeSlots = computed(() => SERIES_COLOR_COUNT - this._scenarios().length);
   readonly returnRange = computed(() => commonReturnRange(this._scenarios()));
-  /** The results that the user asks about; they are kept, like the scenarios. */
-  readonly returnThreshold = createReturnThreshold();
-  readonly balanceThreshold = createBalanceThreshold();
+  /** The user has at most one goal, for all scenarios together. It's kept, like the scenarios. */
+  readonly goal = signal<Goal | undefined>(undefined);
 
   /** Adds a copy of the last scenario, so that only the differences have to be filled in. */
   add(): void {
@@ -37,8 +36,10 @@ export class ScenarioStore {
     this._scenarios.update((scenarios) => [...scenarios, scenario]);
   }
 
+  /** Without scenarios, the page starts from the beginning, so the goal is removed too. */
   remove(scenario: Scenario): void {
     this._scenarios.update((scenarios) => scenarios.filter((other) => other !== scenario));
+    if (this._scenarios().length === 0) this.goal.set(undefined);
   }
 
   private findFreeColorSlot(): number {

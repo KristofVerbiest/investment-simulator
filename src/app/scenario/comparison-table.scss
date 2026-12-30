@@ -9,10 +9,6 @@ p {
   font-size: 0.875rem;
 }
 
-app-goal-input {
-  margin-bottom: 12px;
-}
-
 table {
   width: 100%;
   border-collapse: collapse;
@@ -148,6 +144,10 @@ tbody .name {
   z-index: 1;
   top: 100%;
   visibility: hidden;
+  box-sizing: border-box;
+  // Also when it's hidden, it could make the page wider than a phone.
+  width: max-content;
+  max-width: 100%;
   padding: 8px 12px;
   border: 1px solid var(--app-input-border);
   border-radius: 4px;
@@ -161,6 +161,7 @@ tbody .name {
   .title {
     margin-bottom: 4px;
     color: var(--app-muted);
+    white-space: normal;
   }
 
   .chance {
