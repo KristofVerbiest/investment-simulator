@@ -40,6 +40,8 @@ test('shows the fields of a plan on one line when they fit', async ({ page, isMo
   await plan.getByRole('textbox', { name: 'Monthly amount' }).fill('-10000');
   // Shows the notice about withdrawals.
   await plan.getByRole('checkbox', { name: 'Adjust for inflation' }).uncheck();
+  // The fonts differ per system, and some are a lot wider.
+  await page.addStyleTag({ content: 'label { font-family: Verdana, "DejaVu Sans" !important; }' });
   for (const [width, lines] of [
     [360, 2],
     [559, 2],

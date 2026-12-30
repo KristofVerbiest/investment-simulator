@@ -89,6 +89,8 @@ mat-form-field {
     margin-bottom: 2px;
     color: var(--app-muted);
     font-size: 0.875rem;
+    // With a wide font, a second line would push the field down. The gap has room for a few pixels.
+    white-space: nowrap;
   }
 
   .label-with-help {
