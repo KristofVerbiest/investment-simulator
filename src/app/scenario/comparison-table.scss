@@ -81,10 +81,33 @@ tbody .name {
   width: 52%;
 }
 
-.axis {
+.goal-label {
   position: relative;
   height: 1.5em;
   margin-top: 4px;
+  color: var(--app-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  span {
+    position: absolute;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  // Next to the end of the axis, instead of around it.
+  &.before span {
+    transform: none;
+  }
+
+  &.after span {
+    transform: translateX(-100%);
+  }
+}
+
+.axis {
+  position: relative;
+  height: 1.5em;
   font-size: 0.75rem;
   font-weight: 400;
 
@@ -122,6 +145,13 @@ tbody .name {
   .bar {
     height: 14px;
     border-radius: 3px;
+  }
+
+  // Looks like the goal in the histogram.
+  .goal {
+    height: 100%;
+    margin-left: -1px;
+    border-left: 2px dashed var(--app-ink);
   }
 
   // The outline separates the mark from the bar, whatever its color.

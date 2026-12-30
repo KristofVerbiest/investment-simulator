@@ -93,6 +93,14 @@ export class ComparisonTable {
     }));
   });
 
+  /** The axis only covers the usual results, so the goal can be outside of it. */
+  protected readonly goalMark = computed(() => {
+    const position = this.position(this.goal().lastValidValue());
+    if (position < 0) return { side: 'before', position: 0, label: '← My goal' };
+    if (position > 100) return { side: 'after', position: 100, label: 'My goal →' };
+    return { side: 'inside', position, label: 'My goal' };
+  });
+
   protected readonly rows = computed(() => {
     const colors = this.theme.chartPalette().series;
     const names = nameScenarios(this.scenarios());

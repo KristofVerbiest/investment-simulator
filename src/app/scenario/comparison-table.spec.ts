@@ -72,6 +72,27 @@ describe('ComparisonTable', () => {
     expect(rows().map((row) => row.at(-1))).toEqual(['–', '–']);
   });
 
+  it('marks the goal, also when it is outside of the axis', async () => {
+    const element = fixture.nativeElement as HTMLElement;
+    const goal = new Goal('annualizedReturn', 0.125);
+    fixture.componentRef.setInput('goal', goal);
+    await fixture.whenStable();
+    const label = () => element.querySelector('.goal-label')?.textContent?.trim();
+    const lines = () => element.querySelectorAll<HTMLElement>('.plot .goal');
+    expect(label()).toBe('My goal');
+    expect(lines()).toHaveLength(2);
+
+    goal.set(0.9);
+    await fixture.whenStable();
+    expect(label()).toBe('My goal →');
+    expect(lines()).toHaveLength(0);
+
+    goal.set(-0.9);
+    await fixture.whenStable();
+    expect(label()).toBe('← My goal');
+    expect(lines()).toHaveLength(0);
+  });
+
   it('describes the bars for screen readers', () => {
     const plot = (fixture.nativeElement as HTMLElement).querySelector('.plot');
     expect(plot?.getAttribute('aria-label')).toMatch(

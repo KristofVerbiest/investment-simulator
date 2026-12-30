@@ -84,6 +84,15 @@ test('builds up the page around a goal', async ({ page }, { project }) => {
   const goal = page.getByRole('textbox', { name: 'A final balance of at least' });
   await expect(goal).toHaveValue('5,000');
   await takeScreenshot('balance');
+  const table = page.locator('app-comparison-table');
+  await goal.fill('50000');
+  await expect(table.getByText('My goal →')).toBeVisible();
+  await table.screenshot({
+    path: `test-results/screenshots/goal-outside-${project.name}.png`,
+    animations: 'disabled',
+  });
+  await goal.fill('5000');
+  await goal.blur();
 
   // The goal survives a visit to another page.
   await page.getByRole('link', { name: 'Insights' }).click();

@@ -9,6 +9,9 @@
       <th role="columnheader" scope="col" class="name">Plan</th>
       <th role="columnheader" scope="col" class="range">
         {{ measure().axisLabel }}
+        <div class="goal-label" [class]="goalMark().side" aria-hidden="true">
+          <span [style.left.%]="goalMark().position">{{ goalMark().label }}</span>
+        </div>
         <div class="axis" aria-hidden="true">
           @for (tick of ticks(); track tick.value) {
             <span [style.left.%]="tick.position">{{ tick.label }}</span>
@@ -51,6 +54,9 @@
               [style.left.%]="row.bar.left"
               [style.width.%]="row.bar.width"
             ></span>
+            @if (goalMark().side === 'inside') {
+              <span class="goal" [style.left.%]="goalMark().position"></span>
+            }
             <span class="median" [style.left.%]="row.medianPosition"></span>
             <!-- Shifted to the left by the same part of its own width, so that it always fits. -->
             <div
@@ -79,4 +85,7 @@
 <p>
   Half of the results are within the thick bar. The thin line leaves out the best 10% and the worst
   10%. The vertical mark is the median.
+  @if (goalMark().side === 'inside') {
+    The dashed line is your goal.
+  }
 </p>
