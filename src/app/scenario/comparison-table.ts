@@ -1,6 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { axisTicks } from '../charts/chart-options';
-import { formatCompactMoney, formatMoney, formatPercent } from '../core/format';
+import { formatCompactMoney, formatMoney, formatPercent, formatShortPercent } from '../core/format';
+import { HelpIcon } from '../core/help-icon';
 import { Theme } from '../core/theme';
 import { percentile, summarize } from '../domain/statistics';
 import { formatChance, Goal } from './goal';
@@ -17,6 +18,8 @@ interface Measure {
   readonly columns: readonly string[];
   readonly format: (value: number) => string;
   readonly formatTick: (value: number) => string;
+  /** The same as in the histogram. */
+  readonly formatGoal: (value: number) => string;
   /** The numbers in the columns. */
   readonly figuresOf: (outcome: Outcome, median: number) => readonly string[];
 }
@@ -29,6 +32,7 @@ const MEASURES: Record<ResultKind, Measure> = {
     columns: ['Median', 'Worst'],
     format: (value) => formatPercent(value),
     formatTick: (value) => formatPercent(value, 0),
+    formatGoal: formatShortPercent,
     figuresOf: ({ summary }, median) => [formatPercent(median), formatPercent(summary.min)],
   },
   balance: {
@@ -39,6 +43,7 @@ const MEASURES: Record<ResultKind, Measure> = {
     columns: [],
     format: formatMoney,
     formatTick: formatCompactMoney,
+    formatGoal: formatMoney,
     figuresOf: () => [],
   },
 };
@@ -58,6 +63,7 @@ interface UsualValues {
  */
 @Component({
   selector: 'app-comparison-table',
+  imports: [HelpIcon],
   templateUrl: './comparison-table.html',
   styleUrl: './comparison-table.scss',
 })
@@ -66,6 +72,10 @@ export class ComparisonTable {
   readonly goal = input.required<Goal>();
 
   private readonly theme = inject(Theme);
+
+  protected readonly barsHelp =
+    'Thick bar: half of the results. Thin line: all but the best 10% and the worst 10%. ' +
+    'Vertical mark: the median. Dashed line: your goal.';
 
   protected readonly measure = computed(() => MEASURES[this.goal().kind]);
 
@@ -95,10 +105,12 @@ export class ComparisonTable {
 
   /** The axis only covers the usual results, so the goal can be outside of it. */
   protected readonly goalMark = computed(() => {
-    const position = this.position(this.goal().lastValidValue());
-    if (position < 0) return { side: 'before', position: 0, label: '← My goal' };
-    if (position > 100) return { side: 'after', position: 100, label: 'My goal →' };
-    return { side: 'inside', position, label: 'My goal' };
+    const goal = this.goal().lastValidValue();
+    const position = this.position(goal);
+    const label = this.measure().formatGoal(goal);
+    if (position < 0) return { side: 'before', position: 0, label: `← ${label}` };
+    if (position > 100) return { side: 'after', position: 100, label: `${label} →` };
+    return { side: 'inside', position, label };
   });
 
   protected readonly rows = computed(() => {

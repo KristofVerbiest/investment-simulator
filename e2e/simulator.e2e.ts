@@ -59,7 +59,7 @@ test('simulates withdrawals', async ({ page }, { project }) => {
   });
 });
 
-test('builds up the page around a goal', async ({ page }, { project }) => {
+test('builds up the page around a goal', async ({ page, isMobile }, { project }) => {
   const takeScreenshot = (name: string) =>
     page.screenshot({
       path: `test-results/screenshots/goal-${name}-${project.name}.png`,
@@ -86,8 +86,14 @@ test('builds up the page around a goal', async ({ page }, { project }) => {
   await expect(goal).toHaveValue('5,000');
   await takeScreenshot('balance');
   const table = page.locator('app-comparison-table');
+  const help = table.getByRole('button', { name: 'Help: Final balance' });
+  await (isMobile ? help.tap() : help.hover());
+  await expect(tooltip(page, 'Thick bar: half of the results')).toBeVisible();
+  // Without disabling the animations: that would hide a tooltip that is still fading in.
+  await expect(page.locator('.help-tooltip .mat-mdc-tooltip-surface')).toHaveCSS('opacity', '1');
+  await page.screenshot({ path: `test-results/screenshots/goal-help-${project.name}.png` });
   await goal.fill('50000');
-  await expect(table.getByText('My goal →')).toBeVisible();
+  await expect(table.getByText('$50,000 →')).toBeVisible();
   await table.screenshot({
     path: `test-results/screenshots/goal-outside-${project.name}.png`,
     animations: 'disabled',
@@ -105,7 +111,19 @@ test('builds up the page around a goal', async ({ page }, { project }) => {
   await expect(page.getByRole('textbox', { name: 'A return of at least' })).toHaveValue('5');
   await expect(page.locator('app-histogram-chart canvas')).toBeVisible();
   await page.emulateMedia({ colorScheme: 'dark' });
+  // The label is directly below the line, also when the layout changes on a phone.
+  const middleOf = async (selector: string) => {
+    const box = await table.locator(selector).last().boundingBox();
+    return box!.x + box!.width / 2;
+  };
+  expect(
+    Math.abs((await middleOf('.goal-label span')) - (await middleOf('.plot .goal'))),
+  ).toBeLessThan(2);
   await takeScreenshot('return-dark');
+  await table.screenshot({
+    path: `test-results/screenshots/goal-bars-${project.name}.png`,
+    animations: 'disabled',
+  });
 
   await page.getByRole('button', { name: 'Remove goal' }).click();
   await expect(page.getByRole('button', { name: 'Set a goal' })).toBeFocused();

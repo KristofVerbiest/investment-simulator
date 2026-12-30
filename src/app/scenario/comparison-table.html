@@ -7,16 +7,14 @@
   <thead role="rowgroup">
     <tr role="row">
       <th role="columnheader" scope="col" class="name">Plan</th>
-      <th role="columnheader" scope="col" class="range">
-        {{ measure().axisLabel }}
-        <div class="goal-label" [class]="goalMark().side" aria-hidden="true">
-          <span [style.left.%]="goalMark().position">{{ goalMark().label }}</span>
-        </div>
+      <!-- The goal above the table already mentions what is on the axis. -->
+      <th role="columnheader" scope="col" class="range" [attr.aria-label]="measure().axisLabel">
         <div class="axis" aria-hidden="true">
           @for (tick of ticks(); track tick.value) {
             <span [style.left.%]="tick.position">{{ tick.label }}</span>
           }
         </div>
+        <app-help-icon [label]="measure().axisLabel" [text]="barsHelp" position="above" />
       </th>
       @for (column of measure().columns; track column) {
         <th role="columnheader" scope="col">{{ column }}</th>
@@ -80,12 +78,16 @@
       </tr>
     }
   </tbody>
+  <!-- Directly below the line of the goal. -->
+  <tfoot aria-hidden="true">
+    <tr>
+      <td class="name"></td>
+      <td class="range">
+        <div class="goal-label" [class]="goalMark().side">
+          <span [style.left.%]="goalMark().position">{{ goalMark().label }}</span>
+        </div>
+      </td>
+      <td class="rest" [attr.colspan]="measure().columns.length + 1"></td>
+    </tr>
+  </tfoot>
 </table>
-
-<p>
-  Half of the results are within the thick bar. The thin line leaves out the best 10% and the worst
-  10%. The vertical mark is the median.
-  @if (goalMark().side === 'inside') {
-    The dashed line is your goal.
-  }
-</p>

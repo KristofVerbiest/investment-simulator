@@ -3,12 +3,6 @@
   min-width: 0;
 }
 
-p {
-  margin: 12px 0 0;
-  color: var(--app-muted);
-  font-size: 0.875rem;
-}
-
 table {
   width: 100%;
   border-collapse: collapse;
@@ -33,7 +27,8 @@ tbody tr {
   }
 }
 
-tbody tr:last-child {
+tbody tr:last-child,
+tfoot tr {
   border-bottom: 0;
 }
 
@@ -70,10 +65,14 @@ tbody .name {
   border-radius: 50%;
 }
 
-// The padding leaves room for the first and the last label of the axis.
+// The padding leaves room for the first and the last label of the axis, and for the help.
 .range {
+  --axis-start: 24px;
+  --axis-end: 44px;
+
+  position: relative;
   width: 36%;
-  padding: 0 24px;
+  padding: 0 var(--axis-end) 0 var(--axis-start);
   text-align: left;
 }
 
@@ -81,10 +80,16 @@ tbody .name {
   width: 52%;
 }
 
+// Next to the last label of the axis.
+.range app-help-icon {
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+}
+
 .goal-label {
   position: relative;
   height: 1.5em;
-  margin-top: 4px;
   color: var(--app-ink);
   font-size: 0.75rem;
   font-weight: 600;
@@ -117,9 +122,14 @@ tbody .name {
   }
 }
 
-.plot {
-  position: relative;
+tbody .range {
   height: 44px;
+}
+
+// As high as the row, so that the lines continue from one row to the next.
+.plot {
+  position: absolute;
+  inset: 0 var(--axis-end) 0 var(--axis-start);
 
   > span {
     position: absolute;
@@ -209,7 +219,8 @@ tbody .name {
 @media (width < 720px) {
   table,
   thead,
-  tbody {
+  tbody,
+  tfoot {
     display: block;
   }
 
@@ -241,14 +252,35 @@ tbody .name {
 
   .range,
   .wide-bars .range {
+    --axis-start: 16px;
+
     order: 1;
     grid-column: 1 / -1;
     width: auto;
     margin-top: 8px;
-    padding: 0 16px;
   }
 
-  .plot {
+  tbody .range {
     height: 32px;
+  }
+
+  tbody tr:last-child {
+    padding-bottom: 0;
+  }
+
+  tfoot tr {
+    display: block;
+    padding: 0;
+  }
+
+  tfoot .name,
+  tfoot .rest {
+    display: none;
+  }
+
+  tfoot .range,
+  .wide-bars tfoot .range {
+    display: block;
+    margin-top: 0;
   }
 }

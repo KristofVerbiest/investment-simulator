@@ -79,17 +79,17 @@ describe('ComparisonTable', () => {
     await fixture.whenStable();
     const label = () => element.querySelector('.goal-label')?.textContent?.trim();
     const lines = () => element.querySelectorAll<HTMLElement>('.plot .goal');
-    expect(label()).toBe('My goal');
+    expect(label()).toBe('12.5%');
     expect(lines()).toHaveLength(2);
 
     goal.set(0.9);
     await fixture.whenStable();
-    expect(label()).toBe('My goal →');
+    expect(label()).toBe('90% →');
     expect(lines()).toHaveLength(0);
 
     goal.set(-0.9);
     await fixture.whenStable();
-    expect(label()).toBe('← My goal');
+    expect(label()).toBe('← -90%');
     expect(lines()).toHaveLength(0);
   });
 
