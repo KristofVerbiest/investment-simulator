@@ -27,7 +27,7 @@ const DASH_LENGTH = 10;
     <app-chart-figure [heading]="heading()" [option]="option()" [table]="table" [height]="height()">
       The annualized return of every simulated period, by the date on which that period ended.
       @if (hasSharedLines()) {
-        Simulations with the same returns share one line with alternating colors.
+        Plans with the same returns share one line with alternating colors.
       }
       @if (showSlider()) {
         Drag to scroll; zoom with the slider or with Ctrl + mouse wheel.

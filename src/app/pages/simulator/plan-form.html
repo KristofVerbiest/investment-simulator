@@ -1,4 +1,4 @@
-<form role="group" [attr.aria-label]="'Simulation ' + number()" (submit)="$event.preventDefault()">
+<form role="group" [attr.aria-label]="'Plan ' + number()" (submit)="$event.preventDefault()">
   <span class="dot" [style.background-color]="color()"></span>
 
   <div class="start">
@@ -82,7 +82,7 @@
     <button
       matButton
       type="button"
-      [attr.aria-label]="'Remove simulation ' + number()"
+      [attr.aria-label]="'Remove plan ' + number()"
       (click)="removed.emit()"
     >
       Remove

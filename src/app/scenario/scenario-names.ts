@@ -27,7 +27,7 @@ export function nameScenarios(scenarios: readonly Scenario[]): ReadonlyMap<Scena
     scenarios.map((scenario, index) => {
       const name = names[index];
       const isUnique = names.filter((other) => other === name).length === 1;
-      const number = `Simulation ${index + 1}`;
+      const number = `Plan ${index + 1}`;
       return [scenario, isUnique ? name : name ? `${name} (${number.toLowerCase()})` : number];
     }),
   );

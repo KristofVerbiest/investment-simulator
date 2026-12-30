@@ -15,7 +15,7 @@ import { describeAmount, hasWithdrawals, Scenario, ScenarioSettings } from './sc
     <table role="table" [class.with-withdrawals]="showRanOut()">
       <thead role="rowgroup">
         <tr role="row">
-          <th role="columnheader" scope="col" class="name">Simulation</th>
+          <th role="columnheader" scope="col" class="name">Plan</th>
           <th role="columnheader" scope="col">Paid in</th>
           <th role="columnheader" scope="col">Median final balance</th>
           <th role="columnheader" scope="col">Worst final balance</th>

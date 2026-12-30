@@ -23,10 +23,10 @@
 
 <div class="add">
   @if (store.freeSlots() === 0) {
-    <span>Remove a simulation to add another one.</span>
+    <span>Remove a plan to add another one.</span>
   }
   <button matButton="tonal" [disabled]="store.freeSlots() === 0" (click)="store.add()">
     <mat-icon svgIcon="add" />
-    Add another simulation
+    Add another plan
   </button>
 </div>

@@ -44,11 +44,11 @@ describe('nameScenarios', () => {
   });
 
   it('gives identical scenarios a number', () => {
-    expect(namesOf({}, {})).toEqual(['Simulation 1', 'Simulation 2']);
+    expect(namesOf({}, {})).toEqual(['Plan 1', 'Plan 2']);
     expect(namesOf({}, { horizonYears: 20 }, {})).toEqual([
-      '10 years (simulation 1)',
+      '10 years (plan 1)',
       '20 years',
-      '10 years (simulation 3)',
+      '10 years (plan 3)',
     ]);
   });
 
