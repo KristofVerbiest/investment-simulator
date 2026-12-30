@@ -47,6 +47,7 @@ test('simulates withdrawals', async ({ page }, { project }) => {
 
   await page.getByRole('button', { name: 'Set a goal' }).click();
   await page.getByRole('group', { name: 'An amount of money' }).getByRole('button').first().click();
+  await page.getByText('How often did each final balance occur?').click();
   await expect(page.locator('app-histogram-chart canvas')).toBeVisible();
   // Long names, also in hidden tooltips, must not make the page wider than the screen.
   expect(
@@ -81,6 +82,9 @@ test('builds up the page around a goal', async ({ page, isMobile }, { project })
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'My goal' })).toBeFocused();
   await expect(chance).toHaveCount(1);
+  await expect(page.locator('app-histogram-chart')).toHaveCount(0);
+  await takeScreenshot('without-histogram');
+  await page.getByText('How often did each final balance occur?').click();
   await expect(page.locator('app-histogram-chart canvas')).toBeVisible();
   const goal = page.getByRole('textbox', { name: 'A final balance of at least' });
   await expect(goal).toHaveValue('5,000');
@@ -106,6 +110,9 @@ test('builds up the page around a goal', async ({ page, isMobile }, { project })
   await page.getByRole('link', { name: 'Simulator', exact: true }).click();
   await expect(goal).toHaveValue('5,000');
 
+  // The histogram stays open when the goal changes.
+  await page.getByText('How often did each final balance occur?').click();
+  await expect(page.locator('app-histogram-chart canvas')).toBeVisible();
   await page.getByRole('button', { name: 'Change goal' }).click();
   await picker.getByRole('button', { name: '5% Doubles your money' }).click();
   await expect(page.getByRole('textbox', { name: 'A return of at least' })).toHaveValue('5');

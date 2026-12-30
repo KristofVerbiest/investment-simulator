@@ -13,16 +13,6 @@ section:focus {
   gap: 20px;
 }
 
-summary {
-  cursor: pointer;
-
-  h2 {
-    display: inline;
-    font-size: 1rem;
-    font-weight: 600;
-  }
-}
-
 app-returns-chart {
   display: block;
   margin-top: 20px;

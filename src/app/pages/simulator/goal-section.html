@@ -32,34 +32,37 @@
     </p>
   }
 
-  @if (inHistogram(); as scenario) {
-    <app-histogram-chart
-      [class.outdated]="scenario.isOutdated()"
-      [show]="goal.kind"
-      [heading]="
-        goal.kind === 'balance'
-          ? 'How often did each final balance occur?'
-          : 'How often did each return occur?'
-      "
-      [scenario]="scenario"
-      [showShares]="false"
-      hint="Click in the chart to move the goal."
-      [range]="store.returnRange()"
-      [highestShare]="goal.kind === 'balance' ? undefined : highestShare()"
-      [threshold]="goal.lastValidValue()"
-      (thresholdChange)="goal.set($event)"
-    >
-      @if (store.scenarios().length > 1) {
-        <app-scenario-picker
-          figureLegend
-          aria-label="Show the histogram of"
-          [scenarios]="store.scenarios()"
-          [selected]="scenario"
-          (picked)="inspected.set($event)"
-        />
-      }
-    </app-histogram-chart>
-  }
+  <!-- For advanced users, so it's only shown when they ask for it. -->
+  <details #histogram [open]="showHistogram()" (toggle)="showHistogram.set(histogram.open)">
+    <summary>
+      <h3>{{ histogramTitles[goal.kind] }}</h3>
+    </summary>
+    @if (showHistogram() && inHistogram(); as scenario) {
+      <app-histogram-chart
+        [class.outdated]="scenario.isOutdated()"
+        [show]="goal.kind"
+        [heading]="histogramTitles[goal.kind]"
+        [showHeading]="false"
+        [scenario]="scenario"
+        [showShares]="false"
+        hint="Click in the chart to move the goal."
+        [range]="store.returnRange()"
+        [highestShare]="goal.kind === 'balance' ? undefined : highestShare()"
+        [threshold]="goal.lastValidValue()"
+        (thresholdChange)="goal.set($event)"
+      >
+        @if (store.scenarios().length > 1) {
+          <app-scenario-picker
+            figureLegend
+            aria-label="Show the histogram of"
+            [scenarios]="store.scenarios()"
+            [selected]="scenario"
+            (picked)="inspected.set($event)"
+          />
+        }
+      </app-histogram-chart>
+    }
+  </details>
 } @else {
   <div>
     <h2>Do you have a goal?</h2>

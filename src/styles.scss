@@ -136,6 +136,18 @@ h1 {
   }
 }
 
+// The title of a panel that is closed until the user asks for it.
+summary {
+  cursor: pointer;
+
+  h2,
+  h3 {
+    display: inline;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+}
+
 // The value of a goal, where it's chosen and where it's adjusted.
 .goal-field {
   box-sizing: border-box;

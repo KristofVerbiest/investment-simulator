@@ -11,6 +11,7 @@ class FakeHistogram {
   readonly show = input<string>();
   readonly scenario = input<unknown>();
   readonly heading = input<string>();
+  readonly showHeading = input<boolean>();
   readonly showShares = input<boolean>();
   readonly hint = input<string>();
   readonly range = input<unknown>();
@@ -66,7 +67,23 @@ describe('GoalSection', () => {
     await click('$1,000');
     expect(store.goal()?.kind).toBe('balance');
     expect(element().querySelector('app-comparison-table')).not.toBeNull();
-    expect(element().querySelector('app-histogram-chart')?.textContent).toBe('balance');
+  });
+
+  it('only shows the histogram when the user asks for it', async () => {
+    const histogram = () => element().querySelector('app-histogram-chart')?.textContent;
+    await click('Set a goal');
+    await click('$1,000');
+    expect(histogram()).toBeUndefined();
+
+    const panel = element().querySelector('details')!;
+    panel.open = true;
+    panel.dispatchEvent(new Event('toggle'));
+    await fixture.whenStable();
+    expect(histogram()).toBe('balance');
+
+    await click('Change goal');
+    await click('5%');
+    expect(histogram()).toBe('annualizedReturn');
   });
 
   it('accepts an own value, if it is valid', async () => {

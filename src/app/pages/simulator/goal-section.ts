@@ -17,6 +17,7 @@ import {
   haveDifferentTiming,
   haveMixedInflation,
   highestShare,
+  ResultKind,
   Scenario,
 } from '../../scenario/scenario';
 import { ScenarioPicker } from '../../scenario/scenario-picker';
@@ -46,6 +47,13 @@ export class GoalSection {
   );
   protected readonly hasMixedInflation = computed(() => haveMixedInflation(this.store.scenarios()));
   protected readonly highestShare = computed(() => highestShare(this.store.scenarios()));
+
+  protected readonly histogramTitles: Record<ResultKind, string> = {
+    balance: 'How often did each final balance occur?',
+    annualizedReturn: 'How often did each return occur?',
+  };
+  /** Stays open when the user changes the goal. */
+  protected readonly showHistogram = signal(false);
 
   /** The scenario that the user wants to see in the histogram. */
   protected readonly inspected = signal<Scenario | undefined>(undefined);

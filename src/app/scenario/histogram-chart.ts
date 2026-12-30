@@ -59,6 +59,7 @@ const KINDS: Record<ResultKind, Kind> = {
   template: `
     <app-chart-figure
       [heading]="heading()"
+      [showHeading]="showHeading()"
       [option]="option()"
       [table]="table"
       [height]="height()"
@@ -80,6 +81,8 @@ export class HistogramChart {
   readonly range = input<ReturnRange>();
   readonly threshold = model(0);
   readonly heading = input('How often did each return occur?');
+  /** Not needed when the chart is in a panel with the same title. */
+  readonly showHeading = input(true);
   readonly height = input(240);
   /** What a click in the chart does; empty if that isn't useful. */
   readonly hint = input('Click in the chart to move the line.');
