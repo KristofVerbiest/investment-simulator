@@ -79,8 +79,7 @@ test('builds up the page around a goal', async ({ page }, { project }) => {
   await picker.getByRole('textbox', { name: 'Another amount' }).fill('5000');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'My goal' })).toBeFocused();
-  // In the summary and next to the bars.
-  await expect(chance).toHaveCount(2);
+  await expect(chance).toHaveCount(1);
   await expect(page.locator('app-histogram-chart canvas')).toBeVisible();
   const goal = page.getByRole('textbox', { name: 'A final balance of at least' });
   await expect(goal).toHaveValue('5,000');

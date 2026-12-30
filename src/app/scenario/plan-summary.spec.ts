@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MarketData } from '../data/market-data';
 import { Sample } from '../domain/sample';
-import { Goal } from './goal';
 import { PlanSummary } from './plan-summary';
 import { Scenario, ScenarioSettings } from './scenario';
 
@@ -72,14 +71,6 @@ describe('PlanSummary', () => {
     expect(withdrawing.slice(0, 2)).toEqual(['$1,000 − $10 a month, 1 year', '$1,000']);
     expect(withdrawing.at(-1)).toBe('0.0%');
     expect(tooMuch.at(-1)).toBe('100.0%');
-  });
-
-  it('shows the chance to reach the goal of the user', async () => {
-    fixture.componentRef.setInput('goal', new Goal('balance', 1900));
-    const [first, second] = await rowsFor(createScenario(), createScenario({ startSavings: 500 }));
-    expect(first).toHaveLength(6);
-    expect(first.at(-1)).toBe('75.0%');
-    expect(second.at(-1)).toBe('0.0%');
   });
 
   it('mentions the choices for dividends and inflation', async () => {
