@@ -7,6 +7,7 @@ import {
   linkedSignal,
   output,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { form, FormField, max, min, required, SchemaPath, validate } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
@@ -23,13 +24,16 @@ export const MAX_HORIZON_YEARS = 40;
 
 /** Explains the options; shown next to their labels. */
 export const OPTION_HELP = {
+  monthlySavings:
+    'The amount that you add every month. Enter a negative amount, like -500, to take money out ' +
+    'every month instead, until there is nothing left.',
   dividends:
     'Companies pay a part of their profit to their shareholders. Switch this on to use that money ' +
     'to buy more of the index every month. Without it, the results only follow the price.',
   inflation:
     'Money buys less over time. Switch this on to subtract inflation from the returns, so that the ' +
     "results are in today's money. The amounts that you invest are in today's money too, including " +
-    'the later monthly savings.',
+    'the later monthly savings or withdrawals.',
 };
 
 /** The values as they are being edited. Amounts are text, to be able to show thousands separators. */
@@ -70,6 +74,8 @@ export class PlanForm {
     () => this.theme.chartPalette().series[this.scenario().colorSlot],
   );
 
+  private readonly inflationBox = viewChild.required<MatCheckbox>('inflationBox');
+
   private readonly model = linkedSignal<PlanFormModel>(() => {
     const scenario = this.scenario();
     const { withDividends, afterInflation, startSavings, monthlySavings, horizonYears } = untracked(
@@ -86,9 +92,14 @@ export class PlanForm {
 
   protected readonly planForm = form(this.model, (path) => {
     validateAmount(path.startSavings);
+    validate(path.startSavings, ({ value }) =>
+      parseAmount(value()) < 0
+        ? { kind: 'negative', message: "The amount can't be negative." }
+        : undefined,
+    );
     validate(path.startSavings, ({ value, valueOf }) =>
-      parseAmount(value()) === 0 && parseAmount(valueOf(path.monthlySavings)) === 0
-        ? { kind: 'nothingInvested', message: 'Invest more than 0.' }
+      parseAmount(value()) === 0 && parseAmount(valueOf(path.monthlySavings)) <= 0
+        ? { kind: 'nothingInvested', message: 'Enter more than 0.' }
         : undefined,
     );
 
@@ -102,6 +113,12 @@ export class PlanForm {
         ? undefined
         : { kind: 'wholeNumber', message: 'Enter a whole number.' },
     );
+  });
+
+  /** Withdrawals that don't rise with the prices make a plan look safer than it is. */
+  protected readonly ignoresInflation = computed(() => {
+    const { monthlySavings, afterInflation } = this.model();
+    return parseAmount(monthlySavings) < 0 && !afterInflation;
   });
 
   readonly isValid = computed(() => this.planForm().valid());
@@ -123,6 +140,12 @@ export class PlanForm {
     });
   }
 
+  /** Continues with the keyboard at the option, because the button that had the focus disappears. */
+  protected adjustForInflation(): void {
+    this.inflationBox().focus();
+    this.model.update((model) => ({ ...model, afterInflation: true }));
+  }
+
   /** Adds the thousands separators when the user is done; while typing, the cursor would jump. */
   protected formatAmount(field: 'startSavings' | 'monthlySavings'): void {
     const amount = parseAmount(this.model()[field]);
@@ -132,9 +155,9 @@ export class PlanForm {
 }
 
 function validateAmount(path: SchemaPath<string>): void {
-  validate(path, ({ value }) => {
-    const amount = parseAmount(value());
-    if (!Number.isFinite(amount)) return { kind: 'amount', message: 'Enter an amount.' };
-    return amount < 0 ? { kind: 'negative', message: "The amount can't be negative." } : undefined;
-  });
+  validate(path, ({ value }) =>
+    Number.isFinite(parseAmount(value()))
+      ? undefined
+      : { kind: 'amount', message: 'Enter an amount.' },
+  );
 }

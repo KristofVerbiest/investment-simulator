@@ -43,6 +43,13 @@ mat-form-field {
   justify-content: flex-end;
 }
 
+// On a line of its own, below the fields.
+.notice {
+  grid-row: 2;
+  grid-column: 2 / -1;
+  margin-top: 8px;
+}
+
 // The labels are above the columns, but the fields still need their own for screen readers.
 @media (width >= 900px) {
   label,
@@ -68,7 +75,8 @@ mat-form-field {
       'dot start monthly' auto
       '. horizon actions' auto
       '. dividends dividends' auto
-      '. inflation inflation' auto / 14px minmax(0, 1fr) minmax(0, 1fr);
+      '. inflation inflation' auto
+      '. notice notice' auto / 14px minmax(0, 1fr) minmax(0, 1fr);
     gap: 8px 12px;
   }
 
@@ -77,6 +85,16 @@ mat-form-field {
     margin-bottom: 2px;
     color: var(--app-muted);
     font-size: 0.875rem;
+  }
+
+  .label-with-help {
+    display: flex;
+    align-items: center;
+
+    // The touch target is higher than the text, but shouldn't move the field down.
+    app-help-icon {
+      margin: -4px 0 -2px;
+    }
   }
 
   .dot {
@@ -106,6 +124,11 @@ mat-form-field {
     display: flex;
     align-items: center;
     margin: -4px 0 -4px -7px;
+  }
+
+  .notice {
+    grid-area: notice;
+    margin-top: 0;
   }
 
   .dividends {

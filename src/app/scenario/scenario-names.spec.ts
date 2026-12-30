@@ -24,10 +24,19 @@ describe('nameScenarios', () => {
 
   it('mentions every part that differs between any of the scenarios', () => {
     expect(namesOf({}, { startSavings: 0, monthlySavings: 50 }, { withDividends: false })).toEqual([
-      'Lump sum of $1,000, with dividends',
+      '$1,000, with dividends',
       '$50 a month, with dividends',
-      'Lump sum of $1,000, without dividends',
+      '$1,000, without dividends',
     ]);
+  });
+
+  it("doesn't repeat a starting amount that is the same for all plans", () => {
+    expect(namesOf({ monthlySavings: -50 }, { monthlySavings: 100 })).toEqual([
+      '−$50 a month',
+      '+$100 a month',
+    ]);
+    // Without a monthly amount, there would be nothing left to mention.
+    expect(namesOf({}, { monthlySavings: 100 })).toEqual(['$1,000', '$1,000 + $100 a month']);
   });
 
   it('also names the scenario without an option', () => {
@@ -35,16 +44,16 @@ describe('nameScenarios', () => {
   });
 
   it('gives identical scenarios a number', () => {
-    expect(namesOf({}, {})).toEqual(['Simulation 1', 'Simulation 2']);
+    expect(namesOf({}, {})).toEqual(['Plan 1', 'Plan 2']);
     expect(namesOf({}, { horizonYears: 20 }, {})).toEqual([
-      '10 years (simulation 1)',
+      '10 years (plan 1)',
       '20 years',
-      '10 years (simulation 3)',
+      '10 years (plan 3)',
     ]);
   });
 
   it('uses the full title of a single scenario', () => {
-    expect(namesOf({})).toEqual(['Lump sum of $1,000, 10 years, with dividends']);
+    expect(namesOf({})).toEqual(['$1,000, 10 years, with dividends']);
   });
 
   it('accepts an empty list', () => {

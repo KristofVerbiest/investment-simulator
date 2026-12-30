@@ -1,14 +1,15 @@
 <div class="intro">
-  <h1>What would your investment have returned?</h1>
+  <h1>How would your plan have worked out?</h1>
   <p>
-    Choose how much you invest and for how long. The simulator applies your plan to every possible
-    starting month since 1871, in good years and bad years, and shows how often it worked out.
+    Choose how much you invest or take out every month, and for how long. The simulator applies your
+    plan to every possible starting month since 1871, in good years and bad years, and shows how
+    often it worked out.
   </p>
 </div>
 
 @if (marketData.dataSets()) {
   @if (store.scenarios().length > 0) {
-    <section #plans class="card" tabindex="-1" aria-label="Your simulations">
+    <section #plans class="card" tabindex="-1" aria-label="Your plans">
       <app-plan-list />
     </section>
     <section class="card results">

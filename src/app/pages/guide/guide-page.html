@@ -11,9 +11,14 @@
   <ol>
     <li>
       In the <a routerLink="/">simulator</a>, choose <strong>Start a simulation</strong> and fill in
-      the <strong>start savings</strong> and the <strong>monthly savings</strong>. Without monthly
-      savings, you invest a lump sum: you invest once and wait. With monthly savings, you add money
-      every month, also known as dollar cost averaging. You can also combine both.
+      the <strong>starting amount</strong> and the <strong>monthly savings</strong>. Without monthly
+      savings, you invest once and wait, also known as a lump sum. With monthly savings, you add
+      money every month, also known as dollar cost averaging. You can also combine both.
+    </li>
+    <li>
+      Do you want to live off your savings? Fill in <strong>negative monthly savings</strong>: with
+      -500, you take out $500 every month. The rest stays invested. When there isn't enough left,
+      you take out what remains, and the balance stays at $0.
     </li>
     <li>
       Fill in the <strong>horizon</strong>: the number of years before the result is evaluated. The
@@ -22,11 +27,13 @@
     <li>
       Choose what the results include. <strong>Reinvest dividends</strong> uses the dividends to buy
       more of the index every month. <strong>Adjust for inflation</strong> shows what the money was
-      really worth, in dollars with a constant purchasing power.
+      really worth, in dollars with a constant purchasing power. It's on by default. Without it,
+      plans with withdrawals look safer than they are: you would take out the same number of dollars
+      while prices keep rising.
     </li>
     <li>
-      Choose <strong>Add another simulation</strong> to compare several plans with each other. A new
-      plan starts as a copy of the last one, so you only have to fill in what's different.
+      Choose <strong>Add another plan</strong> to compare several plans with each other. A new plan
+      starts as a copy of the last one, so you only have to fill in what's different.
     </li>
   </ol>
 
@@ -34,17 +41,28 @@
   <ul>
     <li>
       The <strong>final balance</strong> is the value of the portfolio at the end of the investment
-      horizon.
+      horizon. It doesn't include the money that you took out along the way.
     </li>
     <li>
       The <strong>annualized return</strong> is the interest rate that a savings account would need
-      to give the same result with the same deposits. You can use it to compare plans with different
-      amounts or horizons. Be careful when one plan invests more gradually than another: the return
-      ignores the money that is still waiting to be invested. Compare the final balances instead.
+      to give the same result with the same deposits and withdrawals. You can use it to compare
+      plans with different amounts or horizons. Be careful when one plan invests more gradually than
+      another: the return ignores the money that is still waiting to be invested. Compare the final
+      balances instead.
     </li>
     <li>
       The <strong>median</strong> is the result in the middle: half of the simulations were better,
       and half were worse.
+    </li>
+    <li>
+      The <strong>chance of a loss</strong> is the share of the simulations that gave back less than
+      what was paid in. Money that you took out counts too, so a plan can run out of money without a
+      loss.
+    </li>
+    <li>
+      The <strong>chance of running out of money</strong> is the share of the simulations in which
+      there wasn't enough money for all withdrawals. It's only shown when a plan has negative
+      monthly savings.
     </li>
   </ul>
 
@@ -55,7 +73,7 @@
   </p>
   <ul>
     <li>
-      <strong>Growth over time</strong>: how does the balance evolve from the start to the end of
+      <strong>Balance over time</strong>: how does the balance evolve from the start to the end of
       the investment? The lines are the medians. Click a plan to see all percentiles: the colored
       area shows its good and bad periods. Click it again to hide them.
     </li>
@@ -131,7 +149,19 @@
       The prices are monthly averages, which are smoother than the price on a single day. The
       extremes were a bit worse, and a bit better, for somebody who invested on one specific day.
     </li>
-    <li>Costs and taxes are not included. They would have made the return lower.</li>
+    <li>
+      Costs and taxes are not included. They would have made the return lower. With withdrawals,
+      they come on top of the money that you take out, so you would run out of money sooner.
+    </li>
+    <li>
+      All the money stays invested in stocks. Many people who live off their savings also keep a
+      part in bonds or cash, to depend less on a crash in the first years. The simulator can't show
+      that.
+    </li>
+    <li>
+      The horizon is at most 40 years. If you stop working early, your money may have to last
+      longer.
+    </li>
     <li>
       The simulated periods overlap. Two investments of 20 years that start a month apart are almost
       the same, so hundreds of simulations contain much less independent evidence than it seems.
@@ -140,7 +170,8 @@
       All amounts are in US dollars. If you adjust for inflation, they are in today's money: the
       value of the dollar at the start of the investment. That includes the monthly savings. To save
       the equivalent of $100 every month, you would have to pay in more dollars as prices rise, but
-      "Invested" still counts each of those payments as $100.
+      "Paid in" still counts each of those payments as $100. In the same way, withdrawals rise with
+      the prices.
     </li>
   </ul>
 </article>

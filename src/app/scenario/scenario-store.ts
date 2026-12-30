@@ -6,7 +6,7 @@ import { createBalanceThreshold, createReturnThreshold } from './threshold';
 
 const DEFAULT_SETTINGS: ScenarioSettings = {
   withDividends: true,
-  afterInflation: false,
+  afterInflation: true,
   startSavings: 1000,
   monthlySavings: 0,
   horizonYears: 10,

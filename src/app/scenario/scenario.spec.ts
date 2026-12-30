@@ -33,4 +33,8 @@ describe('haveDifferentTiming', () => {
     expect(haveDifferentTiming([plan(0, 100, 1), plan(0, 70, 30)])).toBe(false);
     expect(haveDifferentTiming([])).toBe(false);
   });
+
+  it('ignores plans with withdrawals', () => {
+    expect(haveDifferentTiming([plan(0, 100, 1), plan(1200, -10, 1)])).toBe(false);
+  });
 });

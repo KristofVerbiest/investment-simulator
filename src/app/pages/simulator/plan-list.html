@@ -1,8 +1,11 @@
 <!-- The fields have their own labels for screen readers. -->
 <div class="labels">
   <span></span>
-  <span aria-hidden="true">Start savings</span>
-  <span aria-hidden="true">Monthly savings</span>
+  <span aria-hidden="true">Starting amount</span>
+  <span class="option">
+    <span aria-hidden="true">Monthly savings</span>
+    <app-help-icon label="Monthly savings" [text]="help.monthlySavings" />
+  </span>
   <span aria-hidden="true">Horizon (years)</span>
   <span class="option">
     <span aria-hidden="true">Reinvest dividends</span>
@@ -20,10 +23,10 @@
 
 <div class="add">
   @if (store.freeSlots() === 0) {
-    <span>Remove a simulation to add another one.</span>
+    <span>Remove a plan to add another one.</span>
   }
   <button matButton="tonal" [disabled]="store.freeSlots() === 0" (click)="store.add()">
     <mat-icon svgIcon="add" />
-    Add another simulation
+    Add another plan
   </button>
 </div>

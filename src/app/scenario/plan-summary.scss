@@ -49,6 +49,12 @@ thead th {
   }
 }
 
+// Doesn't make the line higher.
+thead app-help-icon {
+  margin: -4px;
+  vertical-align: middle;
+}
+
 tbody .name {
   font-weight: 500;
 }
@@ -78,6 +84,11 @@ tbody .name {
     gap: 4px 8px;
     padding: 10px 0;
     font-size: 0.875rem;
+  }
+
+  // Five numbers don't fit next to each other.
+  .with-withdrawals tr {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   th,

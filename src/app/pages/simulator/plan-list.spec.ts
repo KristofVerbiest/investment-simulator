@@ -30,7 +30,7 @@ describe('PlanList', () => {
   });
 
   it('removes the simulation of the row', async () => {
-    await click('Remove simulation 1');
+    await click('Remove plan 1');
     expect(horizons()).toEqual(['20']);
   });
 
