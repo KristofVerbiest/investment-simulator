@@ -18,7 +18,6 @@ import {
   haveDifferentTiming,
   haveMixedInflation,
   highestBalance,
-  highestShare,
   ResultKind,
   Scenario,
 } from '../../scenario/scenario';
@@ -56,11 +55,8 @@ export class GoalSection {
     haveDifferentTiming(this.store.scenarios()),
   );
   protected readonly hasMixedInflation = computed(() => haveMixedInflation(this.store.scenarios()));
-  /** The histogram has the same axes for every plan, so that the user can compare them. */
+  /** The histogram has the same axis for every plan, so that the user can compare them. */
   protected readonly highestBalance = computed(() => highestBalance(this.store.scenarios()));
-  protected readonly highestShare = computed(() =>
-    highestShare(this.store.scenarios(), this.store.goal()?.kind ?? 'annualizedReturn'),
-  );
 
   protected readonly histogramTitles: Record<ResultKind, string> = {
     balance: 'How often did each final balance occur?',

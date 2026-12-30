@@ -95,8 +95,6 @@ export class HistogramChart {
   readonly hint = input('Click in the chart to move the line.');
   /** Mentions how many returns are below and above the threshold. Not available for balances. */
   readonly showShares = input(true);
-  /** The share (0-1) that must fit in the chart, to give several histograms the same height. */
-  readonly highestShare = input<number>();
 
   private readonly theme = inject(Theme);
   private readonly kind = computed(() => KINDS[this.show()]);
@@ -162,13 +160,10 @@ export class HistogramChart {
     const bins = this.bins();
     const { scale, formatThreshold, describeThreshold } = this.kind();
     const { min, max, interval, format, showsEnds } = this.axis();
-    const highestShare = this.highestShare();
-    // A multiple of 3, to divide the axis in three round intervals.
-    const yMax = highestShare ? Math.min(100, Math.ceil((highestShare * 100) / 3) * 3) : undefined;
 
     return {
       animation: false,
-      grid: { left: 44, right: showsEnds ? 28 : 16, top: 24, bottom: 28 },
+      grid: { left: showsEnds ? 28 : 16, right: showsEnds ? 28 : 16, top: 24, bottom: 28 },
       tooltip: {
         ...tooltipStyle(palette),
         // Shows what a click does: it moves the threshold to this line.
@@ -201,15 +196,8 @@ export class HistogramChart {
           showMaxLabel: showsEnds,
         },
       },
-      yAxis: {
-        ...axisStyle(palette),
-        axisLine: { show: false },
-        type: 'value',
-        splitNumber: 3,
-        max: yMax,
-        interval: yMax && (yMax === 100 ? 25 : yMax / 3),
-        axisLabel: { ...axisStyle(palette).axisLabel, formatter: '{value}%' },
-      },
+      // The share of a bar depends on its width, so only the shape matters: it uses the full height.
+      yAxis: { type: 'value', show: false, max: 'dataMax' },
       series: [
         {
           type: 'custom',

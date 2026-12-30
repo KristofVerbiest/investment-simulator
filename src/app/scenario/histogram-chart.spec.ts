@@ -83,26 +83,17 @@ describe('HistogramChart', () => {
     ]);
   });
 
-  it('can have the same axes as the histogram of a plan with higher balances', async () => {
-    const axes = () => {
-      const { option } = fixture.debugElement.query(By.directive(FakeChart))
-        .componentInstance as FakeChart;
-      const { xAxis, yAxis } = option() as Record<'xAxis' | 'yAxis', { max: number }>;
-      return [xAxis.max, yAxis.max];
-    };
+  it('can have the same axis as the histogram of a plan with higher balances', async () => {
     fixture.componentRef.setInput('highestBalance', 18_000);
-    fixture.componentRef.setInput('highestShare', 0.5);
     await show('balance', 1500);
-    expect(axes()).toEqual([20_000, 51]);
+    const { option } = fixture.debugElement.query(By.directive(FakeChart))
+      .componentInstance as FakeChart;
+    expect((option() as { xAxis: { max: number } }).xAxis.max).toBe(20_000);
     // The bars are $500 wide.
     click(2040);
     expect(fixture.componentInstance.threshold()).toBe(2000);
     click(2300);
     expect(fixture.componentInstance.threshold()).toBe(2500);
-
-    fixture.componentRef.setInput('highestShare', 1);
-    await fixture.whenStable();
-    expect(axes()).toEqual([20_000, 100]);
   });
 
   it('can leave out the shares', async () => {

@@ -48,7 +48,6 @@
         hint="Click in the chart to move the goal."
         [range]="store.returnRange()"
         [highestBalance]="highestBalance()"
-        [highestShare]="highestShare()"
         [threshold]="goal.lastValidValue()"
         (thresholdChange)="goal.set($event)"
       >

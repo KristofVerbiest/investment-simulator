@@ -17,7 +17,6 @@ class FakeHistogram {
   readonly hint = input<string>();
   readonly range = input<unknown>();
   readonly highestBalance = input<number>();
-  readonly highestShare = input<number>();
   readonly threshold = input<number>();
 }
 
