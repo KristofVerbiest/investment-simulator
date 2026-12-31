@@ -147,22 +147,18 @@ describe('GoalSection', () => {
   });
 
   it('leads back to the plans', async () => {
-    const events: string[] = [];
-    fixture.componentInstance.addPlan.subscribe(() => events.push('add'));
-    fixture.componentInstance.changePlans.subscribe(() => events.push('change'));
+    let count = 0;
+    fixture.componentInstance.changePlans.subscribe(() => count++);
     expect(text()).not.toContain('What if you changed your plan?');
     await click('Set a goal');
-    await click('A return per year');
-    await click('5%');
-    await click('Add another plan');
+    await click('$1,000');
     await click('Change my plan');
-    expect(events).toEqual(['add', 'change']);
+    expect(count).toBe(1);
 
-    while (store.freeSlots() > 0) store.add();
+    store.add();
     await fixture.whenStable();
-    expect(text()).not.toContain('Add another plan');
     await click('Change my plans');
-    expect(events).toEqual(['add', 'change', 'change']);
+    expect(count).toBe(2);
   });
 
   it('accepts an own value, if it is valid', async () => {

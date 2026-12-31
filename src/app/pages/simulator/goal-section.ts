@@ -45,8 +45,6 @@ import { GoalPicker } from './goal-picker';
   styleUrl: './goal-section.scss',
 })
 export class GoalSection {
-  /** The user wants to compare the plans with a new one. */
-  readonly addPlan = output<void>();
   /** The user wants to go back to the plans. */
   readonly changePlans = output<void>();
 

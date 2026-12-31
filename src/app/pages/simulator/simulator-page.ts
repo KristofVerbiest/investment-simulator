@@ -37,34 +37,12 @@ export class SimulatorPage {
   protected showPlans(): void {
     moveTo(this.plans()?.nativeElement);
   }
-
-  /** Adds a plan and continues at its first field. */
-  protected addPlan(): void {
-    this.store.add();
-    afterNextRender(
-      () => {
-        const forms = this.plans()?.nativeElement.querySelectorAll<HTMLElement>('app-plan-form');
-        const added = forms?.[forms.length - 1];
-        const field = added?.querySelector('input');
-        // In the middle, so that the other plans and the labels above the columns are visible too.
-        moveTo(added, { focus: field, block: 'center' });
-        field?.select();
-      },
-      { injector: this.injector },
-    );
-  }
 }
 
 /** Scrolls to an element, and also continues there with the keyboard. */
-function moveTo(
-  element: HTMLElement | undefined,
-  {
-    focus = element,
-    block = 'start',
-  }: { focus?: HTMLElement | null; block?: ScrollLogicalPosition } = {},
-): void {
+function moveTo(element: HTMLElement | undefined): void {
   const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  focus?.focus({ preventScroll: true });
+  element?.focus({ preventScroll: true });
   // The movement shows that this is another place on the same page.
-  element?.scrollIntoView({ block, behavior: isCalm ? 'auto' : 'smooth' });
+  element?.scrollIntoView({ block: 'start', behavior: isCalm ? 'auto' : 'smooth' });
 }

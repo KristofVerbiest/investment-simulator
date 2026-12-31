@@ -377,30 +377,21 @@ test('leads from the goal to the plans', async ({ page }, { project }) => {
     page.screenshot({ path: `test-results/screenshots/loop-${name}-${project.name}.png` });
   await page.getByRole('button', { name: 'Set a goal' }).click();
   await page.getByRole('button', { name: '$40,000' }).click();
-  const addAnother = page
-    .getByRole('region', { name: 'Your goal' })
-    .getByRole('button', { name: 'Add another plan' });
-  await addAnother.scrollIntoViewIfNeeded();
+  const change = page.getByRole('button', { name: 'Change my plan' });
+  await change.scrollIntoViewIfNeeded();
   await takeScreenshot('next-step');
   await page.emulateMedia({ colorScheme: 'dark' });
   await takeScreenshot('next-step-dark');
   await page.emulateMedia({ colorScheme: 'light' });
 
-  await addAnother.click();
-  const added = page.getByRole('group', { name: 'Plan 2' });
-  const amount = added.getByRole('textbox', { name: 'Starting amount' });
-  await expect(amount).toBeFocused();
-  await expect(added).toBeInViewport({ ratio: 1 });
-  // The value is selected, so typing replaces it.
-  await page.keyboard.type('1500');
-  await expect(amount).toHaveValue('1500');
-  await takeScreenshot('new-plan');
+  await change.click();
+  await expect(page.getByRole('region', { name: 'Your plan' })).toBeFocused();
+  await expect(page.getByRole('group', { name: 'Plan 1' })).toBeInViewport({ ratio: 1 });
 
+  // The goal follows the changes.
+  await page.getByRole('button', { name: 'Add another plan' }).click();
   await expect(page.locator('app-comparison-table tbody tr')).toHaveCount(2);
-
-  await page.getByRole('button', { name: 'Change my plans' }).click();
-  await expect(page.getByRole('region', { name: 'Your plans' })).toBeFocused();
-  await expect(added).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Change my plans' })).toHaveCount(1);
 });
 
 test('previews another goal in the histogram', async ({ page, isMobile }, { project }) => {

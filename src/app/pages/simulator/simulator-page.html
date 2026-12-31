@@ -23,7 +23,7 @@
         <app-balance-chart [scenarios]="store.scenarios()" />
       </section>
       <section class="card" aria-labelledby="goal-title">
-        <app-goal-section (addPlan)="addPlan()" (changePlans)="showPlans()" />
+        <app-goal-section (changePlans)="showPlans()" />
       </section>
     }
   } @else {
