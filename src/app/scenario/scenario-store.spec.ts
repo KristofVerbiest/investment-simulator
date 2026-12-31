@@ -34,19 +34,25 @@ describe('ScenarioStore', () => {
     expect(store.returnRange()).toEqual({ min: 0, max: 0 });
   });
 
-  it('keeps the goal until the last scenario is removed', () => {
+  it('keeps the goal and the results until the last scenario is removed', () => {
+    expect(store.showResults()).toBe(false);
+    store.showResults.set(true);
     const goal = new Goal('balance', 2000);
     store.goal.set(goal);
     store.add();
     store.remove(store.scenarios()[0]);
     expect(store.goal()).toBe(goal);
+    expect(store.showResults()).toBe(true);
     store.remove(store.scenarios()[0]);
     expect(store.goal()).toBeUndefined();
+    expect(store.showResults()).toBe(false);
   });
 
-  it('starts with one amount for 10 years, after inflation', () => {
+  it('starts with an amount and monthly savings for 10 years, after inflation', () => {
     const [scenario] = store.scenarios();
-    expect(scenario.title()).toBe('$1,000, 10 years, with dividends, after inflation');
+    expect(scenario.title()).toBe(
+      '$10,000 + $100 a month, 10 years, with dividends, after inflation',
+    );
     expect(scenario.outcome()?.runs).toHaveLength(80);
     expect(scenario.outcome()?.summary.median).toBeCloseTo(0.127, 2);
   });
@@ -66,7 +72,7 @@ describe('ScenarioStore', () => {
     store.remove(store.scenarios()[0]);
     store.add();
     expect(store.scenarios().map((scenario) => scenario.title())).toEqual([
-      '$1,000, 10 years, with dividends, after inflation',
+      '$10,000 + $100 a month, 10 years, with dividends, after inflation',
     ]);
   });
 
@@ -82,12 +88,15 @@ describe('ScenarioStore', () => {
       scenario.settings.update((settings) => ({ ...settings, withDividends, afterInflation }));
       return scenario.title();
     };
-    expect(titleWith(false, false)).toBe('$1,000, 10 years');
-    expect(titleWith(false, true)).toBe('$1,000, 10 years, after inflation');
-    expect(titleWith(true, true)).toBe('$1,000, 10 years, with dividends, after inflation');
+    expect(titleWith(false, false)).toBe('$10,000 + $100 a month, 10 years');
+    expect(titleWith(false, true)).toBe('$10,000 + $100 a month, 10 years, after inflation');
+    expect(titleWith(true, true)).toBe(
+      '$10,000 + $100 a month, 10 years, with dividends, after inflation',
+    );
   });
 
   it('recognizes scenarios with the same returns, whatever the amount', () => {
+    store.scenarios()[0].settings.update((settings) => ({ ...settings, monthlySavings: 0 }));
     store.add();
     const [first, second] = store.scenarios();
     second.settings.update((settings) => ({ ...settings, startSavings: 777, horizonYears: 10 }));

@@ -18,6 +18,10 @@ section {
   justify-self: start;
 }
 
+#plans-title {
+  margin-bottom: 16px;
+}
+
 .results {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

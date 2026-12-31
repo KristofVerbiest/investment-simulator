@@ -1,5 +1,5 @@
 <div class="header">
-  <h2 id="goal-question">What do you want to achieve?</h2>
+  <h3 id="goal-question">What do you want to achieve?</h3>
   <button matButton type="button" (click)="cancelled.emit()">Cancel</button>
 </div>
 
@@ -7,7 +7,7 @@
   @for (choice of choices(); track choice.kind) {
     <div class="choice" role="group" [attr.aria-label]="choice.title">
       <div>
-        <h3>{{ choice.title }}</h3>
+        <h4>{{ choice.title }}</h4>
         <p>
           {{ choice.explanation }}
           @if (choice.help; as help) {

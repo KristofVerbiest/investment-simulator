@@ -7,8 +7,8 @@ import { commonReturnRange, Scenario, ScenarioSettings } from './scenario';
 const DEFAULT_SETTINGS: ScenarioSettings = {
   withDividends: true,
   afterInflation: true,
-  startSavings: 1000,
-  monthlySavings: 0,
+  startSavings: 10_000,
+  monthlySavings: 100,
   horizonYears: 10,
 };
 
@@ -27,6 +27,8 @@ export class ScenarioStore {
   readonly returnRange = computed(() => commonReturnRange(this._scenarios()));
   /** The user has at most one goal, for all scenarios together. It's kept, like the scenarios. */
   readonly goal = signal<Goal | undefined>(undefined);
+  /** Whether the user has asked for the results. From then on, they follow every change. */
+  readonly showResults = signal(false);
 
   /** Adds a copy of the last scenario, so that only the differences have to be filled in. */
   add(): void {
@@ -36,10 +38,12 @@ export class ScenarioStore {
     this._scenarios.update((scenarios) => [...scenarios, scenario]);
   }
 
-  /** Without scenarios, the page starts from the beginning, so the goal is removed too. */
+  /** Without scenarios, the page starts from the beginning, also without a goal and results. */
   remove(scenario: Scenario): void {
     this._scenarios.update((scenarios) => scenarios.filter((other) => other !== scenario));
-    if (this._scenarios().length === 0) this.goal.set(undefined);
+    if (this._scenarios().length > 0) return;
+    this.goal.set(undefined);
+    this.showResults.set(false);
   }
 
   private findFreeColorSlot(): number {

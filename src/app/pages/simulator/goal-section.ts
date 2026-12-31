@@ -52,7 +52,11 @@ export class GoalSection {
 
   protected readonly store = inject(ScenarioStore);
   private readonly injector = inject(Injector);
-  /** Where to continue with the keyboard when the content of this section is replaced. */
+  private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
+  /**
+   * Where to continue with the keyboard when the content of this section is replaced. If there is
+   * nothing to choose, that's the title.
+   */
   private readonly next = viewChild<unknown, ElementRef<HTMLElement>>('next', { read: ElementRef });
 
   protected readonly isChoosing = signal(false);
@@ -99,8 +103,9 @@ export class GoalSection {
 
   /** The button that had the focus disappears. */
   private moveFocus(): void {
-    afterNextRender(() => this.next()?.nativeElement.focus({ preventScroll: true }), {
-      injector: this.injector,
-    });
+    afterNextRender(
+      () => (this.next() ?? this.title()).nativeElement.focus({ preventScroll: true }),
+      { injector: this.injector },
+    );
   }
 }

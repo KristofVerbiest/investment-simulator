@@ -19,6 +19,7 @@ export class SimulatorPage {
   protected readonly store = inject(ScenarioStore);
   private readonly injector = inject(Injector);
   private readonly plans = viewChild<ElementRef<HTMLElement>>('plans');
+  private readonly results = viewChild<ElementRef<HTMLElement>>('results');
 
   /** Continues with the keyboard at the plan, because the button that had the focus disappears. */
   protected start(): void {
@@ -26,6 +27,11 @@ export class SimulatorPage {
     afterNextRender(() => this.plans()?.nativeElement.focus({ preventScroll: true }), {
       injector: this.injector,
     });
+  }
+
+  protected showResults(): void {
+    this.store.showResults.set(true);
+    afterNextRender(() => moveTo(this.results()?.nativeElement), { injector: this.injector });
   }
 
   protected showPlans(): void {

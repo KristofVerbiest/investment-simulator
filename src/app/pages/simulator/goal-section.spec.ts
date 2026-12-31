@@ -66,6 +66,11 @@ describe('GoalSection', () => {
     });
     store = TestBed.inject(ScenarioStore);
     store.add();
+    store.scenarios()[0].settings.update((settings) => ({
+      ...settings,
+      startSavings: 1000,
+      monthlySavings: 0,
+    }));
     fixture = TestBed.createComponent(GoalSection);
     await fixture.whenStable();
   });

@@ -1,3 +1,13 @@
+<div class="header">
+  <h2 #title id="goal-title" class="card-title" tabindex="-1">Your goal</h2>
+  @if (store.goal() && !isChoosing()) {
+    <div>
+      <button matButton type="button" (click)="setChoosing(true)">Change goal</button>
+      <button matButton type="button" (click)="removeGoal()">Remove goal</button>
+    </div>
+  }
+</div>
+
 @if (isChoosing()) {
   <app-goal-picker
     #next
@@ -6,14 +16,7 @@
     (cancelled)="setChoosing(false)"
   />
 } @else if (store.goal(); as goal) {
-  <div class="header">
-    <h2 #next tabindex="-1">My goal:</h2>
-    <app-goal-input [goal]="goal" />
-    <div>
-      <button matButton type="button" (click)="setChoosing(true)">Change goal</button>
-      <button matButton type="button" (click)="removeGoal()">Remove goal</button>
-    </div>
-  </div>
+  <app-goal-input [goal]="goal" />
 
   @if (hasMixedInflation()) {
     <p class="notice">
@@ -102,7 +105,7 @@
   </div>
 } @else {
   <div>
-    <h2>Do you have a goal?</h2>
+    <h3 class="question">Do you have a goal?</h3>
     <p>See how often, and when, your plans would have reached it.</p>
   </div>
   <button #next matButton="filled" type="button" class="start" (click)="setChoosing(true)">

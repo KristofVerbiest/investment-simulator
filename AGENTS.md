@@ -29,7 +29,8 @@ browser script, and wait for elements instead of a fixed time.
 
 ## Good to know
 
-- The simulator starts empty: click on "Start a simulation" to see the form and the results.
+- The simulator starts empty: click on "Start a simulation" to see the form, and then on
+  "Show the results".
 - The form has two layouts, with the breakpoint at 900px. On a wide screen, the labels are above the
   columns (`plan-list.html`) and the ones in the rows are only for screen readers. Below 900px, every
   row shows its own labels (`plan-form.html`). Check both. The tables change at 720px.
