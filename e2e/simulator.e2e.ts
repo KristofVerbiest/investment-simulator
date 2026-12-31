@@ -741,11 +741,17 @@ test('compares the amounts and the horizon', async ({ page }, { project }) => {
     await expect(card.getByRole('rowheader')).toHaveCount(3);
     await expect(card.locator('tbody td:last-child').last()).toHaveText(/^\$\d{2,3},\d{3}$/);
     await expect(card.getByRole('rowheader').last()).toHaveText(last);
-    // Only the typical results, without buttons for the spread.
-    await expect(card.locator('app-balance-chart li').last()).toHaveText(last);
-    await expect(card.locator('app-scenario-picker')).toHaveCount(0);
+    const plan = card.getByRole('button', { name: last });
+    await expect(plan).toHaveAttribute('aria-pressed', 'false');
     await card.screenshot({
       path: `test-results/screenshots/insights-savings-${name}-${project.name}.png`,
+      animations: 'disabled',
+    });
+    // The spread of one plan.
+    await plan.click();
+    await expect(plan).toHaveAttribute('aria-pressed', 'true');
+    await card.locator('app-balance-chart').screenshot({
+      path: `test-results/screenshots/insights-spread-${name}-${project.name}.png`,
       animations: 'disabled',
     });
   }
@@ -769,16 +775,21 @@ test('draws conclusions about withdrawals', async ({ page }, { project }) => {
   const lasted = card.locator('tbody td:last-child');
   await expect(lasted.first()).toHaveText('all 30 years');
   await expect(lasted.last()).toHaveText(/^\d+ years$/);
-  await expect(card.locator('app-balance-chart li')).toHaveText([
-    '$300 a month',
-    '$400 a month',
-    '$500 a month',
-    '$600 a month',
-  ]);
+  const chart = card.locator('app-balance-chart');
   await card.screenshot({
     path: `test-results/screenshots/insights-withdrawals-${project.name}.png`,
     animations: 'disabled',
   });
+  // The spread of one plan.
+  for (const amount of ['$300', '$600']) {
+    const plan = chart.getByRole('button', { name: `${amount} a month` });
+    await plan.click();
+    await expect(plan).toHaveAttribute('aria-pressed', 'true');
+    await chart.screenshot({
+      path: `test-results/screenshots/insights-spread-${amount.slice(1)}-${project.name}.png`,
+      animations: 'disabled',
+    });
+  }
 });
 
 test('explains the options', async ({ page, isMobile }, { project }) => {

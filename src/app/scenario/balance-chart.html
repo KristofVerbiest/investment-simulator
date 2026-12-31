@@ -1,6 +1,6 @@
 <app-chart-figure [heading]="heading()" [option]="option()" [table]="table" [height]="height()">
   {{ description() }}
-  @if (hasPicker()) {
+  @if (hasPicker() && !focus()) {
     Click a plan to see its good and bad times.
   }
 
@@ -13,15 +13,5 @@
       [selected]="selected()?.scenario"
       (picked)="toggle($event)"
     />
-  }
-  @if (only()) {
-    <ul figureLegend>
-      @for (item of items(); track item.scenario) {
-        <li>
-          <span class="key" [style.background-color]="item.color"></span>
-          {{ item.name }}
-        </li>
-      }
-    </ul>
   }
 </app-chart-figure>

@@ -74,30 +74,47 @@ describe('BalanceChart', () => {
     expect(texts('thead th').slice(1)).toEqual(['Reference: typical', 'Half: typical']);
   });
 
-  it('can show one line for every scenario', async () => {
+  it('can focus on one line, until a scenario is selected', async () => {
     fixture.componentRef.setInput('names', ['A little', 'A lot']);
-    fixture.componentRef.setInput('only', 'badTimes');
+    fixture.componentRef.setInput('focus', 'badTimes');
     // $50 is left after 2 months.
-    const scenarios = [createScenario(1000, 1, 0), createScenario(250, 1, 1, -100)];
-    fixture.componentRef.setInput('scenarios', scenarios);
-    await fixture.whenStable();
-    expect(texts('app-scenario-picker')).toEqual([]);
-    expect(texts('li')).toEqual(['A little', 'A lot']);
-    const chart = fixture.debugElement.query(By.directive(FakeChart));
-    const option = (chart.componentInstance as FakeChart).option() as {
-      tooltip: { formatter: (params: unknown) => HTMLElement };
-      series: unknown[];
-    };
-    expect(option.series).toHaveLength(2);
-    const tooltip = option.tooltip.formatter([{ dataIndex: 3 }]);
-    expect([...tooltip.querySelectorAll('strong')].map(({ textContent }) => textContent)).toEqual([
-      '$1,000',
-      'Out of money',
+    fixture.componentRef.setInput('scenarios', [
+      createScenario(1000, 2, 0),
+      createScenario(250, 1, 1, -100),
     ]);
+    await fixture.whenStable();
+    const option = () =>
+      (
+        fixture.debugElement.query(By.directive(FakeChart)).componentInstance as FakeChart
+      ).option() as {
+        tooltip: { formatter: (params: unknown) => HTMLElement };
+        series: unknown[];
+      };
+    const tooltip = (month: number) =>
+      [
+        ...option()
+          .tooltip.formatter([{ dataIndex: month }])
+          .querySelectorAll('.title, .row'),
+      ].map(({ textContent }) => textContent);
+    expect(element().textContent).not.toContain('Click a plan');
+    expect(option().series).toHaveLength(2);
+    expect(tooltip(3)).toEqual(['After 3 months', 'A little$1,000', 'A lotOut of money']);
 
-    await show(...scenarios);
-    expect(texts('thead th')).toEqual(['Years', 'A little', 'A lot']);
-    expect(texts('tbody tr:last-child td')).toEqual(['1', '$1,000', '$0']);
+    element().querySelectorAll<HTMLButtonElement>('app-scenario-picker button')[1].click();
+    await fixture.whenStable();
+    expect(option().series.length).toBeGreaterThan(2);
+    expect(tooltip(2)).toEqual([
+      'A lot, after 2 months',
+      'Good times$50',
+      'Typical$50',
+      'Bad times$50',
+    ]);
+    // The selected one has ended by then.
+    expect(tooltip(24)).toEqual(['After 2 years', 'A little$1,000']);
+
+    element().querySelector<HTMLButtonElement>('button[title="Show as table"]')?.click();
+    await fixture.whenStable();
+    expect(texts('thead th')).toEqual(['Years', 'A little', 'A lot', 'Typical', 'Good times']);
   });
 
   it('keeps the same scale when another scenario is selected', async () => {

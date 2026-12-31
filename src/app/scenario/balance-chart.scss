@@ -2,27 +2,3 @@
   display: block;
   min-width: 0;
 }
-
-ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  margin: 8px 0 12px;
-  padding: 0;
-  color: var(--app-muted);
-  font-size: 0.875rem;
-  list-style: none;
-}
-
-li {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.key {
-  flex-shrink: 0;
-  width: 16px;
-  height: 3px;
-  border-radius: 2px;
-}

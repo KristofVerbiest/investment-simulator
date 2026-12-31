@@ -50,8 +50,11 @@ export class BalanceChart {
   readonly height = input(320);
   /** The names of the scenarios, in the same order. By default, they describe the differences. */
   readonly names = input<readonly string[]>();
-  /** Only shows one line for every scenario, for a text that is about these results. */
-  readonly only = input<'badTimes' | 'typical'>();
+  /**
+   * For a text about these results: everything is about this line of every scenario, until the user
+   * selects one of them to see its spread. By default, the spread has a more prominent place.
+   */
+  readonly focus = input<'badTimes' | 'typical'>();
   readonly description = input('');
 
   private readonly theme = inject(Theme);
@@ -79,22 +82,21 @@ export class BalanceChart {
 
   /** The scenario whose spread the user wants to see. */
   protected readonly chosen = signal<Scenario | undefined>(undefined);
-  private readonly line = computed(() => LINES[this.only() ?? 'typical']);
-  /** A single scenario always shows its spread, unless there is only one line for every scenario. */
+  private readonly line = computed(() => LINES[this.focus() ?? 'typical']);
+  /** A single scenario always shows its spread. */
   protected readonly selected = computed(() => {
-    if (this.only()) return undefined;
     const items = this.items();
     return items.length === 1 ? items[0] : items.find(({ scenario }) => scenario === this.chosen());
   });
 
-  protected readonly hasPicker = computed(() => !this.only() && this.scenarios().length > 1);
+  protected readonly hasPicker = computed(() => this.scenarios().length > 1);
 
   protected readonly option = computed<EChartsOption>(() => {
     const palette = this.theme.chartPalette();
     const items = this.items();
     const selected = this.selected();
     if (items.length === 0) return {};
-    const only = this.only();
+    const focus = this.focus();
     const line = this.line();
 
     // The longest one comes first, because the tooltip looks up the month in the first line.
@@ -103,7 +105,10 @@ export class BalanceChart {
     const years = (months.length - 1) / 12;
     const monthsPerLabel = 12 * (years <= 10 ? 1 : years <= 20 ? 2 : 5);
     // The scale covers the spread of every scenario, so that it doesn't change with the selection.
-    const ticks = axisTicks(items.map((item) => Math.max(...item.balances[only ? line : HIGHEST])));
+    // With a focus on one line, that would leave a lot of empty space.
+    const ticks = axisTicks(
+      items.map((item) => Math.max(...item.balances[focus && item !== selected ? line : HIGHEST])),
+    );
     const highest = ticks[ticks.length - 1];
     const formatAxis = highest >= 10_000 ? formatCompactMoney : formatMoney;
 
@@ -123,17 +128,19 @@ export class BalanceChart {
                 ? OUT_OF_MONEY
                 : formatMoney(balances[index][month]),
             );
-          if (only) {
+          // It can have ended before the others.
+          const isSelectedRunning = !!selected && running.includes(selected);
+          if (focus && !isSelectedRunning) {
             return tooltipContent(
               title,
               running.map((item) => ({
                 color: item.color,
                 label: item.name,
-                value: valuesOf(item)[only === 'badTimes' ? 0 : 1],
+                value: valuesOf(item)[focus === 'badTimes' ? 0 : 1],
               })),
             );
           }
-          if (items.length > 1) {
+          if (items.length > 1 && !focus) {
             return tooltipTable(
               title,
               SPREAD.map(({ label }) => label),
@@ -146,8 +153,8 @@ export class BalanceChart {
           }
           // From high to low, like in the chart.
           return tooltipContent(
-            title,
-            running.flatMap((item) => {
+            items.length > 1 && selected ? `${selected.name}, ${title.toLowerCase()}` : title,
+            (selected ? [selected] : []).flatMap((item) => {
               const [bad, typical, good] = valuesOf(item);
               return [
                 { label: 'Good times', value: good },
@@ -210,20 +217,22 @@ export class BalanceChart {
 
   protected readonly table = computed<FigureTable>(() => {
     const items = this.items();
-    const columns = this.only()
-      ? items.map(({ name, balances }) => ({ label: name, balances: balances[this.line()] }))
-      : items.length === 1
+    const line = this.line();
+    const columns =
+      items.length === 1
         ? PERCENTILES.map((percentile, index) => ({
             label: describePercentile(percentile),
             balances: items[0].balances[index],
           }))
         : items.flatMap(({ scenario, name, balances }) => [
-            { label: `${name}: typical`, balances: balances[MEDIAN] },
+            { label: this.focus() ? name : `${name}: typical`, balances: balances[line] },
             ...(scenario === this.selected()?.scenario
-              ? [
-                  { label: 'Bad times', balances: balances[LOWEST] },
-                  { label: 'Good times', balances: balances[HIGHEST] },
-                ]
+              ? SPREAD.map(({ percentile, label }) => ({
+                  label,
+                  index: PERCENTILES.indexOf(percentile),
+                }))
+                  .filter(({ index }) => index !== line)
+                  .map(({ label, index }) => ({ label, balances: balances[index] }))
               : []),
           ]);
     const months = Math.max(0, ...columns.map(({ balances }) => balances.length));
