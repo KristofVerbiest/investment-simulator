@@ -32,7 +32,7 @@ describe('ComparisonTable', () => {
 
   const rows = () =>
     [...(fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr')].map((row) =>
-      [...row.querySelectorAll('th, td:not(.range)')].map((cell) => cell.textContent?.trim()),
+      [...row.querySelectorAll('th, .result .value')].map((cell) => cell.textContent?.trim()),
     );
 
   beforeEach(async () => {

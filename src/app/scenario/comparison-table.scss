@@ -67,10 +67,15 @@ thead .result {
   font-weight: 600;
 }
 
-tbody .result {
+tbody .value {
   font-size: 1.625rem;
   font-weight: 700;
   line-height: 1.2;
+}
+
+// Replaces the column header on a phone.
+.label {
+  display: none;
 }
 
 .dot {
@@ -121,6 +126,7 @@ tbody .result {
 .axis {
   position: relative;
   height: 1.5em;
+  color: var(--app-muted);
   font-size: 0.75rem;
   font-weight: 400;
 
@@ -128,11 +134,6 @@ tbody .result {
     position: absolute;
     transform: translateX(-50%);
   }
-}
-
-tfoot .axis {
-  display: none;
-  color: var(--app-muted);
 }
 
 tbody .range {
@@ -211,21 +212,23 @@ tbody .range {
   }
 }
 
-// On a phone: the name and the result, the other numbers and the bar below each other.
+// On a phone: the name, the result with its label, and the bar below each other.
 @media (width < 720px) {
   table,
-  thead,
   tbody,
-  tfoot {
+  tr,
+  th,
+  td {
     display: block;
   }
 
+  thead,
+  tfoot {
+    display: none;
+  }
+
   tr {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    gap: 4px 12px;
-    align-items: center;
-    padding: 12px 0;
+    padding: 24px 0;
   }
 
   th,
@@ -234,41 +237,33 @@ tbody .range {
     text-align: left;
   }
 
+  // Below the name, which comes after the dot.
   .result {
-    text-align: right;
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    margin-top: 8px;
+    padding-left: 26px;
   }
 
-  // Without a line, so that the label is directly above the results.
-  thead tr {
-    padding-bottom: 0;
-    border-bottom: 0;
-  }
-
-  thead .result {
-    grid-column: 1 / -1;
-  }
-
-  thead .name {
-    display: none;
-  }
-
-  thead th {
-    align-self: end;
+  .label {
+    display: block;
+    color: var(--app-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
   }
 
   .range {
     --axis-start: 16px;
     --axis-end: 16px;
 
-    order: 1;
-    grid-column: 1 / -1;
     width: auto;
-    margin-top: 8px;
+    margin-top: 16px;
   }
 
-  // The bar, with the goal below it.
+  // The bar, with the goal and the axis below it.
   tbody .range {
-    --label-height: 20px;
+    --label-height: 42px;
 
     height: calc(32px + var(--label-height));
   }
@@ -282,40 +277,15 @@ tbody .range {
     right: var(--axis-end);
     bottom: 0;
     left: var(--axis-start);
-    display: block;
+    display: grid;
+    gap: 4px;
   }
 
   tbody tr:first-child {
-    padding-top: 4px;
+    padding-top: 0;
   }
 
   tbody tr:last-child {
     padding-bottom: 0;
-  }
-
-  // Only for screen readers: the axis is below the bars.
-  thead .range {
-    position: absolute;
-    overflow: hidden;
-    width: 1px;
-    height: 1px;
-    margin: 0;
-    clip-path: inset(50%);
-  }
-
-  tfoot {
-    tr {
-      padding: 0;
-    }
-
-    .name,
-    .result,
-    .goal-label {
-      display: none;
-    }
-
-    .axis {
-      display: block;
-    }
   }
 }

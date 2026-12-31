@@ -327,7 +327,8 @@ test('builds up the page around a goal', async ({ page, isMobile }, { project })
       fullPage: true,
       animations: 'disabled',
     });
-  const chance = page.getByRole('columnheader', { name: 'Chance to reach your goal' });
+  // In the header of the table, or on a phone next to the number of every plan.
+  const chance = page.getByText('Chance to reach your goal').filter({ visible: true });
   const picker = page.getByRole('group', { name: 'What do you want to achieve?' });
   await page.getByRole('button', { name: 'Add another plan' }).click();
   await page.getByRole('textbox', { name: 'Monthly amount' }).last().fill('50');
@@ -341,7 +342,7 @@ test('builds up the page around a goal', async ({ page, isMobile }, { project })
   await picker.getByRole('textbox', { name: 'Other amount' }).fill('20000');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Your goal', exact: true })).toBeFocused();
-  await expect(chance).toHaveCount(1);
+  await expect(chance).toHaveCount(isMobile ? 2 : 1);
   await expect(page.locator('app-histogram-chart')).toHaveCount(0);
   await takeScreenshot('without-histogram');
   await page.getByText('How often did each final balance occur?').click();
@@ -357,11 +358,11 @@ test('builds up the page around a goal', async ({ page, isMobile }, { project })
   await takeScreenshot('balance-other-plan');
   const table = page.locator('app-comparison-table');
   const bar = table.getByRole('img').first();
-  // Above the bars on a wide screen, and below them on a phone.
-  const axis = (await table.locator(isMobile ? 'tfoot .axis' : 'thead .axis').boundingBox())!;
-  const lastBar = (await table.getByRole('img').last().boundingBox())!;
-  expect(axis.y > lastBar.y).toBe(isMobile);
-  await expect(table.locator('tfoot .axis')).toBeVisible({ visible: isMobile });
+  // Above all bars on a wide screen, and below every bar on a phone.
+  const axes = table.locator('.axis').filter({ visible: true });
+  await expect(axes).toHaveCount(isMobile ? 2 : 1);
+  const axisTop = (await axes.first().boundingBox())!.y;
+  expect(axisTop > (await bar.boundingBox())!.y).toBe(isMobile);
   const details = table.locator('app-bar-details');
   await (isMobile ? bar.tap() : bar.hover());
   await expect(details).toContainText('Half of the results');
@@ -379,6 +380,8 @@ test('builds up the page around a goal', async ({ page, isMobile }, { project })
   await expect(details).toHaveCount(0);
   if (isMobile) {
     // A tap on the details closes them too.
+    // The mouse of an earlier click must not hover over another bar when the page scrolls.
+    await page.mouse.move(0, 0);
     await bar.tap();
     await details.tap();
     await expect(details).toHaveCount(0);
@@ -487,7 +490,7 @@ test('previews another goal in the histogram', async ({ page, isMobile }, { proj
   await expect(page.getByRole('textbox', { name: 'A final balance of at least' })).toHaveValue(
     amount,
   );
-  await expect(page.locator('app-comparison-table tbody .result')).toHaveText(chance);
+  await expect(page.locator('app-comparison-table tbody .result .value')).toHaveText(chance);
 });
 
 test('shows which times were good enough for the goal', async ({ page }, { project }) => {
