@@ -52,9 +52,7 @@ export class GoalPicker {
         format: GOAL_FORMATS.annualizedReturn,
         title: 'A return per year',
         explanation: 'How fast you want your money to grow.',
-        help:
-          'The interest rate that a savings account would need to give the same result. You can use ' +
-          'it to compare plans with different amounts or horizons.',
+        help: 'The interest rate that a savings account would need to give the same result.',
         suggestions: [
           {
             value: 0,
