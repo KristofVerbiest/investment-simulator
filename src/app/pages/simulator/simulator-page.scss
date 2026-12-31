@@ -28,6 +28,11 @@ section {
   gap: 20px;
 }
 
+// Clearly separate from the numbers above it.
+app-balance-chart {
+  margin-top: 20px;
+}
+
 :host {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

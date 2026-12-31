@@ -12,7 +12,7 @@ figcaption {
   flex-wrap: wrap;
   gap: 4px 16px;
   align-items: flex-start;
-  margin-bottom: 12px;
+  margin-bottom: 4px;
 }
 
 .text {
@@ -20,7 +20,8 @@ figcaption {
 }
 
 h3 {
-  margin: 0;
+  // On the same line as the icon of the button, and closer to the chart than to what is above it.
+  margin: 4px 0 0;
   font-size: 1rem;
   font-weight: 600;
 }
