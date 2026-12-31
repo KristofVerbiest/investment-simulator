@@ -526,7 +526,7 @@ test('gives an overview of the insights', async ({ page }, { project }) => {
   }
 });
 
-test('leads from one insight to the next', async ({ page }) => {
+test('leads from one insight to the next', async ({ page }, { project }) => {
   await page.goto('/insights/typical-year');
   const others = page.getByRole('navigation', { name: 'Other insights' });
   const titles: string[] = [];
@@ -541,7 +541,12 @@ test('leads from one insight to the next', async ({ page }) => {
   }
   await expect(others.getByRole('link', { name: 'Next' })).toHaveCount(0);
   expect(new Set(titles).size).toBe(8);
-  await page.getByRole('link', { name: 'All insights' }).click();
+  await others.scrollIntoViewIfNeeded();
+  await page.screenshot({
+    path: `test-results/screenshots/insight-last-${project.name}.png`,
+    animations: 'disabled',
+  });
+  await others.getByRole('link', { name: 'Back to all insights' }).click();
   await expect(page).toHaveURL(/\/insights$/);
 
   await page.goto('/insights/unknown');

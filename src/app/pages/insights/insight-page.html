@@ -35,5 +35,10 @@
       <span class="direction">Next insight →</span>
       {{ insight.title }}
     </a>
+  } @else {
+    <a class="next" routerLink="/insights">
+      <span class="direction">This was the last insight</span>
+      Back to all insights
+    </a>
   }
 </nav>
