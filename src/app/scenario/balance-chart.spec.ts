@@ -22,9 +22,14 @@ const monthlySamples: Sample[] = Array.from({ length: 60 }, (_, month) => ({
 }));
 const marketData = { dataSet: () => ({ monthlySamples }) } as unknown as MarketData;
 
-const createScenario = (startSavings: number, horizonYears: number, colorSlot: number) =>
+const createScenario = (
+  startSavings: number,
+  horizonYears: number,
+  colorSlot: number,
+  monthlySavings = 0,
+) =>
   new Scenario(
-    { withDividends: false, afterInflation: false, startSavings, monthlySavings: 0, horizonYears },
+    { withDividends: false, afterInflation: false, startSavings, monthlySavings, horizonYears },
     colorSlot,
     marketData,
   );
@@ -60,6 +65,13 @@ describe('BalanceChart', () => {
   it('shows all medians, also when the horizons differ', async () => {
     await show(createScenario(1000, 1, 0), createScenario(500, 2, 1));
     expect(texts('tbody tr:last-child td')).toEqual(['2', '–', '$500']);
+  });
+
+  it('can show other names', async () => {
+    fixture.componentRef.setInput('names', ['Reference', 'Half']);
+    await show(createScenario(1000, 1, 0), createScenario(500, 1, 1));
+    expect(texts('app-scenario-picker button')).toEqual(['Reference', 'Half']);
+    expect(texts('thead th').slice(1)).toEqual(['Reference: typical', 'Half: typical']);
   });
 
   it('keeps the same scale when another scenario is selected', async () => {
@@ -163,6 +175,41 @@ describe('BalanceChart', () => {
   });
 });
 
+describe('BalanceChart of a plan that runs out of money', () => {
+  it('shows when that happens', async () => {
+    TestBed.overrideComponent(ChartFigure, {
+      remove: { imports: [Chart] },
+      add: { imports: [FakeChart] },
+    });
+    const fixture = TestBed.createComponent(BalanceChart);
+    const option = async (scenario: Scenario) => {
+      fixture.componentRef.setInput('scenarios', [scenario]);
+      await fixture.whenStable();
+      const chart = fixture.debugElement.query(By.directive(FakeChart));
+      return (chart.componentInstance as FakeChart).option() as {
+        tooltip: { formatter: (params: unknown) => HTMLElement };
+        series: { data: unknown[]; label?: { formatter: string } }[];
+      };
+    };
+    // $50 is left after 2 months.
+    const { series, tooltip } = await option(createScenario(250, 1, 0, -100));
+    expect(series.at(-1)).toMatchObject({
+      showAllSymbol: true,
+      data: [[3, 0]],
+      label: { formatter: 'Bad times: out of money' },
+    });
+    const valuesAfter = (month: number) =>
+      [...tooltip.formatter([{ dataIndex: month }]).querySelectorAll('strong')].map(
+        ({ textContent }) => textContent,
+      );
+    expect(valuesAfter(2)).toEqual(['$50', '$50', '$50']);
+    expect(valuesAfter(3)).toEqual(['Out of money', 'Out of money', 'Out of money']);
+
+    const other = await option(createScenario(5000, 1, 0, -100));
+    expect(other.series.some(({ label }) => label)).toBe(false);
+  });
+});
+
 describe('placeLabels', () => {
   /** The final balances of all percentiles, of which only the 10th, 50th and 90th matter. */
   const place = (bad: number, typical: number, good: number) =>
@@ -179,6 +226,21 @@ describe('placeLabels', () => {
 
   it('puts it above the line when the balance is almost $0', () => {
     expect(place(0, 2000, 3000)).toEqual({ 10: 'above', 50: 'above', 90: 'above' });
+  });
+
+  it('leaves room for the label where the money runs out', () => {
+    const labels = (typical: number, emptyAfter?: number) => {
+      const balances = [0, 0, 0, 0, typical, 0, 0, 0, 3000].map((balance) =>
+        new Float64Array(121).fill(balance),
+      );
+      return [...placeLabels(balances, 100, emptyAfter).keys()];
+    };
+    expect(labels(2000)).toEqual([90, 50, 10]);
+    expect(labels(2000, 80)).toEqual([90, 50]);
+    expect(labels(2000, 110)).toEqual([90, 50]);
+    expect(labels(0, 80)).toEqual([90, 50]);
+    expect(labels(0, 50)).toEqual([90]);
+    expect(labels(0, 110)).toEqual([90]);
   });
 
   it('leaves out labels that would overlap', () => {

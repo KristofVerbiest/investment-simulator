@@ -1,8 +1,8 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { HelpIcon } from '../core/help-icon';
-import { formatMoney, formatPercent, formatYears } from '../core/format';
+import { formatMoney, formatPercent, formatWholeYears, formatYears } from '../core/format';
 import { Theme } from '../core/theme';
-import { chanceOfRunningOut, totalInvestment } from '../domain/simulation';
+import { chanceOfRunningOut, monthsUntilEmpty, totalInvestment } from '../domain/simulation';
 import { percentile, shareAtLeast } from '../domain/statistics';
 import { describeAmount, hasWithdrawals, Scenario, ScenarioSettings } from './scenario';
 import { SPREAD } from './spread';
@@ -106,10 +106,17 @@ export class PlanSummary {
           isOutdated: scenario.isOutdated(),
           name: describeAmount(settings),
           details: describeDetails(settings),
-          balances: SPREAD.map((item) => ({
-            percentile: item.percentile,
-            balance: formatMoney(percentile(balances, item.percentile)),
-          })),
+          balances: SPREAD.map((item) => {
+            // $0 would look like a normal result.
+            const months = monthsUntilEmpty(outcome.runs, item.percentile);
+            return {
+              percentile: item.percentile,
+              balance:
+                months === undefined
+                  ? formatMoney(percentile(balances, item.percentile))
+                  : `Ran out after ${formatWholeYears(months)}`,
+            };
+          }),
           chanceOfLoss: hasWithdrawals(settings)
             ? '–'
             : formatPercent(1 - shareAtLeast(outcome.returns, 0)),

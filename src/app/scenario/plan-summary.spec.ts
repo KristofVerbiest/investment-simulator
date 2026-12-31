@@ -74,6 +74,8 @@ describe('PlanSummary', () => {
     expect(withdrawing.slice(0, 2)).toEqual(['$1,000 − $10 a month', '1 year · $1,000 invested']);
     expect(withdrawing.at(-1)).toBe('0.0%');
     expect(tooMuch.at(-1)).toBe('100.0%');
+    expect(withdrawing[2]).toMatch(/^\$/);
+    expect(tooMuch[2]).toBe('Ran out after 3 months');
   });
 
   it('leaves out the chance of a loss when all plans have withdrawals', async () => {

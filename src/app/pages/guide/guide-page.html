@@ -18,7 +18,8 @@
     <li>
       Do you want to live off your savings? Fill in a <strong>negative monthly amount</strong>: with
       -500, you take out $500 every month. The rest stays invested. When there isn't enough left,
-      you take out what remains, and the balance stays at $0.
+      you take out what remains, and the balance stays at $0. The results then show when the money
+      ran out.
     </li>
     <li>
       Fill in the <strong>horizon</strong>: the number of years before the result is evaluated. The
@@ -26,10 +27,10 @@
     </li>
     <li>
       Choose what the results include. <strong>Reinvest dividends</strong> uses the dividends to buy
-      more of the index every month. <strong>Adjust for inflation</strong> shows what the money was
-      really worth, in dollars with a constant purchasing power. It's on by default. Without it,
-      plans with withdrawals look safer than they are: you would take out the same number of dollars
-      while prices keep rising.
+      more of the index every month. <strong>Adjust for inflation</strong> subtracts the rise in
+      prices from the returns. All amounts are then in today's money: $100 buys the same in every
+      year. It's on by default. Without it, plans with withdrawals look safer than they are: you
+      would take out the same number of dollars while prices keep rising.
     </li>
     <li>
       Choose <strong>Add another plan</strong> to compare several plans with each other. A new plan
@@ -71,7 +72,8 @@
     <li>
       The <strong>chance of running out of money</strong> is the share of the simulations in which
       there wasn't enough money for all withdrawals. It's only shown for plans that take out money
-      every month, instead of the chance of a loss.
+      every month, instead of the chance of a loss. When the money ran out in bad, typical or good
+      times, the table shows after how long, instead of a final balance.
     </li>
   </ul>
 
@@ -80,7 +82,8 @@
     The table shows the main results of every plan. The chart below it shows how the
     <strong>balance over time</strong> evolves, from the start to the end of the investment. The
     lines are the typical results. Click a plan to see its good and bad times: the colored area goes
-    from the 10th to the 90th percentile. Click it again to hide them.
+    from the 10th to the 90th percentile. The point “Bad times: out of money” is where the bad times
+    reach $0. Click the plan again to hide them.
   </p>
 
   <h2>Set a goal</h2>
@@ -168,6 +171,11 @@
       they come on top of the money that you take out, so you would run out of money sooner.
     </li>
     <li>
+      When the money runs out, the simulation stops at $0, but your expenses don't stop. If you have
+      to borrow money to pay for them, you end up with debts and interest. The simulator doesn't
+      include those, so the reality can be worse than the chart.
+    </li>
+    <li>
       All the money stays invested in stocks. Many people who live off their savings also keep a
       part in bonds or cash, to depend less on a crash in the first years. The simulator can't show
       that.
@@ -182,10 +190,10 @@
     </li>
     <li>
       All amounts are in US dollars. If you adjust for inflation, they are in today's money: the
-      value of the dollar at the start of the investment. That includes the monthly amounts. To save
-      the equivalent of $100 every month, you would have to invest more dollars as prices rise, but
-      "Total invested" still counts each of those payments as $100. In the same way, withdrawals
-      rise with the prices.
+      value of the dollar at the start of the investment. That includes the monthly amounts. In
+      reality, prices rise. To follow a plan of $100 a month, you would have to increase the number
+      of dollars together with the prices, whether you add money or take it out. The simulator keeps
+      showing that as $100, because it buys the same.
     </li>
   </ul>
 </article>

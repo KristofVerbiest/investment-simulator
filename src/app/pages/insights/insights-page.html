@@ -5,8 +5,8 @@
     <a routerLink="/">simulator</a> you can check it yourself. These are some conclusions that can
     be drawn from the historical data since 1871, which includes the crash of 1929 and the
     depression after it. The dividends are always reinvested. The results are not adjusted for
-    inflation, unless the text says so. To get the same numbers in the simulator, switch off "Adjust
-    for inflation".
+    inflation, unless the text says so; <a routerLink="/how-it-works">How it works</a> explains what
+    that means. To get the same numbers in the simulator, switch off "Adjust for inflation".
   </p>
   <p class="notice">
     The simulations only analyze the <strong>past</strong>. There is no guarantee whatsoever that
@@ -18,15 +18,19 @@
 @if (marketData.dataSets()) {
   <section class="card">
     <div class="prose">
-      <h2>1. A typical year returned about {{ median(oneYear) }}</h2>
+      <h2>
+        1. A typical year returned {{ median(oneYear) }}, but money grew by only
+        {{ longTermGrowth() }} a year
+      </h2>
       <p>
-        That is the median return of an investment of one year: half of the simulations did better,
-        the other half did worse.
+        The first number is the median return of an investment of one year: half of the simulations
+        did better, the other half did worse. The second one is the annualized return: the growth
+        per year over the whole period since 1871.
       </p>
       <p>
-        Don't expect your money to grow that fast year after year. Over the whole period, the growth
-        was {{ longTermGrowth() }} a year. That is lower because bad years weigh more than good
-        ones: after a loss of 50%, you need a gain of 100% to get back to where you started.
+        To estimate how your money grows over several years, use the annualized return, not the
+        return of a typical year. It's lower because bad years weigh more than good ones: after a
+        loss of 50%, you need a gain of 100% to get back to where you started.
       </p>
     </div>
     <app-histogram-chart
@@ -95,7 +99,117 @@
 
   <section class="card">
     <div class="prose">
-      <h2>4. Mathematically, investing can be better than paying off a debt</h2>
+      <h2>4. You don't need a large amount to start</h2>
+      <p>
+        Should you wait with investing until you have a large amount? Compare $10,000 at the start
+        with regular savings, during 30 years. These results are adjusted for inflation.
+      </p>
+      <!-- These simulations are slow, and would hold up the rest of the page. -->
+      @defer (on viewport) {
+        <p>
+          Over 30 years, $10,000 at the start was typically worth as much as saving
+          {{ equalMonthlyAmount(lumpSum, monthly) }} a month. What if you do both, and double one of
+          the two amounts?
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Plan</th>
+              <th scope="col">Total invested</th>
+              <th scope="col">Typical final balance</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (scenario of doubledSavings; track scenario; let index = $index) {
+              <tr>
+                <th scope="row">
+                  {{ doubledSavingsNames[index] }}
+                  <div class="details">{{ amount(scenario) }}</div>
+                </th>
+                <td>{{ invested(scenario) }}</td>
+                <td>{{ medianBalance(scenario) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p>
+          Doubling the monthly amount helped more than doubling the starting amount. It also costs
+          more, but you can spread that over 30 years.
+        </p>
+        <p>
+          That doesn't make the starting amount useless. Every dollar of it grew more than the
+          dollars that were added later, because it was invested from the first day. It also matters
+          more when you have less time: over 10 years, $10,000 at the start was worth as much as
+          {{ equalMonthlyAmount(shortLumpSum, shortMonthly) }} a month.
+        </p>
+      } @placeholder {
+        <div class="text-placeholder small"></div>
+      }
+    </div>
+    @defer (on viewport) {
+      <app-balance-chart
+        heading="Typical balance over time, with dividends and after inflation"
+        [scenarios]="doubledSavings"
+        [names]="doubledSavingsNames"
+      />
+    } @placeholder {
+      <div class="chart-placeholder small"></div>
+    }
+  </section>
+
+  <section class="card">
+    <div class="prose">
+      <h2>5. Starting ten years earlier was worth about as much as doubling your money</h2>
+      <p>
+        Imagine that you invest once and don't add anything later. What helps more: a larger amount,
+        or more time? These results are adjusted for inflation.
+      </p>
+      @defer (on viewport) {
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Plan</th>
+              <th scope="col">Typical final balance</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (scenario of moneyOrTime; track scenario; let index = $index) {
+              <tr>
+                <th scope="row">
+                  {{ moneyOrTimeNames[index] }}
+                  <div class="details">{{ amount(scenario) }}, {{ horizon(scenario) }}</div>
+                </th>
+                <td>{{ medianBalance(scenario) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p>
+          With ten extra years, $10,000 became about as much as $20,000 without them. That's because
+          the growth of the first years also grows in the years after it.
+        </p>
+        <p>
+          Without the adjustment for inflation, the extra years would look even better, but a part
+          of that is only rising prices.
+        </p>
+      } @placeholder {
+        <div class="text-placeholder small"></div>
+      }
+    </div>
+    @defer (on viewport) {
+      <app-balance-chart
+        heading="More money or more time? With dividends and after inflation"
+        [scenarios]="moneyOrTime"
+        [names]="moneyOrTimeNames"
+      />
+    } @placeholder {
+      <div class="chart-placeholder small"></div>
+    }
+  </section>
+
+  <section class="card">
+    <div class="prose">
+      <h2>6. Mathematically, investing can be better than paying off a debt</h2>
       <p>
         Imagine that you have a mortgage of 20 years with an interest rate of 4%. Should you use
         your extra savings to pay it off, or should you invest them? In
@@ -124,53 +238,62 @@
 
   <section class="card">
     <div class="prose">
-      <h2>5. Investing all at once usually pays off, but the result is less certain</h2>
+      <h2>7. Spreading out an investment didn't reduce the chance of a loss</h2>
       <p>
         Imagine that you receive $60,000. If you invest it all at once, the market might collapse
         the next day. That's why people often advise to spread the investment over time. Compare
-        both strategies: $60,000 at once, or $1,000 a month during five years.
+        both strategies after five years: $60,000 at once, or $1,000 a month.
       </p>
       <p>
-        Investing all at once left you with more money in
-        {{ chanceOfMore(allAtOnce, gradually.outcome()?.runs) }} of the simulations. The median
+        <strong>Investing all at once usually left you with more money</strong>, in
+        {{ chanceOfMore(allAtOnce, gradually.outcome()?.runs) }} of the simulations. The typical
         final balance was {{ medianBalance(allAtOnce) }}, compared to
-        {{ medianBalance(gradually) }} when investing gradually. That's because the stock market
-        went up more often than down, and money that is still waiting to be invested doesn't benefit
-        from that. These numbers don't include any interest on the waiting money. If it earned 4% a
-        year, investing all at once still won in
+        {{ medianBalance(gradually) }} when investing gradually. The stock market went up more often
+        than down, and money that is still waiting doesn't benefit from that. Even if the waiting
+        money earned 4% interest a year, investing all at once won in
         {{ chanceOfMore(allAtOnce, graduallyWithInterest()) }} of the simulations.
       </p>
       <p>
-        In return, investing gradually made the result more predictable: the standard deviation of
-        the final balance was {{ balanceSpread(gradually) }} instead of
-        {{ balanceSpread(allAtOnce) }}. The chance of a loss hardly differed:
-        {{ chanceOfLoss(gradually) }} instead of {{ chanceOfLoss(allAtOnce) }}.
+        <strong>Investing gradually was more predictable, but a loss was just as likely.</strong> If
+        you ignore the best 10% and the worst 10% of the simulations, you ended up with
+        {{ usualBalances(gradually) }}, instead of {{ usualBalances(allAtOnce) }}. But the chance of
+        a loss was {{ chanceOfLoss(gradually) }}, compared to {{ chanceOfLoss(allAtOnce) }} when
+        investing all at once. The money that you invest last has little time to grow before the
+        five years are over. Large losses did become rarer: you lost more than 20% in
+        {{ chanceOfLosingMoreThan(gradually, 0.2) }} of the simulations, instead of
+        {{ chanceOfLosingMoreThan(allAtOnce, 0.2) }}.
       </p>
       <p>
-        Be careful when you compare the annualized returns below. The median was
-        {{ median(allAtOnce) }} when investing all at once and {{ median(gradually) }} when
-        investing gradually, but these returns only count the money from the moment that it's
-        invested. They ignore the money that is still waiting.
+        <strong>What does this mean for you?</strong> For people who didn't need the money for
+        years, waiting usually had a price. But the numbers assume that you stay invested. If a
+        crash right after you invest would make you sell everything, spreading the investment can
+        still be worth that price, for your peace of mind.
       </p>
     </div>
-    @for (scenario of timings; track scenario) {
+    @for (scenario of timings; track scenario; let isFirst = $first) {
       <app-histogram-chart
-        [heading]="scenario.title()"
+        [heading]="
+          isFirst
+            ? 'Balance after 5 years: $60,000 invested all at once'
+            : 'Balance after 5 years: $60,000 spread over 5 years ($1,000 a month)'
+        "
         [scenario]="scenario"
-        [range]="timingRange()"
+        show="balance"
+        [highestBalance]="timingHighestBalance()"
+        [threshold]="60_000"
+        [showShares]="false"
         [height]="200"
-        hint=""
+        hint="The line is the $60,000 that you invested."
       />
     }
   </section>
 
   <section class="card">
     <div class="prose">
-      <h2>6. Taking out a little more makes running out of money much more likely</h2>
+      <h2>8. Taking out a little more makes running out of money much more likely</h2>
       <p>
         Imagine that you stop working with $120,000 and want to live off it for 30 years. How much
-        can you take out every month? These results are adjusted for inflation, so you take out more
-        dollars as prices rise.
+        can you take out every month? These results are adjusted for inflation.
       </p>
       <!-- These simulations are slow, and would hold up the rest of the page. -->
       @defer (on viewport) {
@@ -180,6 +303,7 @@
               <th scope="col">Per month</th>
               <th scope="col">Per year</th>
               <th scope="col">Chance of running out of money</th>
+              <th scope="col">In bad times, the money lasted</th>
             </tr>
           </thead>
           <tbody>
@@ -188,10 +312,16 @@
                 <th scope="row">{{ monthlyWithdrawal(scenario) }}</th>
                 <td>{{ yearlyWithdrawal(scenario) }}</td>
                 <td>{{ chanceOfRunningOut(scenario) }}</td>
+                <td>{{ lasted(scenario) }}</td>
               </tr>
             }
           </tbody>
         </table>
+        <p>
+          In bad times means that only 10% of the simulations did worse. Once the money is gone,
+          your expenses don't stop: you need another income for the rest of the 30 years. That makes
+          running out early much worse than running out in the last year.
+        </p>
         <p>
           The start matters most. With 4% a year, the money only ran out in plans that started in
           {{ yearsOfRunningOut(withdrawals[1]) }}. If the market falls or prices rise quickly in the
@@ -206,7 +336,8 @@
         <p>
           The lines in the chart are typical results, and don't show the risk. Click a plan to see
           its good and bad periods: the lower the bottom edge of the colored area, the more risk you
-          take. Where it reaches $0, at least 10% of the simulations have run out of money.
+          take. From the point “Bad times: out of money”, at least 10% of the simulations have
+          nothing left.
         </p>
       } @placeholder {
         <div class="text-placeholder"></div>

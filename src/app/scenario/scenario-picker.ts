@@ -23,6 +23,8 @@ import { nameScenarios } from './scenario-names';
 })
 export class ScenarioPicker {
   readonly scenarios = input.required<readonly Scenario[]>();
+  /** The names of the scenarios, in the same order. By default, they describe the differences. */
+  readonly names = input<readonly string[]>();
   readonly selected = input<Scenario>();
   readonly picked = output<Scenario>();
 
@@ -31,9 +33,9 @@ export class ScenarioPicker {
   protected readonly items = computed(() => {
     const names = nameScenarios(this.scenarios());
     const colors = this.theme.chartPalette().series;
-    return this.scenarios().map((scenario) => ({
+    return this.scenarios().map((scenario, index) => ({
       scenario,
-      name: names.get(scenario),
+      name: this.names()?.[index] ?? names.get(scenario),
       color: colors[scenario.colorSlot],
     }));
   });
