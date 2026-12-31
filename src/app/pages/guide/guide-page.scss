@@ -12,24 +12,6 @@
   height: 452px;
 }
 
-h3 {
-  margin: 20px 0 8px;
-  font-size: 1.0625rem;
-  font-weight: 600;
-}
-
-dl {
-  margin: 0 0 12px;
-}
-
-dt {
-  font-weight: 600;
-}
-
-dd {
-  margin: 2px 0 14px;
-}
-
 // Only focused by the links to them, to continue from there with the keyboard.
 [tabindex='-1'] {
   outline: none;

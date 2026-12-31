@@ -26,7 +26,7 @@ npm run build      # production build in dist/
 | `src/app/data`     | Loads the historical data                                                                            |
 | `src/app/scenario` | A scenario (a plan with its outcome), the list of scenarios, and their comparison: tables and charts |
 | `src/app/charts`   | Reusable wrapper around [ECharts](https://echarts.apache.org), with a table view                     |
-| `src/app/pages`    | The pages: simulator, insights and how it works                                                      |
+| `src/app/pages`    | The pages: simulator, insights, how it works and glossary                                            |
 | `src/app/core`     | Theme, colors, icons and formatting                                                                  |
 
 `src/app/data/market-data.ts` combines the files into four data sets: with or without dividends, and

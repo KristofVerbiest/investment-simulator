@@ -1,8 +1,8 @@
 <article class="prose">
   <h1>How does it work?</h1>
   <p>
-    This page explains where the results of the <a routerLink="/">simulator</a> come from, how much
-    you can rely on them, and what the terms mean.
+    This page explains where the results of the <a routerLink="/">simulator</a> come from, and how
+    much you can rely on them. The <a routerLink="/glossary">glossary</a> explains the terms.
   </p>
   <nav aria-label="On this page">
     <ul>
@@ -10,7 +10,6 @@
       <li><a [routerLink]="[]" fragment="data">The data</a></li>
       <li><a [routerLink]="[]" fragment="assumptions">What the simulator assumes</a></li>
       <li><a [routerLink]="[]" fragment="certainty">How sure are the results?</a></li>
-      <li><a [routerLink]="[]" fragment="terms">Terms</a></li>
     </ul>
   </nav>
 
@@ -107,66 +106,4 @@
       longer the horizon, the more this matters.
     </li>
   </ul>
-
-  <h2 id="terms" tabindex="-1">Terms</h2>
-  <h3>Your plan</h3>
-  <dl>
-    <dt id="dividends" tabindex="-1">Dividends</dt>
-    <dd>
-      The part of their profit that companies pay to their shareholders. If you reinvest them, you
-      use that money to buy more of the index every month. Without dividends, the simulations only
-      follow the price of the index, so the return of an actual investment would have been higher.
-    </dd>
-    <dt id="inflation" tabindex="-1">Inflation and today's money</dt>
-    <dd>
-      Prices rise over time, so the same number of dollars buys less. If you adjust for inflation,
-      that rise is subtracted from the returns. All amounts are then in today's money, the value of
-      the dollar at the start of the investment: $100 buys the same in every year. Without the
-      adjustment, plans with withdrawals look safer than they are: you would take out the same
-      number of dollars while prices keep rising.
-    </dd>
-  </dl>
-
-  <h3>The results</h3>
-  <dl>
-    <dt id="total-invested" tabindex="-1">Total invested</dt>
-    <dd>
-      The starting amount plus everything that you add every month. Money that you take out isn't
-      subtracted.
-    </dd>
-    <dt id="final-balance" tabindex="-1">Final balance</dt>
-    <dd>
-      The value of the portfolio at the end of the investment horizon. It doesn't include the money
-      that you took out along the way.
-    </dd>
-    <dt id="annualized-return" tabindex="-1">Annualized return</dt>
-    <dd>
-      The interest rate that a savings account would need to give the same result with the same
-      deposits and withdrawals. You can use it to compare plans with different amounts or horizons.
-      Be careful when one plan invests more gradually than another: the return ignores the money
-      that is still waiting to be invested. Compare the final balances instead.
-    </dd>
-    <dt id="typical" tabindex="-1">Typical</dt>
-    <dd>
-      The result in the middle, also called the median: half of the simulations were better, and
-      half were worse.
-    </dd>
-    <dt id="good-and-bad-times" tabindex="-1">Bad times and good times</dt>
-    <dd>
-      In bad times (the 10th percentile), you end up with less than in 9 out of 10 simulations. In
-      good times (the 90th percentile), you end up with more than in 9 out of 10 simulations. These
-      aren't the limits: 1 in 10 simulations was even worse than the amount for bad times, and 1 in
-      10 was even better than the amount for good times.
-    </dd>
-    <dt id="chance-of-a-loss" tabindex="-1">Chance of a loss</dt>
-    <dd>
-      The share of the simulations that gave back less than what was invested. It isn't shown for
-      plans that take out money every month.
-    </dd>
-    <dt id="running-out-of-money" tabindex="-1">Chance of running out of money</dt>
-    <dd>
-      The share of the simulations in which there wasn't enough money for all withdrawals. It
-      replaces the chance of a loss for plans that take out money every month.
-    </dd>
-  </dl>
 </article>

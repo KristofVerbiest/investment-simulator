@@ -167,7 +167,12 @@ test('has a low header with a menu on a phone', async ({ page, isMobile }) => {
 
   await menu.tap();
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
-  await expect(nav.getByRole('link')).toHaveText(['Simulator', 'Insights', 'How it works']);
+  await expect(nav.getByRole('link')).toHaveText([
+    'Simulator',
+    'Insights',
+    'Glossary',
+    'How it works',
+  ]);
   await page.screenshot({ path: 'test-results/screenshots/menu-light.png' });
   // Stays open, to show the difference.
   await page.getByRole('button', { name: 'Use dark colors' }).tap();
@@ -180,7 +185,7 @@ test('has a low header with a menu on a phone', async ({ page, isMobile }) => {
   await menu.tap();
   await page.touchscreen.tap(160, 600);
   await expect(nav).toBeHidden();
-  await visit(page, 'How it works');
+  await visit(page, 'Glossary');
   await expect(nav).toBeHidden();
 });
 
@@ -722,14 +727,15 @@ test('links to a part of the explanation', async ({ page }, { project }) => {
   await visit(page, 'Insights');
   await page.getByRole('link', { name: 'The short-term risk is very high' }).click();
   await page.getByRole('link', { name: 'adjusted for inflation' }).click();
-  await expect(page).toHaveURL(/how-it-works#inflation$/);
+  await expect(page).toHaveURL(/glossary#inflation$/);
   await isBelowHeader('inflation');
-  await page.screenshot({ path: `test-results/screenshots/guide-terms-${project.name}.png` });
+  await page.screenshot({ path: `test-results/screenshots/glossary-${project.name}.png` });
 
   // Also when the page is opened with the link.
   await page.reload();
   await isBelowHeader('inflation');
 
+  await visit(page, 'How it works');
   const contents = page.getByRole('navigation', { name: 'On this page' });
   await contents.getByRole('link', { name: 'The data' }).click();
   await isBelowHeader('data');
