@@ -22,7 +22,7 @@ import { SPREAD } from './spread';
           <th role="columnheader" scope="col" rowspan="2" class="name">Plan</th>
           <th role="columnheader" scope="colgroup" [attr.colspan]="spread.length" class="group">
             What you end up with
-            <app-help-icon label="What you end up with" [text]="spreadHelp()" />
+            <app-help-icon label="What you end up with" [text]="spreadHelp" />
           </th>
           @if (showLoss()) {
             <th role="columnheader" scope="col" rowspan="2" class="risk">
@@ -56,7 +56,7 @@ import { SPREAD } from './spread';
               </div>
               <span class="label group-label">
                 What you end up with
-                <app-help-icon label="What you end up with" [text]="spreadHelp()" />
+                <app-help-icon label="What you end up with" [text]="spreadHelp" />
               </span>
             </th>
             @for (item of row.balances; track item.percentile) {
@@ -96,14 +96,11 @@ export class PlanSummary {
   private readonly theme = inject(Theme);
 
   protected readonly spread = SPREAD;
-  protected readonly spreadHelp = computed(() =>
-    [
-      'Bad times: percentile 10 – only 10% did worse',
-      'Typical: median – 50% did better, 50% did worse',
-      'Good times: percentile 90 – only 10% did better',
-      ...(this.showRanOut() ? ["The money that you took out isn't included."] : []),
-    ].join('\n'),
-  );
+  protected readonly spreadHelp = [
+    'Bad times: percentile 10 – only 10% did worse',
+    'Typical: median – 50% did better, 50% did worse',
+    'Good times: percentile 90 – only 10% did better',
+  ].join('\n');
   protected readonly lossHelp = 'How often you got back less than you invested.';
   protected readonly ranOutHelp =
     "How often there wasn't enough money to take out the monthly amount until the end.";

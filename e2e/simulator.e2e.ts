@@ -605,7 +605,7 @@ test('explains the chance of running out of money and the return', async ({ page
     });
   };
   await show('Chance of running out of money', "there wasn't enough money");
-  await show('What you end up with', "The money that you took out isn't included");
+  await show('What you end up with', 'only 10% did worse');
   await page.getByRole('button', { name: 'Set a goal' }).click();
   await show('A return per year', 'The interest rate that a savings account');
 });
