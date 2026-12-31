@@ -47,11 +47,8 @@ describe('HistogramChart', () => {
     fixture.componentRef.setInput('scenario', scenario);
   });
 
-  it('splits the returns by the threshold', async () => {
+  it('moves the threshold to the edge of a bar of 1%', async () => {
     await show('annualizedReturn', 0.05);
-    expect(text()).toContain(
-      '75% of the simulations returned less than 5% a year, 25% returned 5% or more.',
-    );
     click(3.4);
     expect(fixture.componentInstance.threshold()).toBe(0.03);
   });
@@ -96,8 +93,7 @@ describe('HistogramChart', () => {
     expect(fixture.componentInstance.threshold()).toBe(2500);
   });
 
-  it('can leave out the shares', async () => {
-    fixture.componentRef.setInput('showShares', false);
+  it('explains what a click does', async () => {
     fixture.componentRef.setInput('hint', 'Click to change your goal.');
     await show('balance', 1500);
     expect(text()?.trim()).toBe('Click to change your goal.');

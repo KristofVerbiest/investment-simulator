@@ -13,13 +13,13 @@
 
 <!-- Only what is specific to the insights: the footer has the general disclaimer. -->
 <p class="basis prose">
-  @if (insight.afterInflation) {
+  @if (insight.inflation === 'after') {
     With reinvested dividends, and
     <a routerLink="/glossary" fragment="inflation">adjusted for inflation</a>.
   } @else {
     With reinvested dividends, but not
-    <a routerLink="/glossary" fragment="inflation">adjusted for inflation</a> unless the text says
-    so.
+    <a routerLink="/glossary" fragment="inflation">adjusted for inflation</a
+    >{{ insight.inflation === 'both' ? ' unless the text says so' : '' }}.
   }
 </p>
 

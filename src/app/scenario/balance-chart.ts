@@ -31,6 +31,9 @@ const LABELS = new Map<number, string>(SPREAD.map(({ percentile, label }) => [pe
 
 const [LOWEST, MEDIAN, HIGHEST] = SPREAD.map(({ percentile }) => PERCENTILES.indexOf(percentile));
 
+/** The percentile of the line of every scenario. */
+const LINES = { badTimes: LOWEST, typical: MEDIAN };
+
 /**
  * How the portfolio balance evolves during the investment. Shows the median of every scenario, but
  * the spread between the bad and the good periods of at most one: several areas would be unreadable.
@@ -47,6 +50,9 @@ export class BalanceChart {
   readonly height = input(320);
   /** The names of the scenarios, in the same order. By default, they describe the differences. */
   readonly names = input<readonly string[]>();
+  /** Only shows one line for every scenario, for a text that is about these results. */
+  readonly only = input<'badTimes' | 'typical'>();
+  readonly description = input('');
 
   private readonly theme = inject(Theme);
   /** The calculation is slow, and usually only one of the scenarios changes. */
@@ -73,17 +79,23 @@ export class BalanceChart {
 
   /** The scenario whose spread the user wants to see. */
   protected readonly chosen = signal<Scenario | undefined>(undefined);
-  /** A single scenario always shows its spread. */
+  private readonly line = computed(() => LINES[this.only() ?? 'typical']);
+  /** A single scenario always shows its spread, unless there is only one line for every scenario. */
   protected readonly selected = computed(() => {
+    if (this.only()) return undefined;
     const items = this.items();
     return items.length === 1 ? items[0] : items.find(({ scenario }) => scenario === this.chosen());
   });
+
+  protected readonly hasPicker = computed(() => !this.only() && this.scenarios().length > 1);
 
   protected readonly option = computed<EChartsOption>(() => {
     const palette = this.theme.chartPalette();
     const items = this.items();
     const selected = this.selected();
     if (items.length === 0) return {};
+    const only = this.only();
+    const line = this.line();
 
     // The longest one comes first, because the tooltip looks up the month in the first line.
     const byLength = [...items].sort((a, b) => b.balances[0].length - a.balances[0].length);
@@ -91,7 +103,7 @@ export class BalanceChart {
     const years = (months.length - 1) / 12;
     const monthsPerLabel = 12 * (years <= 10 ? 1 : years <= 20 ? 2 : 5);
     // The scale covers the spread of every scenario, so that it doesn't change with the selection.
-    const ticks = axisTicks(items.map((item) => Math.max(...item.balances[HIGHEST])));
+    const ticks = axisTicks(items.map((item) => Math.max(...item.balances[only ? line : HIGHEST])));
     const highest = ticks[ticks.length - 1];
     const formatAxis = highest >= 10_000 ? formatCompactMoney : formatMoney;
 
@@ -111,6 +123,16 @@ export class BalanceChart {
                 ? OUT_OF_MONEY
                 : formatMoney(balances[index][month]),
             );
+          if (only) {
+            return tooltipContent(
+              title,
+              running.map((item) => ({
+                color: item.color,
+                label: item.name,
+                value: valuesOf(item)[only === 'badTimes' ? 0 : 1],
+              })),
+            );
+          }
           if (items.length > 1) {
             return tooltipTable(
               title,
@@ -165,7 +187,7 @@ export class BalanceChart {
           color: item.color,
           lineStyle: { width: 2, opacity: !selected || item === selected ? 1 : FADED_OPACITY },
           z: item === selected ? 4 : 3,
-          data: Array.from(item.balances[MEDIAN]),
+          data: Array.from(item.balances[line]),
         })),
         ...(selected
           ? spreadSeries(
@@ -188,8 +210,9 @@ export class BalanceChart {
 
   protected readonly table = computed<FigureTable>(() => {
     const items = this.items();
-    const columns =
-      items.length === 1
+    const columns = this.only()
+      ? items.map(({ name, balances }) => ({ label: name, balances: balances[this.line()] }))
+      : items.length === 1
         ? PERCENTILES.map((percentile, index) => ({
             label: describePercentile(percentile),
             balances: items[0].balances[index],

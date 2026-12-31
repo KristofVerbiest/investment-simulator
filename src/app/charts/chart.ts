@@ -18,8 +18,11 @@ import { ECharts, EChartsOption, init } from './echarts';
   styles: `
     :host {
       display: block;
-      /* ECharts rounds its size up to whole pixels, which could cause a scrollbar around it. */
-      overflow: hidden;
+      /*
+       * ECharts rounds its size up to whole pixels, which could cause a scrollbar around it. The height
+       * is always a whole number, and a tooltip can be higher than the chart.
+       */
+      overflow-x: clip;
     }
   `,
   host: {

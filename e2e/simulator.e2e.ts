@@ -621,11 +621,57 @@ test('leads from one insight to the next', async ({ page }, { project }) => {
   await expect(page).toHaveURL(/\/insights$/);
 });
 
+test('explains the bars of an insight', async ({ page, isMobile }, { project }) => {
+  const card = await openInsight(page, 'The longer you invest', 2);
+  await expect(card.locator('.prose').getByRole('rowheader')).toHaveText([
+    '1 year',
+    '10 years',
+    '20 years',
+    '30 years',
+  ]);
+  const chart = card.locator('app-range-chart');
+  const canvas = chart.locator('canvas');
+  // The first bar.
+  const position = { x: (await canvas.boundingBox())!.width / 2, y: 22 };
+  await (isMobile ? canvas.tap({ position }) : canvas.hover({ position }));
+  await expect(chart.getByText('Half of the results')).toBeVisible();
+  await expect(chart.getByText(/^-?\d+\.\d% to \d+\.\d%$/)).toBeVisible();
+  // It isn't cut off, although it's higher than the chart.
+  await expect(chart.getByText('Half of the results')).toBeInViewport({ ratio: 1 });
+  await page.screenshot({
+    path: `test-results/screenshots/insight-bar-${project.name}.png`,
+    animations: 'disabled',
+  });
+});
+
+test('highlights one line of an insight', async ({ page }, { project }) => {
+  const card = await openInsight(page, 'The longer you invest', 2);
+  const chart = card.locator('app-returns-chart');
+  const canvas = chart.locator('canvas');
+  await canvas.scrollIntoViewIfNeeded();
+  const all = await canvas.screenshot();
+  await canvas.hover({ position: { x: 200, y: 150 } });
+  await expect(chart.getByText(/^Investments that ended in/)).toBeVisible();
+  await chart.screenshot({ path: `test-results/screenshots/insight-lines-${project.name}.png` });
+  // The second name in the legend: 10 years.
+  const clickName = () => canvas.click({ position: { x: 105, y: 7 } });
+  await clickName();
+  await expect(async () => expect((await canvas.screenshot()).equals(all)).toBe(false)).toPass();
+  await canvas.hover({ position: { x: 200, y: 150 } });
+  await expect(chart.getByText(/^Investment started in .* and ended in/)).toBeVisible();
+  await chart.screenshot({ path: `test-results/screenshots/insight-line-${project.name}.png` });
+  await clickName();
+  await page.mouse.move(0, 0);
+  await expect(async () => expect((await canvas.screenshot()).equals(all)).toBe(true)).toPass({
+    timeout: 5000,
+  });
+});
+
 test('draws conclusions about the return and the risk', async ({ page }, { project }) => {
   for (const [title, charts] of [
     ['The stock market has given a high return', 1],
     ['The short-term risk is very high', 1],
-    ['The longer you invest', 4],
+    ['The longer you invest', 2],
     ['investing can be better than paying off a debt', 1],
   ] as const) {
     const card = await openInsight(page, title, charts);
@@ -636,6 +682,9 @@ test('draws conclusions about the return and the risk', async ({ page }, { proje
       fullPage: true,
       animations: 'disabled',
     });
+    if (charts > 1 || title.startsWith('investing can')) {
+      await expect(card.locator('.footnote')).toHaveText(/^\s*Note: .* room for \d+\s+separate/s);
+    }
     if (title.startsWith('The stock market')) {
       await expect(card).toContainText(/grew by \d+\.\d% a year/);
       await expect(card).toContainText(/doubles about every \d+ years/);
@@ -651,16 +700,18 @@ test('compares the amounts and the horizon', async ({ page }, { project }) => {
   for (const { title, last, name } of [
     {
       title: "You don't need a large amount to start",
-      last: 'Double monthly amount',
+      last: '$200 a month',
       name: 'amounts',
     },
-    { title: 'Starting ten years earlier', last: 'Ten extra years', name: 'horizon' },
+    { title: 'Starting ten years earlier', last: '$10,000 for 30 years', name: 'horizon' },
   ]) {
     const card = await openInsight(page, title);
     await expect(card.getByRole('rowheader')).toHaveCount(3);
     await expect(card.locator('tbody td:last-child').last()).toHaveText(/^\$\d{2,3},\d{3}$/);
-    await expect(card.getByRole('button', { name: last })).toBeVisible();
-    await expect(card.getByRole('rowheader').last()).toContainText(last);
+    await expect(card.getByRole('rowheader').last()).toHaveText(last);
+    // Only the typical results, without buttons for the spread.
+    await expect(card.locator('app-balance-chart li').last()).toHaveText(last);
+    await expect(card.locator('app-scenario-picker')).toHaveCount(0);
     await card.screenshot({
       path: `test-results/screenshots/insights-savings-${name}-${project.name}.png`,
       animations: 'disabled',
@@ -669,11 +720,10 @@ test('compares the amounts and the horizon', async ({ page }, { project }) => {
 });
 
 test('compares both ways to invest $60,000', async ({ page }, { project }) => {
-  const card = await openInsight(page, 'Spreading out an investment', 2);
+  const card = await openInsight(page, 'Investing all at once', 2);
   // By their final balance.
-  await expect(card.getByText('The line is the $60,000 that you invested.')).toHaveCount(2);
-  await expect(card.getByText('$60,000 invested all at once')).toBeVisible();
-  await expect(card.getByText('$60,000 spread over 5 years')).toBeVisible();
+  await expect(card.getByText('The line is the $60,000 that you invested.')).toHaveCount(1);
+  await expect(card.getByRole('heading')).toHaveText(['All at once', 'Spread over 5 years']);
   await card.screenshot({
     path: `test-results/screenshots/insights-timing-${project.name}.png`,
     animations: 'disabled',
@@ -687,17 +737,16 @@ test('draws conclusions about withdrawals', async ({ page }, { project }) => {
   const lasted = card.locator('tbody td:last-child');
   await expect(lasted.first()).toHaveText('all 30 years');
   await expect(lasted.last()).toHaveText(/^\d+ years$/);
-  // The spread shows the risk of a plan.
-  const chart = card.locator('app-balance-chart');
-  for (const amount of ['$300', '$600']) {
-    const plan = chart.getByRole('button', { name: `−${amount} a month` });
-    await plan.click();
-    await expect(plan).toHaveAttribute('aria-pressed', 'true');
-    await chart.screenshot({
-      path: `test-results/screenshots/insights-spread-${amount.slice(1)}-${project.name}.png`,
-      animations: 'disabled',
-    });
-  }
+  await expect(card.locator('app-balance-chart li')).toHaveText([
+    '$300 a month',
+    '$400 a month',
+    '$500 a month',
+    '$600 a month',
+  ]);
+  await card.screenshot({
+    path: `test-results/screenshots/insights-withdrawals-${project.name}.png`,
+    animations: 'disabled',
+  });
 });
 
 test('explains the options', async ({ page, isMobile }, { project }) => {

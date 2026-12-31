@@ -13,7 +13,6 @@ class FakeHistogram {
   readonly scenario = input<unknown>();
   readonly heading = input<string>();
   readonly showHeading = input<boolean>();
-  readonly showShares = input<boolean>();
   readonly hint = input<string>();
   readonly range = input<unknown>();
   readonly highestBalance = input<number>();

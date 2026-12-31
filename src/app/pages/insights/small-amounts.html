@@ -3,11 +3,6 @@
     Should you wait with investing until you have a large amount? Compare $10,000 at the start with
     regular savings, during 30 years.
   </p>
-  <p>
-    Over 30 years, $10,000 at the start was typically worth as much as saving
-    {{ equalMonthlyAmount(lumpSum, monthly) }} a month. What if you do both, and double one of the
-    two amounts?
-  </p>
   <table>
     <thead>
       <tr>
@@ -17,12 +12,9 @@
       </tr>
     </thead>
     <tbody>
-      @for (scenario of doubledSavings; track scenario; let index = $index) {
+      @for (scenario of plans; track scenario; let index = $index) {
         <tr>
-          <th scope="row">
-            {{ doubledSavingsNames[index] }}
-            <div class="details">{{ amount(scenario) }}</div>
-          </th>
+          <th scope="row">{{ planNames[index] }}</th>
           <td>{{ invested(scenario) }}</td>
           <td>{{ medianBalance(scenario) }}</td>
         </tr>
@@ -30,22 +22,22 @@
     </tbody>
   </table>
   <p>
-    Doubling the monthly amount helped more than doubling the starting amount. It also costs more,
-    but you can spread that over 30 years.
+    $10,000 at the start was typically worth as much as saving
+    {{ equalMonthlyAmount(lumpSum, monthly) }} a month. In total you invest more that way, but you
+    can spread it over 30 years.
   </p>
   <p>
-    That doesn't make the starting amount useless. Every dollar of it grew more than the dollars
-    that were added later, because it was invested from the first day. It also matters more when you
-    have less time: over 10 years, $10,000 at the start was worth as much as
-    {{ equalMonthlyAmount(shortLumpSum, shortMonthly) }} a month.
+    That doesn't make a starting amount useless. Every dollar of it grew more than the dollars that
+    were added later, because it was invested from the first day.
   </p>
 </div>
 
 @defer (on viewport; prefetch on idle) {
   <app-balance-chart
-    heading="Typical balance over time, with dividends and after inflation"
-    [scenarios]="doubledSavings"
-    [names]="doubledSavingsNames"
+    heading="How the typical balance grows"
+    only="typical"
+    [scenarios]="plans"
+    [names]="planNames"
   />
 } @placeholder {
   <div class="chart-placeholder"></div>

@@ -17,9 +17,13 @@ export class PayingOffDebt {
   /** The interest that the investment is compared to; changes with a click in the chart. */
   protected readonly debtInterest = signal(0.04);
   protected readonly debtHeading = computed(
+    () => `Investing for 20 years, compared to ${formatPercent(this.debtInterest(), 0)} interest`,
+  );
+  protected readonly debtHint = computed(
     () =>
-      'Returns of a 20-year investment with dividends, ' +
-      `compared to ${formatPercent(this.debtInterest(), 0)} interest`,
+      `Investing returned at least ${formatPercent(this.debtInterest(), 0)} a year in ` +
+      `${this.chanceOfAtLeast(this.twentyYears, this.debtInterest())} of the simulations. ` +
+      'Click in the chart to try another interest rate.',
   );
 
   protected readonly separatePeriods = separatePeriods;

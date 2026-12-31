@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { ChartFigure, FigureTable } from '../charts/chart-figure';
 import {
   axisStyle,
@@ -57,7 +57,8 @@ const KINDS: Record<ResultKind, Kind> = {
 
 /**
  * The annualized return or the final balance of the scenarios, by the month in which the investment
- * ended. A threshold, such as a goal, can be shown as a line.
+ * ended. A threshold, such as a goal, can be shown as a line. A click on a name in the legend highlights
+ * that scenario: it hides the others, until the next click on it.
  */
 @Component({
   selector: 'app-returns-chart',
@@ -69,8 +70,13 @@ const KINDS: Record<ResultKind, Kind> = {
       [option]="option()"
       [table]="table"
       [height]="height()"
+      (legendChanged)="toggleHighlight($event)"
     >
-      The {{ kind().name }} of every simulation, by the date on which it ended.
+      @if (description()) {
+        {{ description() }}
+      } @else {
+        The {{ kind().name }} of every simulation, by the date on which it ended.
+      }
       @if (isThresholdVisible()) {
         The dashed line is your goal: the times above it were good enough.
       }
@@ -95,6 +101,10 @@ export class ReturnsChart {
   readonly showSlider = input(false);
   /** For the plans of the user: their numbers and differences, instead of their full titles. */
   readonly showShortNames = input(false);
+  /** Other names for the scenarios, in the same order. */
+  readonly names = input<readonly string[]>();
+  /** Replaces the general description of what the chart shows. */
+  readonly description = input('');
 
   private readonly theme = inject(Theme);
   private readonly marketData = inject(MarketData);
@@ -106,12 +116,13 @@ export class ReturnsChart {
     const names = this.showShortNames() ? namePlans(this.scenarios()) : undefined;
     return this.scenarios().map((scenario, index, scenarios) => ({
       id: scenario.id,
-      name: names?.get(scenario) ?? scenario.title(),
+      name: this.names()?.[index] ?? names?.get(scenario) ?? scenario.title(),
       color: this.theme.chartPalette().series[scenario.colorSlot],
       isOutdated: scenario.isOutdated(),
       resultByEndDate: new Map(
         scenario.outcome()?.runs.map((run) => [run.endDate, resultOf(run, show)]),
       ),
+      beginDates: new Map(scenario.outcome()?.runs.map((run) => [run.endDate, run.beginDate])),
       // The lines of these scenarios coincide, so the last one would hide the others.
       sharedBy: scenarios.filter(
         (other) => other === scenario || haveSameResults(scenario, other, show),
@@ -121,13 +132,28 @@ export class ReturnsChart {
         .filter((other) => haveSameResults(scenario, other, show)).length,
     }));
   });
+  /** The id of the scenario that was clicked in the legend. */
+  private readonly clicked = signal<string | undefined>(undefined);
+  /** The only scenario that is shown. Undefined to show all of them, also when it was removed. */
+  private readonly highlighted = computed(() => {
+    const series = this.series();
+    return series.length > 1 ? series.find(({ id }) => id === this.clicked())?.id : undefined;
+  });
+  /** For every scenario, whether it's shown. */
+  private readonly shown = computed<Record<string, boolean>>(() => {
+    const highlighted = this.highlighted();
+    return Object.fromEntries(
+      this.series().map(({ id }) => [id, highlighted === undefined || id === highlighted]),
+    );
+  });
   protected readonly hasSharedLines = computed(() =>
     this.series().some(({ sharedBy }) => sharedBy > 1),
   );
 
   /**
    * With a threshold, the vertical axis doesn't change when the user zooms in. Otherwise the line
-   * could end up outside of the chart. Undefined to let the axis adapt to the visible periods.
+   * could end up outside of the chart. Undefined to let the axis adapt to the visible periods,
+   * and to the scenario that is highlighted.
    */
   private readonly axis = computed(() => {
     if (this.threshold() === undefined && this.show() === 'annualizedReturn') return undefined;
@@ -158,6 +184,8 @@ export class ReturnsChart {
     const samples = this.marketData.dataSets()?.[0].monthlySamples ?? [];
     const series = this.series();
     const hasLegend = series.length > 1;
+    const shown = this.shown();
+    const highlighted = this.highlighted();
     const showSlider = this.showSlider();
     const isBalance = this.show() === 'balance';
     const { format, formatThreshold } = this.kind();
@@ -178,6 +206,7 @@ export class ReturnsChart {
         ...legendStyle(palette),
         show: hasLegend,
         data: series.map(({ id }) => id),
+        selected: shown,
         formatter: (id) => series.find((item) => item.id === id)?.name ?? '',
       },
       dataZoom: zoomBehavior(palette, { showSlider }),
@@ -185,11 +214,26 @@ export class ReturnsChart {
         ...tooltipStyle(palette),
         formatter: (params) => {
           const [date] = (Array.isArray(params) ? params[0] : params).value as [number, number];
-          const rows = series.flatMap<TooltipRow>(({ name, color, resultByEndDate }) => {
+          const items = series.flatMap(({ id, name, color, resultByEndDate, beginDates }) => {
             const value = resultByEndDate.get(date);
-            return value === undefined ? [] : [{ color, label: name, value: format(value) }];
+            if (value === undefined || !shown[id]) return [];
+            return [
+              { color, name, value: format(value), start: formatMonth(beginDates.get(date)!) },
+            ];
           });
-          return tooltipContent(`Ended in ${formatMonth(date)}`, rows);
+          const end = formatMonth(date);
+          // Investments with another horizon started at another time.
+          const haveSameStart = items.every(({ start }) => start === items[0].start);
+          return tooltipContent(
+            haveSameStart && items.length > 0
+              ? `Investment started in ${items[0].start} and ended in ${end}`
+              : `Investments that ended in ${end}`,
+            items.map<TooltipRow>(({ color, name, value, start }) => ({
+              color,
+              label: haveSameStart ? name : `${name}, started in ${start}`,
+              value,
+            })),
+          );
         },
       },
       xAxis: {
@@ -221,7 +265,7 @@ export class ReturnsChart {
             opacity: isOutdated ? OUTDATED_OPACITY : 1,
             join: 'round' as const,
             // The first line is solid; the dashes of the others are drawn next to each other on top.
-            ...(sharedIndex === 0
+            ...(sharedIndex === 0 || id === highlighted
               ? { cap: 'round' as const }
               : {
                   cap: 'butt' as const,
@@ -271,6 +315,13 @@ export class ReturnsChart {
       ],
     };
   });
+
+  /** The chart has already changed whether the clicked scenario is shown; this replaces that. */
+  protected toggleHighlight(changed: Record<string, boolean>): void {
+    const shown = this.shown();
+    const clicked = Object.keys(shown).find((id) => changed[id] !== shown[id]);
+    this.clicked.set(clicked === this.highlighted() ? undefined : clicked);
+  }
 
   /** One row for every year, with the last period that ended in that year. */
   protected readonly table = computed<FigureTable>(() => {

@@ -18,6 +18,10 @@ export class LivingOffSavings {
     createScenario(colorSlot, 120_000, -amount, 30, true),
   );
 
+  protected readonly withdrawalNames = this.withdrawals.map(
+    (scenario) => `${this.monthlyWithdrawal(scenario)} a month`,
+  );
+
   protected readonly separatePeriods = separatePeriods;
 
   protected monthlyWithdrawal(scenario: Scenario): string {

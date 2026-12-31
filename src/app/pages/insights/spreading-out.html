@@ -2,8 +2,7 @@
   <p>
     Imagine that you receive $60,000. If you invest it all at once, the market might collapse the
     next day. That's why people often advise to spread the investment over time. Compare both
-    strategies after five years: $60,000 at once (a lump sum), or $1,000 a month (dollar cost
-    averaging).
+    strategies after five years: $60,000 at once, or $1,000 a month (dollar cost averaging).
   </p>
   <p>
     <strong>Investing all at once usually left you with more money</strong>, in
@@ -35,18 +34,15 @@
 @defer (on viewport; prefetch on idle) {
   @for (scenario of timings; track scenario; let isFirst = $first) {
     <app-histogram-chart
-      [heading]="
-        isFirst
-          ? 'Balance after 5 years: $60,000 invested all at once'
-          : 'Balance after 5 years: $60,000 spread over 5 years ($1,000 a month)'
-      "
+      [heading]="isFirst ? 'All at once' : 'Spread over 5 years'"
       [scenario]="scenario"
       show="balance"
       [highestBalance]="timingHighestBalance()"
       [threshold]="60_000"
-      [showShares]="false"
       [height]="200"
-      hint="The line is the $60,000 that you invested."
+      [hint]="
+        isFirst ? 'The balance after 5 years. The line is the $60,000 that you invested.' : ''
+      "
     />
   }
 } @placeholder {

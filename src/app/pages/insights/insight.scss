@@ -47,6 +47,14 @@ tbody th {
   }
 }
 
+// How sure the conclusion is, below the chart.
+.footnote {
+  max-width: 720px;
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 0.875rem;
+}
+
 .chart-placeholder {
   height: 420px;
 }

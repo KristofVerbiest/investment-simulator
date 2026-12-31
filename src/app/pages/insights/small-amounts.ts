@@ -4,7 +4,7 @@ import { totalInvestment } from '../../domain/simulation';
 import { percentile } from '../../domain/statistics';
 import { Scenario } from '../../scenario/scenario';
 import { BalanceChart } from '../../scenario/balance-chart';
-import { amount, createScenario, medianBalance } from './insight-numbers';
+import { createScenario, medianBalance } from './insight-numbers';
 
 @Component({
   selector: 'app-small-amounts',
@@ -13,25 +13,11 @@ import { amount, createScenario, medianBalance } from './insight-numbers';
   styleUrl: './insight.scss',
 })
 export class SmallAmounts {
-  /** A starting amount and monthly savings, to calculate which amounts are worth the same. */
   protected readonly lumpSum = createScenario(0, 10_000, 0, 30, true);
   protected readonly monthly = createScenario(1, 0, 100, 30, true);
-  protected readonly shortLumpSum = createScenario(0, 10_000, 0, 10, true);
-  protected readonly shortMonthly = createScenario(1, 0, 100, 10, true);
+  protected readonly plans = [this.lumpSum, this.monthly, createScenario(2, 0, 200, 30, true)];
+  protected readonly planNames = ['$10,000 at the start', '$100 a month', '$200 a month'];
 
-  /** A plan, followed by the same plan with one of the two amounts doubled. */
-  protected readonly doubledSavings = [
-    createScenario(0, 10_000, 200, 30, true),
-    createScenario(1, 20_000, 200, 30, true),
-    createScenario(2, 10_000, 400, 30, true),
-  ];
-  protected readonly doubledSavingsNames = [
-    'Reference',
-    'Double starting amount',
-    'Double monthly amount',
-  ];
-
-  protected readonly amount = amount;
   protected readonly medianBalance = medianBalance;
 
   protected invested(scenario: Scenario): string {

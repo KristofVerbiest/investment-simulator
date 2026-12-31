@@ -74,6 +74,32 @@ describe('BalanceChart', () => {
     expect(texts('thead th').slice(1)).toEqual(['Reference: typical', 'Half: typical']);
   });
 
+  it('can show one line for every scenario', async () => {
+    fixture.componentRef.setInput('names', ['A little', 'A lot']);
+    fixture.componentRef.setInput('only', 'badTimes');
+    // $50 is left after 2 months.
+    const scenarios = [createScenario(1000, 1, 0), createScenario(250, 1, 1, -100)];
+    fixture.componentRef.setInput('scenarios', scenarios);
+    await fixture.whenStable();
+    expect(texts('app-scenario-picker')).toEqual([]);
+    expect(texts('li')).toEqual(['A little', 'A lot']);
+    const chart = fixture.debugElement.query(By.directive(FakeChart));
+    const option = (chart.componentInstance as FakeChart).option() as {
+      tooltip: { formatter: (params: unknown) => HTMLElement };
+      series: unknown[];
+    };
+    expect(option.series).toHaveLength(2);
+    const tooltip = option.tooltip.formatter([{ dataIndex: 3 }]);
+    expect([...tooltip.querySelectorAll('strong')].map(({ textContent }) => textContent)).toEqual([
+      '$1,000',
+      'Out of money',
+    ]);
+
+    await show(...scenarios);
+    expect(texts('thead th')).toEqual(['Years', 'A little', 'A lot']);
+    expect(texts('tbody tr:last-child td')).toEqual(['1', '$1,000', '$0']);
+  });
+
   it('keeps the same scale when another scenario is selected', async () => {
     fixture.componentRef.setInput('scenarios', [
       createScenario(1000, 1, 0),

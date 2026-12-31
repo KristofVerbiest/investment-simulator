@@ -7,10 +7,6 @@
     if it's 8%, investing was better in {{ chanceOfAtLeast(twentyYears, 0.08) }} of the simulations.
   </p>
   <p>
-    These percentages are based on only {{ separatePeriods(twentyYears) }} separate periods of 20
-    years, because the simulated periods overlap. They are less certain than they look.
-  </p>
-  <p>
     This is only the mathematical side. The decision also depends on many other factors, including
     psychological ones. Those odds may look good, but are you prepared to take the risk that it goes
     wrong?
@@ -22,7 +18,13 @@
     [heading]="debtHeading()"
     [scenario]="twentyYears"
     [(threshold)]="debtInterest"
+    [hint]="debtHint()"
   />
 } @placeholder {
   <div class="chart-placeholder"></div>
 }
+
+<p class="footnote">
+  Note: the simulated periods overlap, so these percentages are less certain than they look. The
+  data only has room for {{ separatePeriods(twentyYears) }} separate periods of 20 years.
+</p>

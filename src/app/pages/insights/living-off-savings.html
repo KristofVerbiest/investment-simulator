@@ -34,24 +34,22 @@
     years, you have to sell a large part of your investment while it's worth little. What you sold
     can't recover afterwards.
   </p>
-  <p>
-    Be careful with these percentages. The simulated periods overlap, and the data only has room for
-    {{ separatePeriods(withdrawals[1]) }} separate periods of 30 years. Costs and taxes are not
-    included, and they would make you run out of money sooner.
-  </p>
-  <p>
-    The lines in the chart are typical results, and don't show the risk. Click a plan to see its
-    good and bad periods: the lower the bottom edge of the colored area, the more risk you take.
-    From the point “Bad times: out of money”, at least 10% of the simulations have nothing left.
-  </p>
 </div>
 
 @defer (on viewport; prefetch on idle) {
   <app-balance-chart
-    heading="Balance over time, with dividends and after inflation"
-    [height]="440"
+    heading="How long your money lasts in bad times"
+    description="Only 10% of the simulations did worse than these lines."
+    only="badTimes"
     [scenarios]="withdrawals"
+    [names]="withdrawalNames"
   />
 } @placeholder {
   <div class="chart-placeholder"></div>
 }
+
+<p class="footnote">
+  Note: the simulated periods overlap, so these percentages are less certain than they look. The
+  data only has room for {{ separatePeriods(withdrawals[1]) }} separate periods of 30 years. Costs
+  and taxes are not included, and they would make you run out of money sooner.
+</p>

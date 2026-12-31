@@ -6,7 +6,11 @@
 </div>
 
 @defer (on viewport; prefetch on idle) {
-  <app-returns-chart heading="One-year returns over time, with dividends" [scenarios]="[oneYear]" />
+  <app-returns-chart
+    heading="What one year of investing returned"
+    description="Every point is an investment of one year, by the date on which it ended."
+    [scenarios]="[oneYear]"
+  />
 } @placeholder {
   <div class="chart-placeholder"></div>
 }

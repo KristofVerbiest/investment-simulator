@@ -73,10 +73,6 @@ const KINDS: Record<ResultKind, Kind> = {
       [height]="height()"
       (xSelected)="moveThreshold($event)"
     >
-      @if (showShares()) {
-        {{ percent(shares().below) }} of the simulations returned less than {{ thresholdLabel() }} a
-        year, {{ percent(shares().above) }} returned {{ thresholdLabel() }} or more.
-      }
       {{ hint() }}
       <ng-content select="[figureLegend]" ngProjectAs="[figureLegend]" />
     </app-chart-figure>
@@ -94,10 +90,8 @@ export class HistogramChart {
   /** Not needed when the chart is in a panel with the same title. */
   readonly showHeading = input(true);
   readonly height = input(240);
-  /** What a click in the chart does; empty if that isn't useful. */
-  readonly hint = input('Click in the chart to move the line.');
-  /** Mentions how many returns are below and above the threshold. Not available for balances. */
-  readonly showShares = input(true);
+  /** What the line means, or what a click in the chart does. */
+  readonly hint = input('');
 
   private readonly theme = inject(Theme);
   private readonly kind = computed(() => KINDS[this.show()]);
@@ -115,8 +109,6 @@ export class HistogramChart {
   });
 
   protected readonly thresholdLabel = computed(() => this.kind().formatThreshold(this.threshold()));
-
-  protected readonly shares = computed(() => this.sharesFor(this.threshold()));
 
   /** The horizontal axis, in its own units: percentages or dollars. */
   private readonly axis = computed(() => {
@@ -266,10 +258,6 @@ export class HistogramChart {
       formatNumber(bin.count),
     ]),
   }));
-
-  protected percent(fraction: number): string {
-    return formatPercent(fraction, 0);
-  }
 
   /** Moves the line to the nearest edge of a bar. */
   protected moveThreshold(position: number): void {

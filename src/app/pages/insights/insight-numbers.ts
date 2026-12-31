@@ -1,8 +1,8 @@
 import { inject } from '@angular/core';
-import { formatMoney, formatPercent } from '../../core/format';
+import { formatMoney, formatPercent, formatYears } from '../../core/format';
 import { MarketData } from '../../data/market-data';
 import { percentile, shareAtLeast } from '../../domain/statistics';
-import { describeAmount, Outcome, Scenario } from '../../scenario/scenario';
+import { Outcome, Scenario } from '../../scenario/scenario';
 
 /*
  * The numbers that several insights mention. All numbers in the texts are calculated, so they stay
@@ -33,8 +33,8 @@ export function percentOf(
   return outcome ? formatPercent(select(outcome), decimals) : '';
 }
 
-export function amount(scenario: Scenario): string {
-  return describeAmount(scenario.settings());
+export function horizon(scenario: Scenario): string {
+  return formatYears(scenario.settings().horizonYears);
 }
 
 export function medianBalance(scenario: Scenario): string {
