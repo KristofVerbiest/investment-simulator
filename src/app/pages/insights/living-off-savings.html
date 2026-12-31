@@ -1,0 +1,57 @@
+<div class="prose">
+  <p>
+    Imagine that you stop working with $120,000 and want to live off it for 30 years. How much can
+    you take out every month?
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Per month</th>
+        <th scope="col">Per year</th>
+        <th scope="col">Chance of running out of money</th>
+        <th scope="col">In bad times, the money lasted</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (scenario of withdrawals; track scenario) {
+        <tr>
+          <th scope="row">{{ monthlyWithdrawal(scenario) }}</th>
+          <td>{{ yearlyWithdrawal(scenario) }}</td>
+          <td>{{ chanceOfRunningOut(scenario) }}</td>
+          <td>{{ lasted(scenario) }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <p>
+    In bad times means that only 10% of the simulations did worse. Once the money is gone, your
+    expenses don't stop: you need another income for the rest of the 30 years. That makes running
+    out early much worse than running out in the last year.
+  </p>
+  <p>
+    The start matters most. With 4% a year, the money only ran out in plans that started in
+    {{ yearsOfRunningOut(withdrawals[1]) }}. If the market falls or prices rise quickly in the first
+    years, you have to sell a large part of your investment while it's worth little. What you sold
+    can't recover afterwards.
+  </p>
+  <p>
+    Be careful with these percentages. The simulated periods overlap, and the data only has room for
+    {{ separatePeriods(withdrawals[1]) }} separate periods of 30 years. Costs and taxes are not
+    included, and they would make you run out of money sooner.
+  </p>
+  <p>
+    The lines in the chart are typical results, and don't show the risk. Click a plan to see its
+    good and bad periods: the lower the bottom edge of the colored area, the more risk you take.
+    From the point “Bad times: out of money”, at least 10% of the simulations have nothing left.
+  </p>
+</div>
+
+@defer (on viewport; prefetch on idle) {
+  <app-balance-chart
+    heading="Balance over time, with dividends and after inflation"
+    [height]="440"
+    [scenarios]="withdrawals"
+  />
+} @placeholder {
+  <div class="chart-placeholder"></div>
+}

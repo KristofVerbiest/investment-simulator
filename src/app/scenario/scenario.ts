@@ -6,7 +6,10 @@ import { HistogramBin, percentHistogram, summarize, Summary } from '../domain/st
 
 export interface ScenarioSettings extends InvestmentPlan, DataOptions {}
 
-/** The results of all simulated periods of a scenario. */
+/**
+ * The results of all simulated periods of a scenario. Everything about the returns is only calculated
+ * when it's needed, because that takes much longer than the balances.
+ */
 export interface Outcome {
   /** In chronological order. */
   readonly runs: readonly SimulationRun[];
@@ -74,13 +77,21 @@ export class Scenario {
     const runs = simulate(dataSet.monthlySamples, settings);
     if (runs.length < 2) return undefined;
 
-    const returns = runs.map((run) => run.annualizedReturn);
+    const returns = computed(() => runs.map((run) => run.annualizedReturn));
+    const summary = computed(() => summarize(returns()));
+    const histogram = computed(() => percentHistogram(returns()));
     return {
       runs,
       runsByEndValue: [...runs].sort((a, b) => a.endValue - b.endValue),
-      returns,
-      summary: summarize(returns),
-      histogram: percentHistogram(returns),
+      get returns() {
+        return returns();
+      },
+      get summary() {
+        return summary();
+      },
+      get histogram() {
+        return histogram();
+      },
     };
   });
 }

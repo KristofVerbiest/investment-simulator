@@ -1,0 +1,40 @@
+<header class="prose">
+  <a routerLink="/insights">← All insights</a>
+  <h1>{{ insight.title }}</h1>
+</header>
+
+@if (marketData.dataSets()) {
+  <section class="card">
+    <router-outlet />
+  </section>
+} @else {
+  <app-data-status />
+}
+
+<p class="basis prose">
+  Based on the S&amp;P 500 since 1871, with reinvested dividends.
+  @if (insight.afterInflation) {
+    The results are <a routerLink="/how-it-works" fragment="inflation">adjusted for inflation</a>.
+  } @else {
+    The results are not
+    <a routerLink="/how-it-works" fragment="inflation">adjusted for inflation</a>, unless the text
+    says so. To get the same numbers in the <a routerLink="/">simulator</a>, switch off "Adjust for
+    inflation".
+  }
+  These numbers only describe the past, and are no guarantee for the future.
+</p>
+
+<nav aria-label="Other insights">
+  @if (previous; as insight) {
+    <a class="previous" [routerLink]="['/insights', insight.path]">
+      <span class="direction">← Previous</span>
+      {{ insight.title }}
+    </a>
+  }
+  @if (next; as insight) {
+    <a class="next" [routerLink]="['/insights', insight.path]">
+      <span class="direction">Next →</span>
+      {{ insight.title }}
+    </a>
+  }
+</nav>

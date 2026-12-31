@@ -1,0 +1,42 @@
+<div class="prose">
+  <p>
+    The longer the investment, the less the return varies. An investment of one year had a
+    {{ chanceOfLoss(oneYear) }} chance of a loss. After ten years this was
+    {{ chanceOfLoss(tenYears) }}, and after twenty years {{ chanceOfLoss(twentyYears) }}.
+  </p>
+  <p>
+    These numbers only count the dollars. If prices rise faster than your investment, you end up
+    with more dollars that buy less. After inflation, the chance of a loss was
+    {{ chanceOfLoss(oneYearReal) }} after one year, {{ chanceOfLoss(tenYearsReal) }} after ten
+    years, and {{ chanceOfLoss(twentyYearsReal) }} after twenty years.
+  </p>
+  <p>
+    The yearly return becomes more predictable, but the final amount doesn't. Small differences in
+    the return add up over the years. If you ignore the best 10% and the worst 10% of the
+    simulations, $1,000 became {{ usualBalances(oneYear) }} after one year, but
+    {{ usualBalances(twentyYears) }} after twenty years.
+  </p>
+  <p>
+    Be careful with the percentages for the long horizons. The simulated periods overlap, and the
+    data only has room for {{ separatePeriods(twentyYears) }} separate periods of twenty years. That
+    something almost never happened in the past doesn't mean that it can't happen.
+  </p>
+</div>
+
+@defer (on viewport; prefetch on idle) {
+  @for (scenario of horizons; track scenario) {
+    <app-histogram-chart
+      [heading]="scenario.title()"
+      [scenario]="scenario"
+      [range]="horizonRange()"
+      [height]="160"
+      hint=""
+    />
+  }
+  <app-returns-chart
+    heading="Longer investments are less volatile (with dividends)"
+    [scenarios]="horizons"
+  />
+} @placeholder {
+  <div class="chart-placeholder"></div>
+}

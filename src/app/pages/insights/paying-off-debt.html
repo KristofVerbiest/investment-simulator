@@ -1,0 +1,28 @@
+<div class="prose">
+  <p>
+    Imagine that you have a mortgage of 20 years with an interest rate of 4%. Should you use your
+    extra savings to pay it off, or should you invest them? In
+    {{ chanceOfAtLeast(twentyYears, 0.04) }} of the simulations, an amount that was invested all at
+    once for 20 years returned at least the 4% interest. This depends heavily on the interest rate:
+    if it's 8%, investing was better in {{ chanceOfAtLeast(twentyYears, 0.08) }} of the simulations.
+  </p>
+  <p>
+    These percentages are based on only {{ separatePeriods(twentyYears) }} separate periods of 20
+    years, because the simulated periods overlap. They are less certain than they look.
+  </p>
+  <p>
+    This is only the mathematical side. The decision also depends on many other factors, including
+    psychological ones. Those odds may look good, but are you prepared to take the risk that it goes
+    wrong?
+  </p>
+</div>
+
+@defer (on viewport; prefetch on idle) {
+  <app-histogram-chart
+    [heading]="debtHeading()"
+    [scenario]="twentyYears"
+    [(threshold)]="debtInterest"
+  />
+} @placeholder {
+  <div class="chart-placeholder"></div>
+}

@@ -54,8 +54,9 @@ The files in `public/data` have a `date,value` header and one row per date, olde
   Warren and Pearson.
 
 To update the data, append rows to these files. Skip the latest month of the DataHub file: it is
-provisional, and holds the price of a single day. The numbers on the Insights page are calculated from
-the data, but the conclusions around them are not: read them again after an update.
+provisional, and holds the price of a single day. The numbers in the insights are calculated from the
+data, but the conclusions around them are not: read them again after an update, including the titles in
+`src/app/pages/insights/insights.ts`.
 
 ## Deployment
 
