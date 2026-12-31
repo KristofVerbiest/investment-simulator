@@ -121,8 +121,9 @@ h1 {
   font-size: 0.8125rem;
   line-height: 1.5;
   text-align: left;
-  // Keeps the line breaks in the text.
-  white-space: pre-line;
+  // Keeps the line breaks in the text, and the tabs: they separate the columns of a small table.
+  white-space: pre-wrap;
+  tab-size: 84px;
 }
 
 // ECharts adds its tooltips outside of the components.

@@ -96,10 +96,11 @@ export class PlanSummary {
   private readonly theme = inject(Theme);
 
   protected readonly spread = SPREAD;
+  /** In two columns: a tooltip can only contain text, but it does line up the tabs. */
   protected readonly spreadHelp = [
-    'Bad times: percentile 10 – only 10% did worse',
-    'Typical: median – 50% did better, 50% did worse',
-    'Good times: percentile 90 – only 10% did better',
+    'Bad times\tOnly 10% did worse (percentile 10)',
+    'Typical\tHalf did better, half worse (median)',
+    'Good times\tOnly 10% did better (percentile 90)',
   ].join('\n');
   protected readonly lossHelp = 'How often you got back less than you invested.';
   protected readonly ranOutHelp =
