@@ -114,6 +114,10 @@ test('shows the fields of a plan on one line when they fit', async ({ page, isMo
     );
     expect(new Set(boxes.map(({ y }) => Math.round(y))).size, `${width}px`).toBe(lines);
     for (const box of boxes) expect(box.width).toBeLessThanOrEqual(140);
+    // On a phone, the button is next to the last option.
+    const help = (await plan.getByRole('button', { name: 'Help: Adjust' }).boundingBox())!;
+    const remove = (await plan.getByRole('button', { name: 'Remove plan 1' }).boundingBox())!;
+    if (lines === 2) expect(remove.x).toBeGreaterThanOrEqual(help.x + help.width);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await page.locator('app-plan-list').screenshot({
       path: `test-results/screenshots/plans-${width}.png`,
