@@ -109,10 +109,10 @@ export const zoomBehavior = (
 ];
 
 export interface TooltipRow {
-  /** The color of the line in the chart. */
+  /** The color of the line or the bars in the chart. */
   readonly color?: string;
-  /** An emoji, for a row that isn't about a line in the chart. */
-  readonly icon?: string;
+  /** For a row about bars instead of a line: their opacity. */
+  readonly barOpacity?: number;
   readonly label: string;
   readonly value: string;
 }
@@ -122,9 +122,10 @@ export function tooltipContent(title: string, rows: readonly TooltipRow[]): HTML
   const root = document.createElement('div');
   root.className = 'chart-tooltip';
   root.append(createElement('div', 'title', title));
-  for (const { color, icon, label, value } of rows) {
-    const key = icon ? createElement('span', 'icon', icon) : createElement('span', 'key');
+  for (const { color, barOpacity, label, value } of rows) {
+    const key = createElement('span', barOpacity === undefined ? 'key' : 'key bar');
     if (color) key.style.backgroundColor = color;
+    if (barOpacity !== undefined) key.style.opacity = String(barOpacity);
     const row = createElement('div', 'row');
     row.append(key, createElement('span', 'label', label), createElement('strong', '', value));
     root.append(row);
