@@ -37,9 +37,8 @@ describe('PlanSummary', () => {
     fixture.componentRef.setInput('scenarios', scenarios);
     await fixture.whenStable();
     return [...(fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr')].map((row) => {
-      const details = row.querySelector('.details')?.textContent;
-      const [name, ...cells] = [...row.children].map(({ textContent }) => textContent?.trim());
-      return [name?.replace(details ?? '', '').trim(), details, ...cells];
+      const cells = row.querySelectorAll('.plan-name, .details, .value');
+      return [...cells].map(({ textContent }) => textContent);
     });
   };
 

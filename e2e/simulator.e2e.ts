@@ -65,7 +65,7 @@ test('starts with the plan, and shows the results on request', async ({ page, is
   }).toPass({ timeout: 5000 });
   await expect(results.getByRole('rowheader')).toContainText('20 years');
   await expect(goal).toHaveCount(1);
-  await expect(results.locator('canvas, svg').first()).toBeVisible();
+  await expect(results.locator('app-chart canvas')).toBeVisible();
   await page.screenshot({ path: `test-results/screenshots/start-results-${project.name}.png` });
 
   // On a phone, the results are too far away to see them change.
@@ -167,7 +167,7 @@ test('shows the good and bad times in the chart of the balance', async ({ page }
   await page.mouse.move(0, 0);
   await page.getByRole('textbox', { name: 'Starting amount' }).fill('100000');
   await page.getByRole('textbox', { name: 'Monthly amount' }).fill('-900');
-  await expect(page.locator('app-plan-summary tbody td').first()).toHaveText(
+  await expect(page.locator('app-plan-summary tbody .value').first()).toHaveText(
     /^\s*Ran out after \d years\s*$/,
   );
   await chart.scrollIntoViewIfNeeded();
@@ -194,21 +194,24 @@ test('shows the good and bad times in the chart of the balance', async ({ page }
   expect(inner.x + inner.width).toBeLessThanOrEqual(outer.x + outer.width);
 });
 
-test('simulates withdrawals', async ({ page }, { project }) => {
+test('simulates withdrawals', async ({ page, isMobile }, { project }) => {
   await page.getByRole('textbox', { name: 'Starting amount' }).fill('100000');
   await page.getByRole('textbox', { name: 'Monthly amount' }).fill('-1000');
-  await expect(
-    page.getByRole('columnheader', { name: 'Chance of running out of money' }),
-  ).toBeVisible();
-  await expect(page.getByRole('columnheader', { name: 'Chance of a loss' })).toHaveCount(0);
+  // In the header of the table, or on a phone next to the number of every plan.
+  const summary = page.locator('app-plan-summary');
+  const visibleLabel = (text: string) => summary.getByText(text).filter({ visible: true });
+  await expect(visibleLabel('Chance of running out of money')).toHaveCount(1);
+  await expect(visibleLabel('Chance of a loss')).toHaveCount(0);
   await expect(page.getByRole('rowheader', { name: '$100,000 − $1,000 a month' })).toBeVisible();
 
   // Both kinds of plans together have the most columns.
   await page.getByRole('button', { name: 'Add another plan' }).click();
   const secondPlan = page.getByRole('group', { name: 'Plan 2' });
   await secondPlan.getByRole('textbox', { name: 'Monthly amount' }).fill('500');
-  await expect(page.getByRole('columnheader', { name: 'Chance of a loss' })).toBeVisible();
-  await page.locator('app-plan-summary').screenshot({
+  await expect(visibleLabel('Chance of a loss')).toHaveCount(1);
+  await expect(visibleLabel('Chance of running out of money')).toHaveCount(1);
+  await expect(visibleLabel('What you end up with')).toHaveCount(isMobile ? 2 : 1);
+  await summary.screenshot({
     path: `test-results/screenshots/summary-all-columns-${project.name}.png`,
     animations: 'disabled',
   });
