@@ -165,6 +165,23 @@ test('has a low header with a menu on a phone', async ({ page, isMobile }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await expect(nav).toBeHidden();
 
+  // The row of links scrolls away, and the header with the menu stays.
+  const row = page.getByRole('navigation', { name: 'Pages' });
+  await expect(row.getByRole('link')).toHaveCount(4);
+  const lastLink = (await row.getByRole('link').last().boundingBox())!;
+  expect(lastLink.x + lastLink.width).toBeLessThanOrEqual(320);
+  // On one line.
+  expect((await row.boundingBox())!.height).toBeLessThan(50);
+  await page.screenshot({ path: 'test-results/screenshots/links-row-320.png' });
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.screenshot({ path: 'test-results/screenshots/links-row-390.png' });
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.evaluate(() => window.scrollTo(0, 200));
+  await expect(row).not.toBeInViewport();
+  await expect(menu).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: 'test-results/screenshots/links-row-scrolled.png' });
+  await page.evaluate(() => window.scrollTo(0, 0));
+
   await menu.tap();
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
   await expect(nav.getByRole('link')).toHaveText([
