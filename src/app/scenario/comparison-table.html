@@ -74,11 +74,15 @@
               </div>
             }
           </div>
+          <!-- On a phone, the line of the goal doesn't continue to the next plan. -->
+          <div class="goal-label below-bar" [class]="goalMark().side" aria-hidden="true">
+            <span [style.left.%]="goalMark().position">{{ goalMark().label }}</span>
+          </div>
         </td>
       </tr>
     }
   </tbody>
-  <!-- Directly below the line of the goal. -->
+  <!-- Directly below the line of the goal, which continues through all rows on a wide screen. -->
   <tfoot aria-hidden="true">
     <tr>
       <td class="name"></td>

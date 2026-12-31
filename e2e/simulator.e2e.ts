@@ -346,7 +346,10 @@ test('builds up the page around a goal', async ({ page, isMobile }, { project })
     await expect(details).toHaveCount(0);
   }
   await goal.fill('500000');
-  await expect(table.getByText('$500,000 →')).toBeVisible();
+  // On a phone, below every bar.
+  await expect(table.getByText('$500,000 →').filter({ visible: true })).toHaveCount(
+    isMobile ? 2 : 1,
+  );
   await table.screenshot({
     path: `test-results/screenshots/goal-outside-${project.name}.png`,
     animations: 'disabled',
@@ -378,7 +381,7 @@ test('builds up the page around a goal', async ({ page, isMobile }, { project })
   await page.emulateMedia({ colorScheme: 'dark' });
   // The label is directly below the line, also when the layout changes on a phone.
   const middleOf = async (selector: string) => {
-    const box = await table.locator(selector).last().boundingBox();
+    const box = await table.locator(selector).filter({ visible: true }).last().boundingBox();
     return box!.x + box!.width / 2;
   };
   expect(

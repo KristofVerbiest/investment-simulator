@@ -114,6 +114,10 @@ tbody .result {
   }
 }
 
+.below-bar {
+  display: none;
+}
+
 .axis {
   position: relative;
   height: 1.5em;
@@ -206,8 +210,7 @@ tbody .range {
 @media (width < 720px) {
   table,
   thead,
-  tbody,
-  tfoot {
+  tbody {
     display: block;
   }
 
@@ -251,26 +254,30 @@ tbody .range {
     margin-top: 8px;
   }
 
+  // The bar, with the goal below it.
   tbody .range {
-    height: 32px;
+    --label-height: 20px;
+
+    height: calc(32px + var(--label-height));
+  }
+
+  .plot {
+    bottom: var(--label-height);
+  }
+
+  .below-bar {
+    position: absolute;
+    right: var(--axis-end);
+    bottom: 0;
+    left: var(--axis-start);
+    display: block;
   }
 
   tbody tr:last-child {
     padding-bottom: 0;
   }
 
-  tfoot tr {
-    display: block;
-    padding: 0;
-  }
-
-  tfoot .name,
-  tfoot .result {
+  tfoot {
     display: none;
-  }
-
-  tfoot .range {
-    display: block;
-    margin-top: 0;
   }
 }
