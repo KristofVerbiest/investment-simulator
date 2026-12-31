@@ -10,12 +10,13 @@ import {
   monthsUntilEmpty,
   simulate,
   SimulationRun,
+  totalInvestment,
 } from '../../domain/simulation';
 import { shareAtLeast, summarize } from '../../domain/statistics';
 import { BalanceChart } from '../../scenario/balance-chart';
 import { HistogramChart } from '../../scenario/histogram-chart';
 import { ReturnsChart } from '../../scenario/returns-chart';
-import { commonReturnRange, Outcome, Scenario } from '../../scenario/scenario';
+import { commonReturnRange, highestBalance, Outcome, Scenario } from '../../scenario/scenario';
 import { SPREAD } from '../../scenario/spread';
 
 /**
@@ -72,7 +73,7 @@ export class InsightsPage {
       `compared to ${formatPercent(this.debtInterest(), 0)} interest`,
   );
 
-  protected readonly timingRange = computed(() => commonReturnRange(this.timings));
+  protected readonly timingHighestBalance = computed(() => highestBalance(this.timings));
 
   /** Statistics of the final balances of the scenarios that are compared in dollars. */
   private readonly balanceSummaries = computed(
@@ -115,11 +116,6 @@ export class InsightsPage {
     return summary ? formatMoney(summary.median) : '';
   }
 
-  protected balanceSpread(scenario: Scenario): string {
-    const summary = this.balanceSummaries().get(scenario);
-    return summary ? formatMoney(summary.standardDeviation) : '';
-  }
-
   /** The range of the final balances, without the lowest 10% and the highest 10%. */
   protected usualBalances(scenario: Scenario): string {
     const runs = scenario.outcome()?.runsByEndValue;
@@ -145,6 +141,16 @@ export class InsightsPage {
 
   protected chanceOfLoss(scenario: Scenario): string {
     return this.percentOf(scenario, ({ returns }) => 1 - shareAtLeast(returns, 0));
+  }
+
+  /** How often more than this part (0-1) of the invested money was lost. */
+  protected chanceOfLosingMoreThan(scenario: Scenario, part: number): string {
+    const minimum = totalInvestment(scenario.settings()) * (1 - part);
+    return this.percentOf(
+      scenario,
+      ({ runs }) => runs.filter(({ endValue }) => endValue < minimum).length / runs.length,
+      1,
+    );
   }
 
   protected chanceOfRunningOut(scenario: Scenario): string {

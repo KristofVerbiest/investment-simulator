@@ -381,6 +381,16 @@ test('draws conclusions about withdrawals', async ({ page }, { project }) => {
   await expect(page.locator('app-histogram-chart').first()).toContainText(
     /50% of the simulations returned less than [\d.]+% a year, 50% returned/,
   );
+  // Both ways to invest $60,000 are compared by their final balance.
+  const timings = page.locator('.card', { hasText: '5. Spreading out an investment' });
+  await expect(timings.getByText('The line is the $60,000 that you invested.')).toHaveCount(2);
+  await expect(timings.getByText('$60,000 invested all at once')).toBeVisible();
+  await expect(timings.getByText('$60,000 spread over 5 years')).toBeVisible();
+  await expect(timings.locator('canvas')).toHaveCount(2);
+  await timings.screenshot({
+    path: `test-results/screenshots/insights-timing-${project.name}.png`,
+    animations: 'disabled',
+  });
   // Every conclusion has its own card.
   await expect(page.locator('.card')).toHaveCount(6);
   // The text of the warning is as large as the text around it.
