@@ -69,7 +69,7 @@ test('shows the fields of a plan on one line when they fit', async ({ page, isMo
 test('uses the full width of a phone', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Only for narrow screens');
   for (const name of ['Simulator', 'Insights', 'How it works']) {
-    const link = page.getByRole('navigation').getByRole('link', { name, exact: true });
+    const link = page.locator('header nav').getByRole('link', { name, exact: true });
     await link.click();
     await expect(link).toHaveClass(/active/);
     const card = page.locator('.card').first();
@@ -331,7 +331,7 @@ test('shows which times were good enough for the goal', async ({ page }, { proje
       animations: 'disabled',
     });
   const chart = page.locator('app-returns-chart');
-  const goalLine = chart.getByText('The dashed line is your goal.');
+  const goalLine = chart.getByText('The dashed line is your goal:');
   // The same returns as the first plan, but not the same balances.
   await page.getByRole('button', { name: 'Add another plan' }).click();
   await page.getByRole('textbox', { name: 'Starting amount' }).last().fill('2000');
@@ -468,6 +468,54 @@ test('explains the options', async ({ page, isMobile }, { project }) => {
     await (isMobile ? heading.tap() : heading.hover());
     await expect(tooltip(page, text)).toBeHidden();
   }
+});
+
+test('explains the chance of running out of money and the return', async ({ page, isMobile }, {
+  project,
+}) => {
+  await page.getByRole('textbox', { name: 'Monthly amount' }).fill('-10');
+  const show = async (name: string, text: string) => {
+    const icon = page.getByRole('button', { name: `Help: ${name}`, exact: true });
+    await (isMobile ? icon.tap() : icon.hover());
+    await expect(tooltip(page, text)).toBeVisible();
+    await waitForTooltip(page);
+    await page.screenshot({
+      path: `test-results/screenshots/help-${name.replaceAll(' ', '-')}-${project.name}.png`,
+    });
+  };
+  await show('Chance of running out of money', "there wasn't enough money");
+  await show('What you end up with', "The money that you took out isn't included");
+  await page.getByRole('button', { name: 'Set a goal' }).click();
+  await show('A return per year', 'The interest rate that a savings account');
+});
+
+test('links to a part of the explanation', async ({ page }, { project }) => {
+  const isBelowHeader = (id: string) =>
+    expect(async () => {
+      const header = (await page.locator('header').boundingBox())!;
+      const { y } = (await page.locator(`#${id}`).boundingBox())!;
+      expect(y).toBeGreaterThanOrEqual(header.y + header.height);
+      expect(y).toBeLessThan(header.y + header.height + 60);
+    }).toPass({ timeout: 5000 });
+
+  await page.getByRole('link', { name: 'Insights', exact: true }).click();
+  await page.locator('main').getByRole('link', { name: 'How it works' }).click();
+  await expect(page).toHaveURL(/how-it-works#inflation$/);
+  await isBelowHeader('inflation');
+  await page.screenshot({ path: `test-results/screenshots/guide-terms-${project.name}.png` });
+
+  // Also when the page is opened with the link.
+  await page.reload();
+  await isBelowHeader('inflation');
+
+  const contents = page.getByRole('navigation', { name: 'On this page' });
+  await contents.getByRole('link', { name: 'What the simulator assumes' }).click();
+  await isBelowHeader('assumptions');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({
+    path: `test-results/screenshots/guide-${project.name}.png`,
+    fullPage: true,
+  });
 });
 
 test('explains an option with the keyboard', async ({ page }) => {

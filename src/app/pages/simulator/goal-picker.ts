@@ -1,6 +1,7 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { formatMoney, formatPercent } from '../../core/format';
+import { HelpIcon } from '../../core/help-icon';
 import { Goal, GOAL_FORMATS } from '../../scenario/goal';
 import { suggestAmounts } from '../../scenario/goal-suggestions';
 import { ResultKind, Scenario } from '../../scenario/scenario';
@@ -15,7 +16,7 @@ function yearsToDouble(yearlyReturn: number): number {
 /** Lets the user choose a goal: a suggestion, or an own value. Nothing is selected in advance. */
 @Component({
   selector: 'app-goal-picker',
-  imports: [MatButton],
+  imports: [HelpIcon, MatButton],
   templateUrl: './goal-picker.html',
   styleUrl: './goal-picker.scss',
   host: { role: 'group', tabindex: '-1', 'aria-labelledby': 'goal-question' },
@@ -37,6 +38,7 @@ export class GoalPicker {
         format: GOAL_FORMATS.balance,
         title: 'An amount of money',
         explanation: 'What you want to have at the end.',
+        help: undefined,
         suggestions: suggestAmounts(this.scenarios()).map((value) => ({
           value,
           label: formatMoney(value),
@@ -50,6 +52,9 @@ export class GoalPicker {
         format: GOAL_FORMATS.annualizedReturn,
         title: 'A return per year',
         explanation: 'How fast you want your money to grow.',
+        help:
+          'The interest rate that a savings account would need to give the same result. You can use ' +
+          'it to compare plans with different amounts or horizons.',
         suggestions: [
           {
             value: 0,

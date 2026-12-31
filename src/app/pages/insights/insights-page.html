@@ -5,8 +5,9 @@
     <a routerLink="/">simulator</a> you can check it yourself. These are some conclusions that can
     be drawn from the historical data since 1871, which includes the crash of 1929 and the
     depression after it. The dividends are always reinvested. The results are not adjusted for
-    inflation, unless the text says so; <a routerLink="/how-it-works">How it works</a> explains what
-    that means. To get the same numbers in the simulator, switch off "Adjust for inflation".
+    inflation, unless the text says so;
+    <a routerLink="/how-it-works" fragment="inflation">How it works</a> explains what that means. To
+    get the same numbers in the simulator, switch off "Adjust for inflation".
   </p>
   <p class="notice">
     The simulations only analyze the <strong>past</strong>. There is no guarantee whatsoever that
@@ -24,7 +25,8 @@
       </h2>
       <p>
         The first number is the median return of an investment of one year: half of the simulations
-        did better, the other half did worse. The second one is the annualized return: the growth
+        did better, the other half did worse. The second one is the
+        <a routerLink="/how-it-works" fragment="annualized-return">annualized return</a>: the growth
         per year over the whole period since 1871.
       </p>
       <p>
@@ -213,9 +215,9 @@
       <p>
         Imagine that you have a mortgage of 20 years with an interest rate of 4%. Should you use
         your extra savings to pay it off, or should you invest them? In
-        {{ chanceOfAtLeast(twentyYears, 0.04) }} of the simulations, a lump sum that was invested
-        for 20 years returned at least the 4% interest. This depends heavily on the interest rate:
-        if it's 8%, investing was better in {{ chanceOfAtLeast(twentyYears, 0.08) }} of the
+        {{ chanceOfAtLeast(twentyYears, 0.04) }} of the simulations, an amount that was invested all
+        at once for 20 years returned at least the 4% interest. This depends heavily on the interest
+        rate: if it's 8%, investing was better in {{ chanceOfAtLeast(twentyYears, 0.08) }} of the
         simulations.
       </p>
       <p>
@@ -242,7 +244,8 @@
       <p>
         Imagine that you receive $60,000. If you invest it all at once, the market might collapse
         the next day. That's why people often advise to spread the investment over time. Compare
-        both strategies after five years: $60,000 at once, or $1,000 a month.
+        both strategies after five years: $60,000 at once (a lump sum), or $1,000 a month (dollar
+        cost averaging).
       </p>
       <p>
         <strong>Investing all at once usually left you with more money</strong>, in

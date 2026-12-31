@@ -24,7 +24,8 @@ export const MAX_HORIZON_YEARS = 40;
 
 /** Explains the options; shown next to their labels. */
 export const OPTION_HELP = {
-  monthlySavings: 'Positive: you add money\nNegative: you take money out',
+  monthlySavings:
+    'Positive: you add money\nNegative: you take money out, and the rest stays invested',
   dividends:
     'Companies pay a part of their profit to their shareholders. Switch this on to use that money ' +
     'to buy more of the index every month. Without it, the results only follow the price.',
