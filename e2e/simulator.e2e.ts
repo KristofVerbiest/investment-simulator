@@ -903,6 +903,15 @@ test('links to a part of the explanation', async ({ page }, { project }) => {
   });
 });
 
+test('explains the privacy from the footer', async ({ page }, { project }) => {
+  await page.locator('footer').getByRole('link', { name: 'Privacy' }).click();
+  await expect(page.getByRole('heading', { name: 'Your privacy' })).toBeInViewport();
+  await page.screenshot({
+    path: `test-results/screenshots/privacy-${project.name}.png`,
+    fullPage: true,
+  });
+});
+
 test('explains an option with the keyboard', async ({ page }) => {
   const icon = page.getByRole('button', { name: 'Help: Adjust for inflation' });
   await page.keyboard.press('Tab');

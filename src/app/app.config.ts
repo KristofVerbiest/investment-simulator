@@ -8,6 +8,7 @@ import {
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
 import { routes } from './app.routes';
 import { provideIcons } from './core/icons';
+import { countVisits } from './core/visit-counter';
 
 /**
  * Room for the header when a link leads to a part of a page. The header stays at the top of the
@@ -26,6 +27,7 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' }),
     ),
     provideAppInitializer(() => inject(ViewportScroller).setOffset(anchorOffset)),
+    provideAppInitializer(countVisits),
     provideIcons(),
   ],
 };

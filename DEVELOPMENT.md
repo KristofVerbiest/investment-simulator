@@ -26,8 +26,8 @@ npm run build      # production build in dist/
 | `src/app/data`     | Loads the historical data                                                                            |
 | `src/app/scenario` | A scenario (a plan with its outcome), the list of scenarios, and their comparison: tables and charts |
 | `src/app/charts`   | Reusable wrapper around [ECharts](https://echarts.apache.org), with a table view                     |
-| `src/app/pages`    | The pages: simulator, insights, how it works and glossary                                            |
-| `src/app/core`     | Theme, colors, icons and formatting                                                                  |
+| `src/app/pages`    | The pages: simulator, insights, how it works, glossary, privacy                                      |
+| `src/app/core`     | Theme, colors, icons, formatting and the visit counter                                               |
 
 `src/app/data/market-data.ts` combines the files into four data sets: with or without dividends, and
 with or without an adjustment for inflation. Every scenario chooses one of them.
@@ -57,6 +57,13 @@ To update the data, append rows to these files. Skip the latest month of the Dat
 provisional, and holds the price of a single day. The numbers in the insights are calculated from the
 data, but the conclusions around them are not: read them again after an update, including the titles in
 `src/app/pages/insights/insights.ts`.
+
+## Visit counter
+
+`src/app/core/visit-counter.ts` sends the opened pages to
+[GoatCounter](https://www.goatcounter.com), only from the published website. The page `/privacy`
+promises what is collected. Update it when something else is sent or stored, and keep everything
+except the referrer turned off in the settings of GoatCounter, under **Data collection**.
 
 ## Deployment
 

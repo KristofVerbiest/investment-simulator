@@ -18,6 +18,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/glossary/glossary-page').then((m) => m.GlossaryPage),
   },
   {
+    path: 'privacy',
+    title: 'Privacy – Investment Simulator',
+    loadComponent: () => import('./pages/privacy/privacy-page').then((m) => m.PrivacyPage),
+  },
+  {
     path: 'insights',
     loadChildren: () => import('./pages/insights/insights.routes').then((m) => m.insightRoutes),
   },

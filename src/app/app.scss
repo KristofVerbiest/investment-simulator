@@ -70,6 +70,10 @@ footer.content {
   padding-bottom: 24px;
   color: var(--app-muted);
   font-size: 0.8125rem;
+
+  a {
+    color: inherit;
+  }
 }
 
 .menu-button,
