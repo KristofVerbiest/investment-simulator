@@ -595,7 +595,7 @@ test('gives an overview of the insights', async ({ page }, { project }) => {
 });
 
 test('leads from one insight to the next', async ({ page }, { project }) => {
-  await page.goto('/insights/typical-year');
+  await page.goto('/insights/high-return');
   const others = page.getByRole('navigation', { name: 'Other insights' });
   const titles: string[] = [];
   for (let index = 0; index < 8; index++) {
@@ -623,9 +623,9 @@ test('leads from one insight to the next', async ({ page }, { project }) => {
 
 test('draws conclusions about the return and the risk', async ({ page }, { project }) => {
   for (const [title, charts] of [
-    ['Over the years, money grew more slowly', 1],
+    ['The stock market has given a high return', 1],
     ['The short-term risk is very high', 1],
-    ['A longer investment horizon', 4],
+    ['The longer you invest', 4],
     ['investing can be better than paying off a debt', 1],
   ] as const) {
     const card = await openInsight(page, title, charts);
@@ -636,10 +636,12 @@ test('draws conclusions about the return and the risk', async ({ page }, { proje
       fullPage: true,
       animations: 'disabled',
     });
-    if (title.startsWith('Over the years')) {
-      // The line in the histogram is at the median.
-      await expect(card).toContainText(
-        /50% of the simulations returned less than [\d.]+% a year, 50% returned/,
+    if (title.startsWith('The stock market')) {
+      await expect(card).toContainText(/grew by \d+\.\d% a year/);
+      await expect(card).toContainText(/doubles about every \d+ years/);
+      await expect(card.getByRole('rowheader')).toHaveText(['10 years', '20 years', '30 years']);
+      await expect(card.getByRole('cell').last()).toHaveText(
+        /^\s*\$\d{2,3},\d{3}\s*\d+(\.\d)? times as much\s*$/,
       );
     }
   }

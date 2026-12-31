@@ -2,7 +2,7 @@ import { Type } from '@angular/core';
 
 /** A conclusion that can be drawn from the simulations, with its own page. */
 export interface Insight {
-  /** The last part of the URL. People can have a link to it, so don't change it. */
+  /** The last part of the URL. */
   readonly path: string;
   readonly title: string;
   readonly description: string;
@@ -20,11 +20,11 @@ export const INSIGHT_GROUPS: readonly {
     question: 'What can I expect?',
     insights: [
       {
-        path: 'typical-year',
-        title: 'Over the years, money grew more slowly than in a typical year',
-        description: 'Which return to use when you estimate how your money grows.',
+        path: 'high-return',
+        title: 'The stock market has given a high return',
+        description: 'How fast your money could grow over the years, even after inflation.',
         afterInflation: false,
-        load: () => import('./typical-year').then((m) => m.TypicalYear),
+        load: () => import('./high-return').then((m) => m.HighReturn),
       },
       {
         path: 'short-term-risk',
@@ -35,7 +35,7 @@ export const INSIGHT_GROUPS: readonly {
       },
       {
         path: 'longer-horizon',
-        title: 'A longer investment horizon reduces the chance of a loss',
+        title: 'The longer you invest, the lower the risk',
         description: "What becomes more predictable after ten or twenty years, and what doesn't.",
         afterInflation: false,
         load: () => import('./longer-horizon').then((m) => m.LongerHorizon),

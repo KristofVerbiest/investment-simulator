@@ -1,0 +1,47 @@
+<div class="prose">
+  <p>
+    Since 1871, an investment in the US stock market grew by {{ percent(growth()) }} a year. That
+    may not sound like much, but at that rate your money doubles about every
+    {{ yearsToDouble() }} years, because the growth of the first years also grows in the years after
+    it.
+  </p>
+  <p>
+    A part of that growth is only rising prices. But even after inflation,
+    {{ percent(growthAfterInflation()) }} a year was left. These percentages are
+    <a routerLink="/glossary" fragment="annualized-return">annualized returns</a>.
+  </p>
+  <p>What does that mean for your money? This is what $10,000 typically became:</p>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Invested for</th>
+        <th scope="col">Before inflation</th>
+        <th scope="col">After inflation</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of growthByHorizon; track row.years) {
+        <tr>
+          <th scope="row">{{ row.years }} years</th>
+          @for (scenario of row.scenarios; track scenario) {
+            <td>
+              {{ medianBalance(scenario) }}
+              <div class="details">{{ timesInvested(scenario) }}</div>
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+  <p>But the market didn't grow steadily: a single year can be completely different.</p>
+</div>
+
+@defer (on viewport; prefetch on idle) {
+  <app-balance-chart
+    heading="Typical growth of $10,000, with dividends"
+    [scenarios]="scenarios"
+    [names]="['Before inflation', 'After inflation']"
+  />
+} @placeholder {
+  <div class="chart-placeholder"></div>
+}
