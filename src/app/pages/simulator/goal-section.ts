@@ -74,7 +74,7 @@ export class GoalSection {
   /** Stays open when the user changes the goal. */
   protected readonly showHistogram = signal(false);
 
-  protected readonly datesTitle = 'Which times were good enough for my goal?';
+  protected readonly datesTitle = 'Which times were good enough for your goal?';
   /** Stays open too. The chart is only created when the user opens its panel. */
   protected readonly showDates = signal(false);
 

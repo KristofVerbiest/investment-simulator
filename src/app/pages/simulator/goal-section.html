@@ -96,7 +96,7 @@
       <p>Try another amount or another horizon, and see the impact on your goal.</p>
     </div>
     <button matButton="filled" type="button" (click)="changePlans.emit()">
-      {{ store.scenarios().length === 1 ? 'Change my plan' : 'Change my plans' }}
+      {{ store.scenarios().length === 1 ? 'Change plan' : 'Change plans' }}
     </button>
   </div>
 } @else {

@@ -327,7 +327,7 @@ test('builds up the page around a goal', async ({ page, isMobile }, { project })
       fullPage: true,
       animations: 'disabled',
     });
-  const chance = page.getByRole('columnheader', { name: 'Chance to reach my goal' });
+  const chance = page.getByRole('columnheader', { name: 'Chance to reach your goal' });
   const picker = page.getByRole('group', { name: 'What do you want to achieve?' });
   await page.getByRole('button', { name: 'Add another plan' }).click();
   await page.getByRole('textbox', { name: 'Monthly amount' }).last().fill('50');
@@ -340,7 +340,7 @@ test('builds up the page around a goal', async ({ page, isMobile }, { project })
 
   await picker.getByRole('textbox', { name: 'Other amount' }).fill('20000');
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Your goal' })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Your goal', exact: true })).toBeFocused();
   await expect(chance).toHaveCount(1);
   await expect(page.locator('app-histogram-chart')).toHaveCount(0);
   await takeScreenshot('without-histogram');
@@ -369,7 +369,7 @@ test('builds up the page around a goal', async ({ page, isMobile }, { project })
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - window.screen.width),
   ).toBeLessThanOrEqual(0);
-  const title = page.getByRole('heading', { name: 'Your goal' });
+  const title = page.getByRole('heading', { name: 'Your goal', exact: true });
   await (isMobile ? title.tap() : title.hover());
   await expect(details).toHaveCount(0);
   if (isMobile) {
@@ -443,7 +443,7 @@ test('leads from the goal to the plans', async ({ page }, { project }) => {
     page.screenshot({ path: `test-results/screenshots/loop-${name}-${project.name}.png` });
   await page.getByRole('button', { name: 'Set a goal' }).click();
   await page.getByRole('button', { name: '$40,000' }).click();
-  const change = page.getByRole('button', { name: 'Change my plan' });
+  const change = page.getByRole('button', { name: 'Change plan' });
   await change.scrollIntoViewIfNeeded();
   await takeScreenshot('next-step');
   await page.emulateMedia({ colorScheme: 'dark' });
@@ -457,7 +457,7 @@ test('leads from the goal to the plans', async ({ page }, { project }) => {
   // The goal follows the changes.
   await page.getByRole('button', { name: 'Add another plan' }).click();
   await expect(page.locator('app-comparison-table tbody tr')).toHaveCount(2);
-  await expect(page.getByRole('button', { name: 'Change my plans' })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Change plans' })).toHaveCount(1);
 });
 
 test('previews another goal in the histogram', async ({ page, isMobile }, { project }) => {
@@ -505,7 +505,7 @@ test('shows which times were good enough for the goal', async ({ page }, { proje
   await page.keyboard.press('Enter');
   await expect(chart).toHaveCount(0);
 
-  await page.getByText('Which times were good enough for my goal?').click();
+  await page.getByText('Which times were good enough for your goal?').click();
   await expect(chart.locator('canvas')).toBeVisible();
   await expect(chart).toContainText('The final balance of every simulation');
   await expect(chart).not.toContainText('alternating colors');

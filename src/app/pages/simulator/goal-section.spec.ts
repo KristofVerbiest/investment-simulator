@@ -133,7 +133,7 @@ describe('GoalSection', () => {
     expect(chart()).toBeUndefined();
 
     const panel = element().querySelectorAll('details')[1];
-    expect(panel.textContent).toContain('Which times were good enough for my goal?');
+    expect(panel.textContent).toContain('Which times were good enough for your goal?');
     panel.open = true;
     panel.dispatchEvent(new Event('toggle'));
     await fixture.whenStable();
@@ -152,12 +152,12 @@ describe('GoalSection', () => {
     expect(text()).not.toContain('What if you changed your plan?');
     await click('Set a goal');
     await click('$1,000');
-    await click('Change my plan');
+    await click('Change plan');
     expect(count).toBe(1);
 
     store.add();
     await fixture.whenStable();
-    await click('Change my plans');
+    await click('Change plans');
     expect(count).toBe(2);
   });
 
