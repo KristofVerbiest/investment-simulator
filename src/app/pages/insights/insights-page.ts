@@ -1,15 +1,22 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { formatMoney, formatPercent } from '../../core/format';
+import { formatMoney, formatPercent, formatWholeYears, formatYears } from '../../core/format';
 import { DataStatus } from '../../data/data-status';
 import { MarketData } from '../../data/market-data';
 import { annualizedReturn } from '../../domain/annualized-return';
-import { chanceOfMore, chanceOfRunningOut, simulate, SimulationRun } from '../../domain/simulation';
+import {
+  chanceOfMore,
+  chanceOfRunningOut,
+  monthsUntilEmpty,
+  simulate,
+  SimulationRun,
+} from '../../domain/simulation';
 import { shareAtLeast, summarize } from '../../domain/statistics';
 import { BalanceChart } from '../../scenario/balance-chart';
 import { HistogramChart } from '../../scenario/histogram-chart';
 import { ReturnsChart } from '../../scenario/returns-chart';
 import { commonReturnRange, Outcome, Scenario } from '../../scenario/scenario';
+import { SPREAD } from '../../scenario/spread';
 
 /**
  * Conclusions that can be drawn from the simulations. All numbers in the text are calculated, so
@@ -144,11 +151,21 @@ export class InsightsPage {
     return this.percentOf(scenario, ({ runs }) => chanceOfRunningOut(runs), 1);
   }
 
+  /** How long there was enough money in bad times. */
+  protected lasted(scenario: Scenario): string {
+    const runs = scenario.outcome()?.runs;
+    if (!runs) return '';
+    const months = monthsUntilEmpty(runs, SPREAD[0].percentile);
+    return months === undefined
+      ? `all ${formatYears(scenario.settings().horizonYears)}`
+      : formatWholeYears(months);
+  }
+
   /** The starting years of the periods in which the money ran out: 1929–1930 and 1965–1969. */
   protected yearsOfRunningOut(scenario: Scenario): string {
     const ranges: { from: number; to: number }[] = [];
-    for (const { ranOut, beginDate } of scenario.outcome()?.runs ?? []) {
-      if (!ranOut) continue;
+    for (const { ranOutAfter, beginDate } of scenario.outcome()?.runs ?? []) {
+      if (ranOutAfter === undefined) continue;
       const year = new Date(beginDate).getUTCFullYear();
       const last = ranges.at(-1);
       if (last && year <= last.to + 1) last.to = year;

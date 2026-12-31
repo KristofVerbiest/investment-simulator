@@ -31,8 +31,8 @@ export interface SimulationRun {
   readonly annualizedReturn: number;
   /** Portfolio value by number of elapsed months; the first item holds the start savings. */
   readonly balances: Float64Array;
-  /** Whether there wasn't enough money left for all withdrawals. */
-  readonly ranOut: boolean;
+  /** The month of the first withdrawal for which there wasn't enough money left, if there is one. */
+  readonly ranOutAfter?: number;
 }
 
 /**
@@ -59,7 +59,7 @@ function simulateRun(
   const balances = new Float64Array(months + 1);
   const cashFlows: CashFlow[] = [{ date: samples[start].date, amount: startSavings }];
   balances[0] = startSavings;
-  let ranOut = false;
+  let ranOutAfter: number | undefined;
 
   for (let month = 1; month <= months; month++) {
     const current = samples[start + month];
@@ -68,7 +68,7 @@ function simulateRun(
     const available = balances[month - 1] * growth;
     // Negative for a withdrawal, which can't be more than what's left.
     const deposit = Math.max(planned, -available);
-    if (deposit > planned) ranOut = true;
+    if (deposit > planned) ranOutAfter ??= month;
     balances[month] = available + deposit;
     if (deposit !== 0) cashFlows.push({ date: current.date, amount: deposit });
   }
@@ -81,13 +81,26 @@ function simulateRun(
     endValue,
     annualizedReturn: annualizedReturn(cashFlows, endValue, endDate),
     balances,
-    ranOut,
+    ranOutAfter,
   };
 }
 
 /** The part (0-1) of the runs in which there wasn't enough money for all withdrawals. */
 export function chanceOfRunningOut(runs: readonly SimulationRun[]): number {
-  return runs.filter(({ ranOut }) => ranOut).length / runs.length;
+  return runs.filter(({ ranOutAfter }) => ranOutAfter !== undefined).length / runs.length;
+}
+
+/**
+ * The number of months after which the given percentage (0-100) of the runs has run out of money.
+ * From then on, that percentile of the balances is 0. Undefined when it doesn't get that far.
+ */
+export function monthsUntilEmpty(
+  runs: readonly SimulationRun[],
+  percentage: number,
+): number | undefined {
+  const months = Float64Array.from(runs, ({ ranOutAfter }) => ranOutAfter ?? Infinity).sort();
+  const result = percentile(months, percentage);
+  return Number.isFinite(result) ? result : undefined;
 }
 
 /** Different ways to calculate the same balance lead to different rounding errors. */

@@ -4,6 +4,7 @@ import {
   balancePercentiles,
   chanceOfMore,
   chanceOfRunningOut,
+  monthsUntilEmpty,
   simulate,
   SimulationRun,
   totalInvestment,
@@ -33,7 +34,7 @@ describe('simulate', () => {
   it('takes money out when the monthly savings are negative', () => {
     const [run] = simulate(samples, { startSavings: 1000, monthlySavings: -10, horizonYears: 1 });
     expect([...run.balances.slice(0, 4)]).toEqual([1000, 1990, 985, 1960]);
-    expect(run.ranOut).toBe(false);
+    expect(run.ranOutAfter).toBeUndefined();
   });
 
   it('stops the withdrawals when there is nothing left', () => {
@@ -41,7 +42,7 @@ describe('simulate', () => {
     const [run] = simulate(flat, { startSavings: 250, monthlySavings: -100, horizonYears: 1 });
     expect([...run.balances.slice(0, 5)]).toEqual([250, 150, 50, 0, 0]);
     expect(run.endValue).toBe(0);
-    expect(run.ranOut).toBe(true);
+    expect(run.ranOutAfter).toBe(3);
     // Everything that was invested has been taken out.
     expect(run.annualizedReturn).toBeCloseTo(0, 9);
   });
@@ -50,7 +51,7 @@ describe('simulate', () => {
     const flat = samples.map(({ date }) => ({ date, value: 100 }));
     const [run] = simulate(flat, { startSavings: 1200, monthlySavings: -100, horizonYears: 1 });
     expect(run.endValue).toBe(0);
-    expect(run.ranOut).toBe(false);
+    expect(run.ranOutAfter).toBeUndefined();
   });
 
   it('spreads the interest on the waiting money over the remaining deposits', () => {
@@ -118,8 +119,30 @@ describe('chanceOfMore', () => {
 
 describe('chanceOfRunningOut', () => {
   it('counts the runs without enough money for all withdrawals', () => {
-    const runs = [true, false, false, false].map((ranOut) => ({ ranOut }) as SimulationRun);
+    const runs = [5, undefined, undefined, undefined].map(
+      (ranOutAfter) => ({ ranOutAfter }) as SimulationRun,
+    );
     expect(chanceOfRunningOut(runs)).toBe(0.25);
+  });
+});
+
+describe('monthsUntilEmpty', () => {
+  it('is the month in which that percentile of the balances becomes 0', () => {
+    const runs = simulate(samples, { startSavings: 500, monthlySavings: -150, horizonYears: 1 });
+    for (const percentage of [0, 50, 90]) {
+      const [balances] = balancePercentiles(runs, [percentage]);
+      const month = balances.indexOf(0);
+      expect(monthsUntilEmpty(runs, percentage)).toBe(month === -1 ? undefined : month);
+    }
+  });
+
+  it('is undefined when fewer runs have run out of money', () => {
+    const runs = [undefined, 20, undefined, 7].map(
+      (ranOutAfter) => ({ ranOutAfter }) as SimulationRun,
+    );
+    expect(monthsUntilEmpty(runs, 10)).toBe(7);
+    expect(monthsUntilEmpty(runs, 25)).toBe(20);
+    expect(monthsUntilEmpty(runs, 50)).toBeUndefined();
   });
 });
 

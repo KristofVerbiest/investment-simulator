@@ -39,9 +39,16 @@ tbody th {
   font-weight: 500;
 }
 
+@media (width < 720px) {
+  th,
+  td {
+    padding-left: 16px;
+  }
+}
+
 // About as high as the content, so that the page barely moves when it appears.
 .text-placeholder {
-  height: 440px;
+  height: 540px;
 }
 
 .chart-placeholder {

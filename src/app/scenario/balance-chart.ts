@@ -8,10 +8,10 @@ import {
   tooltipTable,
 } from '../charts/chart-options';
 import { EChartsOption } from '../charts/echarts';
-import { formatCompactMoney, formatMoney, formatYears } from '../core/format';
+import { formatCompactMoney, formatMoney, formatMonths, formatYears } from '../core/format';
 import { ChartPalette } from '../core/palette';
 import { Theme } from '../core/theme';
-import { balancePercentiles, SimulationRun } from '../domain/simulation';
+import { balancePercentiles, monthsUntilEmpty, SimulationRun } from '../domain/simulation';
 import { Scenario } from './scenario';
 import { nameScenarios } from './scenario-names';
 import { ScenarioPicker } from './scenario-picker';
@@ -26,6 +26,7 @@ const FADED_OPACITY = 0.4;
 const GRID = { left: 60, right: 16, top: 28, bottom: 44 };
 /** The height of a label, in pixels. */
 const LABEL_HEIGHT = 20;
+const OUT_OF_MONEY = 'Out of money';
 const LABELS = new Map<number, string>(SPREAD.map(({ percentile, label }) => [percentile, label]));
 
 const [LOWEST, MEDIAN, HIGHEST] = SPREAD.map(({ percentile }) => PERCENTILES.indexOf(percentile));
@@ -61,6 +62,8 @@ export class BalanceChart {
           color: this.theme.chartPalette().series[scenario.colorSlot],
           /** For every percentile, the balance by number of elapsed months. */
           balances: this.percentilesOf(runs),
+          /** For the bad, typical and good times, when the money ran out. */
+          emptyAfter: SPREAD.map(({ percentile }) => monthsUntilEmpty(runs, percentile)),
         },
       ];
     });
@@ -100,8 +103,12 @@ export class BalanceChart {
           const title = `After ${describeDuration(month)}`;
           // The others have already ended.
           const running = items.filter((item) => month < item.balances[MEDIAN].length);
-          const valueOf = (item: (typeof items)[number], index: number) =>
-            formatMoney(item.balances[index][month]);
+          const valuesOf = ({ balances, emptyAfter }: (typeof items)[number]) =>
+            [LOWEST, MEDIAN, HIGHEST].map((index, position) =>
+              month >= (emptyAfter[position] ?? Infinity)
+                ? OUT_OF_MONEY
+                : formatMoney(balances[index][month]),
+            );
           if (items.length > 1) {
             return tooltipTable(
               title,
@@ -109,18 +116,21 @@ export class BalanceChart {
               running.map((item) => ({
                 color: item.color,
                 label: item.name,
-                values: [LOWEST, MEDIAN, HIGHEST].map((index) => valueOf(item, index)),
+                values: valuesOf(item),
               })),
             );
           }
           // From high to low, like in the chart.
           return tooltipContent(
             title,
-            running.flatMap((item) => [
-              { label: 'Good times', value: valueOf(item, HIGHEST) },
-              { color: item.color, label: 'Typical', value: valueOf(item, MEDIAN) },
-              { label: 'Bad times', value: valueOf(item, LOWEST) },
-            ]),
+            running.flatMap((item) => {
+              const [bad, typical, good] = valuesOf(item);
+              return [
+                { label: 'Good times', value: good },
+                { color: item.color, label: 'Typical', value: typical },
+                { label: 'Bad times', value: bad },
+              ];
+            }),
           );
         },
       },
@@ -163,8 +173,10 @@ export class BalanceChart {
                 ? placeLabels(
                     selected.balances,
                     (highest * LABEL_HEIGHT) / (this.height() - GRID.top - GRID.bottom),
+                    selected.emptyAfter[0],
                   )
                 : new Map(),
+              months.length - 1,
               palette,
             )
           : []),
@@ -223,10 +235,13 @@ type LabelSide = 'above' | 'below';
  * one is left out; the tooltip shows the same names.
  *
  * @param labelHeight In the unit of the balances.
+ * @param emptyAfter When the money ran out in bad times. The label is then at that point, instead of at
+ *   the end.
  */
 export function placeLabels(
   balances: readonly Float64Array[],
   labelHeight: number,
+  emptyAfter?: number,
 ): Map<number, LabelSide> {
   const [bad, typical, good] = [LOWEST, MEDIAN, HIGHEST].map((index) => balances[index].at(-1)!);
   const sides = new Map<number, LabelSide>([[PERCENTILES[HIGHEST], 'above']]);
@@ -234,13 +249,43 @@ export function placeLabels(
   // Below the line, there has to be room above the axis.
   if (bad >= labelHeight) sides.set(PERCENTILES[LOWEST], 'below');
   else if (typical - bad >= labelHeight) sides.set(PERCENTILES[LOWEST], 'above');
+  if (emptyAfter !== undefined) {
+    sides.delete(PERCENTILES[LOWEST]);
+    const position = emptyAfter / (balances[LOWEST].length - 1);
+    if (typical < labelHeight && reachesEnd(position)) sides.delete(PERCENTILES[MEDIAN]);
+  }
   return sides;
 }
 
-/** The areas between the percentiles, and the labels that have a side. */
+/**
+ * Whether the label of the point where the money runs out could be on top of the labels at the end.
+ * On a phone, it's half as wide as the chart. It's to the right of a point in the first half, and to
+ * the left of a point in the second half.
+ *
+ * @param position From 0 (the start of the chart) to 1 (the end).
+ */
+function reachesEnd(position: number): boolean {
+  return position > 0.8 || (position > 0.3 && position <= 0.5);
+}
+
+/**
+ * The areas between the percentiles, the labels that have a side, and the point where the money runs
+ * out in bad times.
+ *
+ * @param lastMonth The end of the horizontal axis.
+ */
 function spreadSeries(
-  { color, balances }: { color: string; balances: readonly Float64Array[] },
+  {
+    color,
+    balances,
+    emptyAfter: [emptyAfter],
+  }: {
+    color: string;
+    balances: readonly Float64Array[];
+    emptyAfter: readonly (number | undefined)[];
+  },
   labelSides: ReadonlyMap<number, LabelSide>,
+  lastMonth: number,
   { ink, surface }: ChartPalette,
 ) {
   const hiddenLine = {
@@ -279,6 +324,31 @@ function spreadSeries(
       },
       data: Array.from(balances[PERCENTILES.indexOf(percentile)]),
     })),
+    ...(emptyAfter === undefined
+      ? []
+      : [
+          {
+            ...hiddenLine,
+            symbol: 'circle',
+            symbolSize: 8,
+            // Otherwise, it's only shown in the months that have a label on the axis.
+            showAllSymbol: true,
+            z: 5,
+            data: [[emptyAfter, 0]],
+            label: {
+              show: true,
+              formatter: `${LABELS.get(PERCENTILES[LOWEST])}: ${OUT_OF_MONEY.toLowerCase()}`,
+              // On the side with the most room.
+              position: [emptyAfter > lastMonth / 2 ? 8 : 0, -4],
+              align: emptyAfter > lastMonth / 2 ? ('right' as const) : ('left' as const),
+              verticalAlign: 'bottom' as const,
+              color: ink,
+              fontSize: 12,
+              textBorderColor: surface,
+              textBorderWidth: 2,
+            },
+          },
+        ]),
   ];
 }
 
@@ -293,7 +363,7 @@ function describeDuration(months: number): string {
   const rest = months % 12;
   const parts = [
     ...(years > 0 || rest === 0 ? [formatYears(years)] : []),
-    ...(rest > 0 ? [`${rest} ${rest === 1 ? 'month' : 'months'}`] : []),
+    ...(rest > 0 ? [formatMonths(rest)] : []),
   ];
   return parts.join(' and ');
 }

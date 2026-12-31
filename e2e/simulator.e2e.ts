@@ -102,13 +102,19 @@ test('shows the good and bad times in the chart of the balance', async ({ page }
   await expect(tooltip.locator('.label')).toHaveText(['Good times', 'Typical', 'Bad times']);
   await takeScreenshot('tooltip');
 
-  // The bad times end with $0.
+  // In bad times, the money runs out.
   await page.mouse.move(0, 0);
   await page.getByRole('textbox', { name: 'Starting amount' }).fill('100000');
   await page.getByRole('textbox', { name: 'Monthly amount' }).fill('-900');
-  await expect(page.locator('app-plan-summary tbody td').first()).toHaveText('$0');
+  await expect(page.locator('app-plan-summary tbody td').first()).toHaveText(
+    /^\s*Ran out after \d years\s*$/,
+  );
   await chart.scrollIntoViewIfNeeded();
   await takeScreenshot('labels-withdrawals');
+  const box = (await chart.boundingBox())!;
+  await chart.click({ position: { x: box.width - 20, y: 150 } });
+  await expect(tooltip.locator('.row').last()).toHaveText(/Bad times\s*Out of money/);
+  await page.mouse.move(0, 0);
 
   // Long names and large amounts still have to fit.
   await page.getByRole('button', { name: 'Add another plan' }).click();
@@ -385,6 +391,9 @@ test('draws conclusions about withdrawals', async ({ page }, { project }) => {
     animations: 'disabled',
   });
   await expect(page.getByRole('rowheader')).toHaveText(['$300', '$400', '$500', '$600']);
+  const lasted = page.locator('app-insights-page tbody td:last-child');
+  await expect(lasted.first()).toHaveText('all 30 years');
+  await expect(lasted.last()).toHaveText(/^\d+ years$/);
   // The spread shows the risk of a plan.
   const chart = page.locator('app-balance-chart');
   for (const amount of ['$300', '$600']) {

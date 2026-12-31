@@ -39,3 +39,9 @@ export const formatShortPercent = (fraction: number) => {
 export const formatMonth = (date: number) => month.format(date);
 
 export const formatYears = (years: number) => `${years} ${years === 1 ? 'year' : 'years'}`;
+
+export const formatMonths = (months: number) => `${months} ${months === 1 ? 'month' : 'months'}`;
+
+/** 205 → 17 years, 5 → 5 months. Rounded down, for how long the money lasted. */
+export const formatWholeYears = (months: number) =>
+  months < 12 ? formatMonths(months) : formatYears(Math.floor(months / 12));

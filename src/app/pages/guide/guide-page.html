@@ -18,7 +18,8 @@
     <li>
       Do you want to live off your savings? Fill in a <strong>negative monthly amount</strong>: with
       -500, you take out $500 every month. The rest stays invested. When there isn't enough left,
-      you take out what remains, and the balance stays at $0.
+      you take out what remains, and the balance stays at $0. The results then show when the money
+      ran out.
     </li>
     <li>
       Fill in the <strong>horizon</strong>: the number of years before the result is evaluated. The
@@ -71,7 +72,8 @@
     <li>
       The <strong>chance of running out of money</strong> is the share of the simulations in which
       there wasn't enough money for all withdrawals. It's only shown for plans that take out money
-      every month, instead of the chance of a loss.
+      every month, instead of the chance of a loss. When the money ran out in bad, typical or good
+      times, the table shows after how long, instead of a final balance.
     </li>
   </ul>
 
@@ -80,7 +82,8 @@
     The table shows the main results of every plan. The chart below it shows how the
     <strong>balance over time</strong> evolves, from the start to the end of the investment. The
     lines are the typical results. Click a plan to see its good and bad times: the colored area goes
-    from the 10th to the 90th percentile. Click it again to hide them.
+    from the 10th to the 90th percentile. The point “Bad times: out of money” is where the bad times
+    reach $0. Click the plan again to hide them.
   </p>
 
   <h2>Set a goal</h2>
@@ -166,6 +169,11 @@
     <li>
       Costs and taxes are not included. They would have made the return lower. With withdrawals,
       they come on top of the money that you take out, so you would run out of money sooner.
+    </li>
+    <li>
+      When the money runs out, the simulation stops at $0, but your expenses don't stop. If you have
+      to borrow money to pay for them, you end up with debts and interest. The simulator doesn't
+      include those, so the reality can be worse than the chart.
     </li>
     <li>
       All the money stays invested in stocks. Many people who live off their savings also keep a
