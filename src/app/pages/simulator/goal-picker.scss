@@ -1,3 +1,9 @@
+// Doesn't make the line higher.
+app-help-icon {
+  margin: -4px 0;
+  vertical-align: middle;
+}
+
 :host {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

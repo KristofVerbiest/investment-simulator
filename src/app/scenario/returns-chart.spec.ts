@@ -95,7 +95,7 @@ describe('ReturnsChart', () => {
   it('shows the goal, unless it is outside of the chart', async () => {
     await show('balance', 1500);
     expect(lines()).toEqual([1500]);
-    expect(text()).toContain('The dashed line is your goal.');
+    expect(text()).toContain('The dashed line is your goal:');
     await show('balance', 1_000_000);
     expect(lines()).toEqual([]);
     expect(text()).not.toContain('goal');

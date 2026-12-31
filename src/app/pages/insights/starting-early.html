@@ -1,0 +1,43 @@
+<div class="prose">
+  <p>
+    Imagine that you invest once and don't add anything later. What helps more: a larger amount, or
+    more time?
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Plan</th>
+        <th scope="col">Typical final balance</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (scenario of moneyOrTime; track scenario; let index = $index) {
+        <tr>
+          <th scope="row">
+            {{ moneyOrTimeNames[index] }}
+            <div class="details">{{ amount(scenario) }}, {{ horizon(scenario) }}</div>
+          </th>
+          <td>{{ medianBalance(scenario) }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <p>
+    With ten extra years, $10,000 became about as much as $20,000 without them. That's because the
+    growth of the first years also grows in the years after it.
+  </p>
+  <p>
+    Without the adjustment for inflation, the extra years would look even better, but a part of that
+    is only rising prices.
+  </p>
+</div>
+
+@defer (on viewport; prefetch on idle) {
+  <app-balance-chart
+    heading="More money or more time? With dividends and after inflation"
+    [scenarios]="moneyOrTime"
+    [names]="moneyOrTimeNames"
+  />
+} @placeholder {
+  <div class="chart-placeholder"></div>
+}

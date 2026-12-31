@@ -72,7 +72,7 @@ const KINDS: Record<ResultKind, Kind> = {
     >
       The {{ kind().name }} of every simulation, by the date on which it ended.
       @if (isThresholdVisible()) {
-        The dashed line is your goal.
+        The dashed line is your goal: the times above it were good enough.
       }
       @if (hasSharedLines()) {
         Plans with the same {{ kind().plural }} share one line with alternating colors.

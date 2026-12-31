@@ -8,7 +8,12 @@
     <div class="choice" role="group" [attr.aria-label]="choice.title">
       <div>
         <h3>{{ choice.title }}</h3>
-        <p>{{ choice.explanation }}</p>
+        <p>
+          {{ choice.explanation }}
+          @if (choice.help; as help) {
+            <app-help-icon [label]="choice.title" [text]="help" />
+          }
+        </p>
       </div>
       @for (suggestion of choice.suggestions; track suggestion.value) {
         <button type="button" class="row" (click)="pick(choice.kind, suggestion.value)">

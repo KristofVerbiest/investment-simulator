@@ -1,0 +1,54 @@
+<div class="prose">
+  <p>
+    Imagine that you receive $60,000. If you invest it all at once, the market might collapse the
+    next day. That's why people often advise to spread the investment over time. Compare both
+    strategies after five years: $60,000 at once (a lump sum), or $1,000 a month (dollar cost
+    averaging).
+  </p>
+  <p>
+    <strong>Investing all at once usually left you with more money</strong>, in
+    {{ chanceOfMore(allAtOnce, gradually.outcome()?.runs) }} of the simulations. The typical final
+    balance was {{ medianBalance(allAtOnce) }}, compared to {{ medianBalance(gradually) }} when
+    investing gradually. The stock market went up more often than down, and money that is still
+    waiting doesn't benefit from that. Even if the waiting money earned 4% interest a year,
+    investing all at once won in {{ chanceOfMore(allAtOnce, graduallyWithInterest()) }} of the
+    simulations.
+  </p>
+  <p>
+    <strong>Investing gradually was more predictable, but a loss was just as likely.</strong> If you
+    ignore the best 10% and the worst 10% of the simulations, you ended up with
+    {{ usualBalances(gradually) }}, instead of {{ usualBalances(allAtOnce) }}. But the chance of a
+    loss was {{ chanceOfLoss(gradually) }}, compared to {{ chanceOfLoss(allAtOnce) }} when investing
+    all at once. The money that you invest last has little time to grow before the five years are
+    over. Large losses did become rarer: you lost more than 20% in
+    {{ chanceOfLosingMoreThan(gradually, 0.2) }} of the simulations, instead of
+    {{ chanceOfLosingMoreThan(allAtOnce, 0.2) }}.
+  </p>
+  <p>
+    <strong>What does this mean for you?</strong> For people who didn't need the money for years,
+    waiting usually had a price. But the numbers assume that you stay invested. If a crash right
+    after you invest would make you sell everything, spreading the investment can still be worth
+    that price, for your peace of mind.
+  </p>
+</div>
+
+@defer (on viewport; prefetch on idle) {
+  @for (scenario of timings; track scenario; let isFirst = $first) {
+    <app-histogram-chart
+      [heading]="
+        isFirst
+          ? 'Balance after 5 years: $60,000 invested all at once'
+          : 'Balance after 5 years: $60,000 spread over 5 years ($1,000 a month)'
+      "
+      [scenario]="scenario"
+      show="balance"
+      [highestBalance]="timingHighestBalance()"
+      [threshold]="60_000"
+      [showShares]="false"
+      [height]="200"
+      hint="The line is the $60,000 that you invested."
+    />
+  }
+} @placeholder {
+  <div class="chart-placeholder"></div>
+}

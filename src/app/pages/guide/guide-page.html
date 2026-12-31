@@ -1,138 +1,54 @@
 <article class="prose">
   <h1>How does it work?</h1>
   <p>
+    This page explains where the results of the <a routerLink="/">simulator</a> come from, how much
+    you can rely on them, and what the terms mean.
+  </p>
+  <nav aria-label="On this page">
+    <ul>
+      <li><a [routerLink]="[]" fragment="idea">The idea</a></li>
+      <li><a [routerLink]="[]" fragment="data">The data</a></li>
+      <li><a [routerLink]="[]" fragment="assumptions">What the simulator assumes</a></li>
+      <li><a [routerLink]="[]" fragment="certainty">How sure are the results?</a></li>
+      <li><a [routerLink]="[]" fragment="terms">Terms</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="idea" tabindex="-1">The idea</h2>
+  <p>
     The simulator answers the question: "What if I had done this in the past?" It doesn't do that
-    for one starting date, but for every month since 1871. For an investment of 10 years, that means
-    hundreds of simulations: from January 1871 to January 1881, from February 1871 to February 1881,
-    and so on.
+    for one starting date, but for every month since 1871.
   </p>
-
-  <h2>Run a simulation</h2>
-  <ol>
-    <li>
-      In the <a routerLink="/">simulator</a>, choose <strong>Start a simulation</strong> and fill in
-      the <strong>starting amount</strong> and the <strong>monthly amount</strong>. With a monthly
-      amount of 0, you invest once and wait, also known as a lump sum. With a positive amount, you
-      add money every month, also known as dollar cost averaging. You can also combine both.
-    </li>
-    <li>
-      Do you want to live off your savings? Fill in a <strong>negative monthly amount</strong>: with
-      -500, you take out $500 every month. The rest stays invested. When there isn't enough left,
-      you take out what remains, and the balance stays at $0. The results then show when the money
-      ran out.
-    </li>
-    <li>
-      Fill in the <strong>horizon</strong>: the number of years before the result is evaluated. The
-      results are updated while you type.
-    </li>
-    <li>
-      Choose what the results include. <strong>Reinvest dividends</strong> uses the dividends to buy
-      more of the index every month. <strong>Adjust for inflation</strong> subtracts the rise in
-      prices from the returns. All amounts are then in today's money: $100 buys the same in every
-      year. It's on by default. Without it, plans with withdrawals look safer than they are: you
-      would take out the same number of dollars while prices keep rising.
-    </li>
-    <li>
-      Choose <strong>Add another plan</strong> to compare several plans with each other. A new plan
-      starts as a copy of the last one, so you only have to fill in what's different.
-    </li>
-  </ol>
-
-  <h2>Understand the numbers</h2>
-  <ul>
-    <li>
-      The <strong>total invested</strong> is the starting amount plus everything that you add every
-      month. Money that you take out isn't subtracted.
-    </li>
-    <li>
-      The <strong>final balance</strong> is the value of the portfolio at the end of the investment
-      horizon. It doesn't include the money that you took out along the way.
-    </li>
-    <li>
-      The <strong>annualized return</strong> is the interest rate that a savings account would need
-      to give the same result with the same deposits and withdrawals. You can use it to compare
-      plans with different amounts or horizons. Be careful when one plan invests more gradually than
-      another: the return ignores the money that is still waiting to be invested. Compare the final
-      balances instead.
-    </li>
-    <li>
-      The <strong>typical</strong> result is the one in the middle, also called the median: half of
-      the simulations were better, and half were worse.
-    </li>
-    <li>
-      In <strong>bad times</strong>, you end up with less than in 9 out of 10 simulations. In
-      <strong>good times</strong>, you end up with more than in 9 out of 10 simulations. These
-      aren't the limits: 1 in 10 simulations was even worse than the amount for bad times, and 1 in
-      10 was even better than the amount for good times.
-    </li>
-    <li>
-      The <strong>chance of a loss</strong> is the share of the simulations that gave back less than
-      what was invested. It isn't shown for plans that take out money every month.
-    </li>
-    <li>
-      The <strong>chance of running out of money</strong> is the share of the simulations in which
-      there wasn't enough money for all withdrawals. It's only shown for plans that take out money
-      every month, instead of the chance of a loss. When the money ran out in bad, typical or good
-      times, the table shows after how long, instead of a final balance.
-    </li>
-  </ul>
-
-  <h2>Compare the results</h2>
   <p>
-    The table shows the main results of every plan. The chart below it shows how the
-    <strong>balance over time</strong> evolves, from the start to the end of the investment. The
-    lines are the typical results. Click a plan to see its good and bad times: the colored area goes
-    from the 10th to the 90th percentile. The point “Bad times: out of money” is where the bad times
-    reach $0. Click the plan again to hide them.
+    For example, imagine that you invest $1,000 for 10 years. The first simulation runs from January
+    1871 to January 1881, the second one from February 1871 to February 1881, and so on. That gives
+    hundreds of final balances, some from good times and some from bad times. Sorted from low to
+    high, they show what was typical, what happened in bad times, and how often you would have lost
+    money.
   </p>
 
-  <h2>Set a goal</h2>
-  <p>
-    Do you have a <strong>goal</strong>? Click “Set a goal” to choose an amount of money that you
-    want at the end, or a return per year. You have one goal at a time, and can compare several
-    plans to reach it. You then see:
-  </p>
-  <ul>
-    <li>
-      The <strong>chance to reach your goal</strong>, for every plan: the share of the simulations
-      that did at least that well.
-    </li>
-    <li>
-      <strong>Bars</strong> that show what you can expect. Half of the results are within the thick
-      bar. The thin line leaves out the best 10% and the worst 10%. The vertical mark is the typical
-      result, and the dashed line is your goal. Point at a bar to see your chance of at least a
-      certain result. A short bar means that the result depended less on the starting date. The
-      worst result is often far to the left of the thin line.
-    </li>
-    <li>
-      A <strong>histogram</strong>, when you open “How often did each return occur?” or “How often
-      did each final balance occur?”. The line is your goal. Point at another amount or return to
-      see the chance to reach it, and click to make it your goal. The histogram shows one plan at a
-      time; click a plan above it to see another one.
-    </li>
-    <li>
-      The results <strong>by date</strong>, when you open “Which times were good enough for my
-      goal?”. The dashed line is your goal: the times above it were good enough, and the times below
-      it weren't. The dates are the end of each simulation. Use the slider to zoom in.
-    </li>
-  </ul>
-  <p>
-    Then change your plan: choose “Add another plan” to compare it with a new one, or “Change my
-    plan” to adjust it.
-  </p>
-  <p>Every chart can also be shown as a table.</p>
-
-  <h2>The data</h2>
+  <h2 id="data" tabindex="-1">The data</h2>
   <p>
     The simulations are based on the S&amp;P 500 index, which follows the largest companies in the
     US. A simulation can use four versions of the data: with or without dividends, and with or
-    without an adjustment for inflation. The chart starts with one of them; click on the other names
-    to compare them. The values are index points, not dollars.
+    without an adjustment for inflation.
   </p>
+  <ul>
+    <li>
+      The index in its current form only exists since 1957. The older values come from its
+      predecessors and from research that reconstructed them, so they are less precise. They are
+      included because they cover the worst period: the crash of 1929 and the depression after it.
+    </li>
+    <li>
+      The prices are monthly averages, which are smoother than the price on a single day. The
+      extremes were a bit worse, and a bit better, for somebody who invested on one specific day.
+    </li>
+  </ul>
   <p>
-    The chart starts on a logarithmic scale: the same distance is always the same change in percent,
-    so you can compare the growth in 1900 with the growth today. Big changes do look smaller that
-    way. You can switch to a normal scale above the chart.
+    The chart starts with one version of the data; click on the other names to compare them. The
+    values are index points, not dollars. The scale is logarithmic: the same distance is always the
+    same change in percent, so you can compare the growth in 1900 with the growth today. Big changes
+    do look smaller that way. You can switch to a normal scale above the chart.
   </p>
 </article>
 
@@ -150,50 +66,107 @@
 }
 
 <article class="prose">
-  <h2>Keep in mind</h2>
+  <h2 id="assumptions" tabindex="-1">What the simulator assumes</h2>
+  <p>The simulator is simpler than reality:</p>
+  <ul>
+    <li>
+      <strong>There are no costs or taxes.</strong> They would have made the return lower. With
+      withdrawals, they come on top of the money that you take out, so you would run out of money
+      sooner.
+    </li>
+    <li>
+      <strong>All the money stays invested in stocks.</strong> Many people who live off their
+      savings also keep a part in bonds or cash, to depend less on a crash in the first years. The
+      simulator can't show that.
+    </li>
+    <li>
+      <strong>The monthly amount follows the prices</strong>, if you adjust for inflation. To follow
+      a plan of $100 a month in reality, you would have to increase the number of dollars together
+      with the prices, whether you add money or take it out. The simulator keeps showing that as
+      $100, because it buys the same.
+    </li>
+    <li>
+      <strong>When the money runs out, the balance stays at $0.</strong> You take out what is left,
+      and then the withdrawals stop. In reality, your expenses don't stop. If you have to borrow
+      money to pay for them, you end up with debts and interest, so the reality can be worse than
+      the chart.
+    </li>
+    <li>
+      <strong>The horizon is at most 40 years.</strong> If you stop working early, your money may
+      have to last longer.
+    </li>
+    <li><strong>All amounts are in US dollars.</strong></li>
+  </ul>
+
+  <h2 id="certainty" tabindex="-1">How sure are the results?</h2>
   <ul>
     <li>Results from the past don't guarantee anything about the future.</li>
     <li>
-      Without dividends, the simulations only follow the price of the S&amp;P 500 index. The return
-      of an actual investment would have been higher.
-    </li>
-    <li>
-      The S&amp;P 500 index in its current form only exists since 1957. The older values come from
-      its predecessors and from research that reconstructed them, so they are less precise. They are
-      included because they cover the worst period: the crash of 1929 and the depression after it.
-    </li>
-    <li>
-      The prices are monthly averages, which are smoother than the price on a single day. The
-      extremes were a bit worse, and a bit better, for somebody who invested on one specific day.
-    </li>
-    <li>
-      Costs and taxes are not included. They would have made the return lower. With withdrawals,
-      they come on top of the money that you take out, so you would run out of money sooner.
-    </li>
-    <li>
-      When the money runs out, the simulation stops at $0, but your expenses don't stop. If you have
-      to borrow money to pay for them, you end up with debts and interest. The simulator doesn't
-      include those, so the reality can be worse than the chart.
-    </li>
-    <li>
-      All the money stays invested in stocks. Many people who live off their savings also keep a
-      part in bonds or cash, to depend less on a crash in the first years. The simulator can't show
-      that.
-    </li>
-    <li>
-      The horizon is at most 40 years. If you stop working early, your money may have to last
-      longer.
-    </li>
-    <li>
       The simulated periods overlap. Two investments of 20 years that start a month apart are almost
-      the same, so hundreds of simulations contain much less independent evidence than it seems.
-    </li>
-    <li>
-      All amounts are in US dollars. If you adjust for inflation, they are in today's money: the
-      value of the dollar at the start of the investment. That includes the monthly amounts. In
-      reality, prices rise. To follow a plan of $100 a month, you would have to increase the number
-      of dollars together with the prices, whether you add money or take it out. The simulator keeps
-      showing that as $100, because it buys the same.
+      the same, so hundreds of simulations contain much less independent evidence than it seems. The
+      longer the horizon, the more this matters.
     </li>
   </ul>
+
+  <h2 id="terms" tabindex="-1">Terms</h2>
+  <h3>Your plan</h3>
+  <dl>
+    <dt id="dividends" tabindex="-1">Dividends</dt>
+    <dd>
+      The part of their profit that companies pay to their shareholders. If you reinvest them, you
+      use that money to buy more of the index every month. Without dividends, the simulations only
+      follow the price of the index, so the return of an actual investment would have been higher.
+    </dd>
+    <dt id="inflation" tabindex="-1">Inflation and today's money</dt>
+    <dd>
+      Prices rise over time, so the same number of dollars buys less. If you adjust for inflation,
+      that rise is subtracted from the returns. All amounts are then in today's money, the value of
+      the dollar at the start of the investment: $100 buys the same in every year. Without the
+      adjustment, plans with withdrawals look safer than they are: you would take out the same
+      number of dollars while prices keep rising.
+    </dd>
+  </dl>
+
+  <h3>The results</h3>
+  <dl>
+    <dt id="total-invested" tabindex="-1">Total invested</dt>
+    <dd>
+      The starting amount plus everything that you add every month. Money that you take out isn't
+      subtracted.
+    </dd>
+    <dt id="final-balance" tabindex="-1">Final balance</dt>
+    <dd>
+      The value of the portfolio at the end of the investment horizon. It doesn't include the money
+      that you took out along the way.
+    </dd>
+    <dt id="annualized-return" tabindex="-1">Annualized return</dt>
+    <dd>
+      The interest rate that a savings account would need to give the same result with the same
+      deposits and withdrawals. You can use it to compare plans with different amounts or horizons.
+      Be careful when one plan invests more gradually than another: the return ignores the money
+      that is still waiting to be invested. Compare the final balances instead.
+    </dd>
+    <dt id="typical" tabindex="-1">Typical</dt>
+    <dd>
+      The result in the middle, also called the median: half of the simulations were better, and
+      half were worse.
+    </dd>
+    <dt id="good-and-bad-times" tabindex="-1">Bad times and good times</dt>
+    <dd>
+      In bad times (the 10th percentile), you end up with less than in 9 out of 10 simulations. In
+      good times (the 90th percentile), you end up with more than in 9 out of 10 simulations. These
+      aren't the limits: 1 in 10 simulations was even worse than the amount for bad times, and 1 in
+      10 was even better than the amount for good times.
+    </dd>
+    <dt id="chance-of-a-loss" tabindex="-1">Chance of a loss</dt>
+    <dd>
+      The share of the simulations that gave back less than what was invested. It isn't shown for
+      plans that take out money every month.
+    </dd>
+    <dt id="running-out-of-money" tabindex="-1">Chance of running out of money</dt>
+    <dd>
+      The share of the simulations in which there wasn't enough money for all withdrawals. It
+      replaces the chance of a loss for plans that take out money every month.
+    </dd>
+  </dl>
 </article>

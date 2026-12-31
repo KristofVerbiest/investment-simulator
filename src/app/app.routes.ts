@@ -14,8 +14,7 @@ export const routes: Routes = [
   },
   {
     path: 'insights',
-    title: 'Insights – Investment Simulator',
-    loadComponent: () => import('./pages/insights/insights-page').then((m) => m.InsightsPage),
+    loadChildren: () => import('./pages/insights/insights.routes').then((m) => m.insightRoutes),
   },
   { path: '**', redirectTo: '' },
 ];

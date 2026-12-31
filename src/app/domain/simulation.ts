@@ -28,6 +28,7 @@ export interface SimulationRun {
   readonly beginDate: number;
   readonly endDate: number;
   readonly endValue: number;
+  /** Calculated when it's read for the first time, because that is slow with many deposits. */
   readonly annualizedReturn: number;
   /** Portfolio value by number of elapsed months; the first item holds the start savings. */
   readonly balances: Float64Array;
@@ -57,29 +58,44 @@ function simulateRun(
   months: number,
 ): SimulationRun {
   const balances = new Float64Array(months + 1);
-  const cashFlows: CashFlow[] = [{ date: samples[start].date, amount: startSavings }];
   balances[0] = startSavings;
   let ranOutAfter: number | undefined;
 
+  const plannedDeposit = (month: number) => monthlySavings * (1 + waitingInterest / 12) ** month;
+  /** What the balance of the previous month has become, before the deposit. */
+  const availableIn = (month: number) =>
+    balances[month - 1] * (samples[start + month].value / samples[start + month - 1].value);
+
   for (let month = 1; month <= months; month++) {
-    const current = samples[start + month];
-    const planned = monthlySavings * (1 + waitingInterest / 12) ** month;
-    const growth = current.value / samples[start + month - 1].value;
-    const available = balances[month - 1] * growth;
+    const planned = plannedDeposit(month);
+    const available = availableIn(month);
     // Negative for a withdrawal, which can't be more than what's left.
     const deposit = Math.max(planned, -available);
     if (deposit > planned) ranOutAfter ??= month;
     balances[month] = available + deposit;
-    if (deposit !== 0) cashFlows.push({ date: current.date, amount: deposit });
   }
 
   const endDate = samples[start + months].date;
   const endValue = balances[months];
+
+  // Not remembered, because the cash flows of all runs together would take a lot of memory.
+  const calculateReturn = () => {
+    const cashFlows: CashFlow[] = [{ date: samples[start].date, amount: startSavings }];
+    for (let month = 1; month <= months; month++) {
+      const amount = Math.max(plannedDeposit(month), -availableIn(month));
+      if (amount !== 0) cashFlows.push({ date: samples[start + month].date, amount });
+    }
+    return annualizedReturn(cashFlows, endValue, endDate);
+  };
+  let knownReturn: number | undefined;
+
   return {
     beginDate: samples[start].date,
     endDate,
     endValue,
-    annualizedReturn: annualizedReturn(cashFlows, endValue, endDate),
+    get annualizedReturn() {
+      return (knownReturn ??= calculateReturn());
+    },
     balances,
     ranOutAfter,
   };
