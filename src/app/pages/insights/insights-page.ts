@@ -12,11 +12,17 @@ import {
   SimulationRun,
   totalInvestment,
 } from '../../domain/simulation';
-import { shareAtLeast, summarize } from '../../domain/statistics';
+import { percentile, shareAtLeast } from '../../domain/statistics';
 import { BalanceChart } from '../../scenario/balance-chart';
 import { HistogramChart } from '../../scenario/histogram-chart';
 import { ReturnsChart } from '../../scenario/returns-chart';
-import { commonReturnRange, highestBalance, Outcome, Scenario } from '../../scenario/scenario';
+import {
+  commonReturnRange,
+  describeAmount,
+  highestBalance,
+  Outcome,
+  Scenario,
+} from '../../scenario/scenario';
 import { SPREAD } from '../../scenario/spread';
 
 /**
@@ -47,6 +53,32 @@ export class InsightsPage {
   protected readonly tenYearsReal = this.createScenario(1, 1000, 0, 10, true);
   protected readonly twentyYearsReal = this.createScenario(2, 1000, 0, 20, true);
 
+  /** A starting amount and monthly savings, to calculate which amounts are worth the same. */
+  protected readonly lumpSum = this.createScenario(0, 10_000, 0, 30, true);
+  protected readonly monthly = this.createScenario(1, 0, 100, 30, true);
+  protected readonly shortLumpSum = this.createScenario(0, 10_000, 0, 10, true);
+  protected readonly shortMonthly = this.createScenario(1, 0, 100, 10, true);
+  /** A plan, followed by the same plan with one of the two amounts doubled. */
+  protected readonly doubledSavings = [
+    this.createScenario(0, 10_000, 200, 30, true),
+    this.createScenario(1, 20_000, 200, 30, true),
+    this.createScenario(2, 10_000, 400, 30, true),
+  ];
+
+  protected readonly doubledSavingsNames = [
+    'Reference',
+    'Double starting amount',
+    'Double monthly amount',
+  ];
+
+  /** An investment, followed by the same one with twice the money or with more time. */
+  protected readonly moneyOrTime = [
+    this.createScenario(0, 10_000, 0, 20, true),
+    this.createScenario(1, 20_000, 0, 20, true),
+    this.createScenario(2, 10_000, 0, 30, true),
+  ];
+  protected readonly moneyOrTimeNames = ['Reference', 'Double starting amount', 'Ten extra years'];
+
   protected readonly allAtOnce = this.createScenario(0, 60_000, 0, 5);
   protected readonly gradually = this.createScenario(1, 0, 1000, 5);
   protected readonly timings = [this.allAtOnce, this.gradually];
@@ -75,17 +107,6 @@ export class InsightsPage {
 
   protected readonly timingHighestBalance = computed(() => highestBalance(this.timings));
 
-  /** Statistics of the final balances of the scenarios that are compared in dollars. */
-  private readonly balanceSummaries = computed(
-    () =>
-      new Map(
-        this.timings.flatMap((scenario) => {
-          const runs = scenario.outcome()?.runs;
-          return runs ? [[scenario, summarize(runs.map((run) => run.endValue))] as const] : [];
-        }),
-      ),
-  );
-
   /** The yearly growth of an investment from the first until the last month of the data. */
   protected readonly longTermGrowth = computed(() => {
     const samples = this.marketData.dataSet(this.oneYear.settings())?.monthlySamples;
@@ -112,8 +133,34 @@ export class InsightsPage {
   }
 
   protected medianBalance(scenario: Scenario): string {
-    const summary = this.balanceSummaries().get(scenario);
-    return summary ? formatMoney(summary.median) : '';
+    const runs = scenario.outcome()?.runsByEndValue;
+    return runs ? formatMoney(percentile(runs, 50).endValue) : '';
+  }
+
+  protected amount(scenario: Scenario): string {
+    return describeAmount(scenario.settings());
+  }
+
+  protected invested(scenario: Scenario): string {
+    return formatMoney(totalInvestment(scenario.settings()));
+  }
+
+  protected horizon(scenario: Scenario): string {
+    return formatYears(scenario.settings().horizonYears);
+  }
+
+  /**
+   * The monthly amount that typically leads to the same final balance as a lump sum. The balance of
+   * monthly savings is proportional to the amount, so one scenario is enough to calculate it.
+   */
+  protected equalMonthlyAmount(lumpSum: Scenario, monthly: Scenario): string {
+    const runs = lumpSum.outcome()?.runs;
+    const others = monthly.outcome()?.runs;
+    if (!runs || !others) return '';
+    const ratios = runs
+      .map(({ endValue }, index) => endValue / others[index].endValue)
+      .sort((a, b) => a - b);
+    return formatMoney(percentile(ratios, 50) * monthly.settings().monthlySavings);
   }
 
   /** The range of the final balances, without the lowest 10% and the highest 10%. */

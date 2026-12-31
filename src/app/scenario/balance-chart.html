@@ -8,6 +8,7 @@
       figureLegend
       aria-label="Show the good and bad times of"
       [scenarios]="scenarios()"
+      [names]="names()"
       [selected]="selected()?.scenario"
       (picked)="toggle($event)"
     />

@@ -67,6 +67,13 @@ describe('BalanceChart', () => {
     expect(texts('tbody tr:last-child td')).toEqual(['2', '–', '$500']);
   });
 
+  it('can show other names', async () => {
+    fixture.componentRef.setInput('names', ['Reference', 'Half']);
+    await show(createScenario(1000, 1, 0), createScenario(500, 1, 1));
+    expect(texts('app-scenario-picker button')).toEqual(['Reference', 'Half']);
+    expect(texts('thead th').slice(1)).toEqual(['Reference: typical', 'Half: typical']);
+  });
+
   it('keeps the same scale when another scenario is selected', async () => {
     fixture.componentRef.setInput('scenarios', [
       createScenario(1000, 1, 0),

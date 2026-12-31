@@ -69,8 +69,9 @@ test('shows the fields of a plan on one line when they fit', async ({ page, isMo
 test('uses the full width of a phone', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Only for narrow screens');
   for (const name of ['Simulator', 'Insights', 'How it works']) {
-    await page.getByRole('link', { name, exact: true }).click();
-    await expect(page.getByRole('link', { name, exact: true })).toHaveClass(/active/);
+    const link = page.getByRole('navigation').getByRole('link', { name, exact: true });
+    await link.click();
+    await expect(link).toHaveClass(/active/);
     const card = page.locator('.card').first();
     // The card is replaced when the page changes, and when its chart is loaded.
     await expect(async () => {
@@ -367,22 +368,49 @@ test('shows which times were good enough for the goal', async ({ page }, { proje
   }
 });
 
+test('compares the amounts and the horizon', async ({ page }, { project }) => {
+  await page.getByRole('link', { name: 'Insights' }).click();
+  for (const [index, { title, last }] of [
+    { title: "4. You don't need a large amount to start", last: 'Double monthly amount' },
+    { title: '5. Starting ten years earlier', last: 'Ten extra years' },
+  ].entries()) {
+    const heading = page.getByRole('heading', { name: title });
+    const card = page.locator('.card', { has: heading });
+    await heading.scrollIntoViewIfNeeded();
+    await expect(card.getByRole('rowheader')).toHaveCount(3);
+    await expect(card.locator('tbody td:last-child').last()).toHaveText(/^\$\d{2,3},\d{3}$/);
+    await card.locator('app-balance-chart, .chart-placeholder').scrollIntoViewIfNeeded();
+    await expect(card.locator('canvas')).toBeVisible();
+    await expect(card.getByRole('button', { name: last })).toBeVisible();
+    await expect(card.getByRole('rowheader').last()).toContainText(last);
+    // Without a horizontal scrollbar.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      page.viewportSize()!.width,
+    );
+    await card.screenshot({
+      path: `test-results/screenshots/insights-savings-${index + 4}-${project.name}.png`,
+      animations: 'disabled',
+    });
+  }
+});
+
 test('draws conclusions about withdrawals', async ({ page }, { project }) => {
   await page.getByRole('link', { name: 'Insights' }).click();
-  const heading = page.getByRole('heading', { name: '6. Taking out a little more' });
+  const heading = page.getByRole('heading', { name: '8. Taking out a little more' });
   await expect(heading).toBeVisible();
   // It's only calculated when the user gets there.
   await expect(page.locator('app-balance-chart')).toHaveCount(0);
   await heading.scrollIntoViewIfNeeded();
   await expect(page.getByText('plans that started in 1929–1930 and 1965–1969')).toBeVisible();
   await page.getByText('This website is for educational purposes only').scrollIntoViewIfNeeded();
-  await expect(page.locator('app-balance-chart canvas')).toBeVisible();
+  const withdrawals = page.locator('.card', { has: heading });
+  await expect(withdrawals.locator('canvas')).toBeVisible();
   // The line in the first histogram is at the median.
   await expect(page.locator('app-histogram-chart').first()).toContainText(
     /50% of the simulations returned less than [\d.]+% a year, 50% returned/,
   );
   // Both ways to invest $60,000 are compared by their final balance.
-  const timings = page.locator('.card', { hasText: '5. Spreading out an investment' });
+  const timings = page.locator('.card', { hasText: '7. Spreading out an investment' });
   await expect(timings.getByText('The line is the $60,000 that you invested.')).toHaveCount(2);
   await expect(timings.getByText('$60,000 invested all at once')).toBeVisible();
   await expect(timings.getByText('$60,000 spread over 5 years')).toBeVisible();
@@ -392,7 +420,7 @@ test('draws conclusions about withdrawals', async ({ page }, { project }) => {
     animations: 'disabled',
   });
   // Every conclusion has its own card.
-  await expect(page.locator('.card')).toHaveCount(6);
+  await expect(page.locator('.card')).toHaveCount(8);
   // The text of the warning is as large as the text around it.
   await expect(page.locator('.prose .notice')).toHaveCSS('font-size', '16px');
   await page.screenshot({
@@ -400,12 +428,12 @@ test('draws conclusions about withdrawals', async ({ page }, { project }) => {
     fullPage: true,
     animations: 'disabled',
   });
-  await expect(page.getByRole('rowheader')).toHaveText(['$300', '$400', '$500', '$600']);
-  const lasted = page.locator('app-insights-page tbody td:last-child');
+  await expect(withdrawals.getByRole('rowheader')).toHaveText(['$300', '$400', '$500', '$600']);
+  const lasted = withdrawals.locator('tbody td:last-child');
   await expect(lasted.first()).toHaveText('all 30 years');
   await expect(lasted.last()).toHaveText(/^\d+ years$/);
   // The spread shows the risk of a plan.
-  const chart = page.locator('app-balance-chart');
+  const chart = withdrawals.locator('app-balance-chart');
   for (const amount of ['$300', '$600']) {
     const plan = chart.getByRole('button', { name: `−${amount} a month` });
     await plan.click();

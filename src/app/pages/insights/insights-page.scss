@@ -39,6 +39,12 @@ tbody th {
   font-weight: 500;
 }
 
+.details {
+  color: var(--app-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
 @media (width < 720px) {
   th,
   td {
@@ -53,4 +59,9 @@ tbody th {
 
 .chart-placeholder {
   height: 560px;
+}
+
+.text-placeholder.small,
+.chart-placeholder.small {
+  height: 420px;
 }

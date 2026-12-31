@@ -20,7 +20,7 @@ export function summarize(values: readonly number[]): Summary {
 }
 
 /** The value that the given percentage (0 up to, not including, 100) of the values stays below. */
-export function percentile(sortedValues: ArrayLike<number>, percentage: number): number {
+export function percentile<T>(sortedValues: ArrayLike<T>, percentage: number): T {
   return sortedValues[Math.floor((sortedValues.length * percentage) / 100)];
 }
 

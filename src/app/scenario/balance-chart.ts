@@ -45,6 +45,8 @@ export class BalanceChart {
   readonly scenarios = input.required<readonly Scenario[]>();
   readonly heading = input('How does the balance change over time?');
   readonly height = input(320);
+  /** The names of the scenarios, in the same order. By default, they describe the differences. */
+  readonly names = input<readonly string[]>();
 
   private readonly theme = inject(Theme);
   /** The calculation is slow, and usually only one of the scenarios changes. */
@@ -52,13 +54,13 @@ export class BalanceChart {
 
   protected readonly items = computed(() => {
     const names = nameScenarios(this.scenarios());
-    return this.scenarios().flatMap((scenario) => {
+    return this.scenarios().flatMap((scenario, index) => {
       const runs = scenario.outcome()?.runs;
       if (!runs) return [];
       return [
         {
           scenario,
-          name: names.get(scenario) ?? '',
+          name: this.names()?.[index] ?? names.get(scenario) ?? '',
           color: this.theme.chartPalette().series[scenario.colorSlot],
           /** For every percentile, the balance by number of elapsed months. */
           balances: this.percentilesOf(runs),
