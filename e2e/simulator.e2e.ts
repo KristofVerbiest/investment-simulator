@@ -740,7 +740,7 @@ test('compares the amounts and the horizon', async ({ page }, { project }) => {
     const card = await openInsight(page, title);
     await expect(card.getByRole('rowheader')).toHaveCount(3);
     await expect(card.locator('tbody td:last-child').last()).toHaveText(/^\$\d{2,3},\d{3}$/);
-    await expect(card.getByRole('rowheader').last()).toHaveText(last);
+    await expect(card.getByRole('rowheader').last()).toContainText(last);
     const plan = card.getByRole('button', { name: last });
     await expect(plan).toHaveAttribute('aria-pressed', 'false');
     await card.screenshot({

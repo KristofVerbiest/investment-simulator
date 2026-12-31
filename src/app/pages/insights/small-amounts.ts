@@ -17,6 +17,8 @@ export class SmallAmounts {
   protected readonly monthly = createScenario(1, 0, 100, 30, true);
   protected readonly plans = [this.lumpSum, this.monthly, createScenario(2, 0, 200, 30, true)];
   protected readonly planNames = ['$10,000 at the start', '$100 a month', '$200 a month'];
+  /** What the names don't mention. */
+  protected readonly planDetails = ['$0 a month', '$0 at the start', '$0 at the start'];
 
   protected readonly medianBalance = medianBalance;
 

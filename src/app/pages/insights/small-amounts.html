@@ -1,7 +1,7 @@
 <div class="prose">
   <p>
     Should you wait with investing until you have a large amount? Compare $10,000 at the start with
-    regular savings, during 30 years.
+    regular savings that start from $0, during 30 years.
   </p>
   <table>
     <thead>
@@ -14,7 +14,10 @@
     <tbody>
       @for (scenario of plans; track scenario; let index = $index) {
         <tr>
-          <th scope="row">{{ planNames[index] }}</th>
+          <th scope="row">
+            {{ planNames[index] }}
+            <div class="details">{{ planDetails[index] }}</div>
+          </th>
           <td>{{ invested(scenario) }}</td>
           <td>{{ medianBalance(scenario) }}</td>
         </tr>
