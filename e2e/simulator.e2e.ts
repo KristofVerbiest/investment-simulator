@@ -17,7 +17,7 @@ const waitForTooltip = (page: Page) =>
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   // The simulator starts without any simulations.
-  await page.getByRole('button', { name: 'Start a simulation' }).click();
+  await page.getByRole('button', { name: 'Create a plan' }).click();
   await page.getByRole('button', { name: 'Show the results' }).click();
   await expect(page.locator('app-chart canvas, app-chart svg').first()).toBeVisible();
 });
@@ -27,7 +27,7 @@ test('starts with the plan, and shows the results on request', async ({ page, is
 }) => {
   // Without the results of `beforeEach`.
   await page.reload();
-  await page.getByRole('button', { name: 'Start a simulation' }).click();
+  await page.getByRole('button', { name: 'Create a plan' }).click();
   const plan = page.getByRole('region', { name: 'Your plan' });
   const results = page.getByRole('region', { name: 'Results' });
   const goal = page.getByRole('region', { name: 'Your goal' });
