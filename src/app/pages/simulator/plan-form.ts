@@ -12,7 +12,7 @@ import {
 import { form, FormField, max, min, required, SchemaPath, validate } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
 import { MatCheckbox } from '@angular/material/checkbox';
-import { MatError, MatFormField, MatPrefix } from '@angular/material/form-field';
+import { MatError, MatFormField, MatPrefix, MatSuffix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { formatNumber } from '../../core/format';
 import { HelpIcon } from '../../core/help-icon';
@@ -56,6 +56,7 @@ interface PlanFormModel {
     MatFormField,
     MatInput,
     MatPrefix,
+    MatSuffix,
   ],
   templateUrl: './plan-form.html',
   styleUrl: './plan-form.scss',
@@ -149,6 +150,15 @@ export class PlanForm {
   protected adjustForInflation(): void {
     this.inflationBox().focus();
     this.model.update((model) => ({ ...model, afterInflation: true }));
+  }
+
+  /** Also works before an amount is entered. */
+  protected changeSign(): void {
+    this.model.update((model) => {
+      const amount = model.monthlySavings.trim();
+      const withoutSign = amount.replace(/^[-\u2212]\s*/, '');
+      return { ...model, monthlySavings: withoutSign === amount ? `-${amount}` : withoutSign };
+    });
   }
 
   /** Adds the thousands separators when the user is done; while typing, the cursor would jump. */

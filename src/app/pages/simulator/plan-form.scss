@@ -36,6 +36,31 @@ mat-form-field {
   min-width: 0;
 }
 
+// Only for a keyboard on the screen: a real one has a minus sign.
+.sign {
+  display: none;
+  width: 36px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--app-muted);
+  font: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+  // It would cover the corners of the field.
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: -4px;
+  }
+
+  @media (pointer: coarse) {
+    display: block;
+  }
+}
+
 // Centers the boxes and buttons next to the fields, which are 40px high.
 .option,
 .actions {

@@ -118,6 +118,31 @@ describe('PlanForm', () => {
     expect(fixture.nativeElement.textContent).toContain('Enter more than 0.');
   });
 
+  it('can change the sign of the monthly amount', async () => {
+    const element = fixture.nativeElement as HTMLElement;
+    const click = async () => {
+      element.querySelector<HTMLButtonElement>('.sign')!.click();
+      await fixture.whenStable();
+    };
+    const value = () => element.querySelectorAll('input')[1].value;
+    await enter(1, '1500');
+    await click();
+    expect(value()).toBe('-1,500');
+    expect(scenario.settings().monthlySavings).toBe(-1500);
+    await click();
+    expect(value()).toBe('1,500');
+    expect(scenario.settings().monthlySavings).toBe(1500);
+
+    await enter(1, '\u2212 20');
+    await click();
+    expect(scenario.settings().monthlySavings).toBe(20);
+
+    // Before the amount.
+    await enter(1, '');
+    await click();
+    expect(value()).toBe('-');
+  });
+
   it('offers to adjust withdrawals for inflation', async () => {
     const notice = () =>
       (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.notice button');

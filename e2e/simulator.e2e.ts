@@ -286,6 +286,38 @@ test('closes the tooltip of a chart with a tap', async ({ page, isMobile }) => {
   await expect(tooltip).toBeVisible();
 });
 
+test('enters a withdrawal with a numeric keyboard', async ({ page, isMobile }, { project }) => {
+  const amount = page.getByRole('textbox', { name: 'Monthly amount' });
+  const sign = page.getByRole('button', { name: 'Change the sign of the monthly amount' });
+  await expect(amount).toHaveAttribute('inputmode', 'decimal');
+  // A real keyboard has a minus sign.
+  await expect(sign).toBeVisible({ visible: isMobile });
+  if (!isMobile) return;
+
+  // Without opening the keyboard.
+  await sign.tap();
+  await expect(amount).toHaveValue(/^-\d/);
+  await expect(amount).not.toBeFocused();
+
+  // The keyboard stays open, and the cursor stays behind the sign.
+  await amount.tap();
+  await amount.fill('');
+  await sign.tap();
+  await expect(amount).toHaveValue('-');
+  await expect(amount).toBeFocused();
+  await page.keyboard.type('10000');
+  await expect(amount).toHaveValue('-10000');
+  await page.getByRole('textbox', { name: 'Starting amount' }).fill('1000000');
+  await expect(amount).toHaveValue('-10,000');
+  // The amount still fits next to the button, also on a small phone.
+  await page.setViewportSize({ width: 360, height: 800 });
+  expect(await amount.evaluate((input) => input.scrollWidth - input.clientWidth)).toBe(0);
+  await page.locator('app-plan-list').screenshot({
+    path: `test-results/screenshots/plan-sign-${project.name}.png`,
+    animations: 'disabled',
+  });
+});
+
 test('simulates withdrawals', async ({ page, isMobile }, { project }) => {
   await page.getByRole('textbox', { name: 'Starting amount' }).fill('100000');
   await page.getByRole('textbox', { name: 'Monthly amount' }).fill('-1000');

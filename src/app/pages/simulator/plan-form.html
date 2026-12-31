@@ -27,15 +27,26 @@
     </div>
     <mat-form-field appearance="outline" subscriptSizing="dynamic" hideRequiredMarker>
       <span matTextPrefix>$&nbsp;</span>
-      <!-- No inputmode: the numeric keyboard of an iPhone has no minus sign. -->
       <input
         matInput
         type="text"
+        inputmode="decimal"
         autocomplete="off"
         [id]="scenario().id + '-monthly'"
         [formField]="planForm.monthlySavings"
         (blur)="formatAmount('monthlySavings')"
       />
+      <!-- The numeric keyboard of an iPhone has no minus sign. The field keeps the focus, if it has it. -->
+      <button
+        matSuffix
+        type="button"
+        class="sign"
+        aria-label="Change the sign of the monthly amount"
+        (mousedown)="$event.preventDefault()"
+        (click)="changeSign(); $event.stopPropagation()"
+      >
+        ±
+      </button>
       @for (error of planForm.monthlySavings().errors(); track error.kind) {
         <mat-error>{{ error.message }}</mat-error>
       }
