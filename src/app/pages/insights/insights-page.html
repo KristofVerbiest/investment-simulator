@@ -18,15 +18,19 @@
 @if (marketData.dataSets()) {
   <section class="card">
     <div class="prose">
-      <h2>1. A typical year returned about {{ median(oneYear) }}</h2>
+      <h2>
+        1. A typical year returned {{ median(oneYear) }}, but money grew by only
+        {{ longTermGrowth() }} a year
+      </h2>
       <p>
-        That is the median return of an investment of one year: half of the simulations did better,
-        the other half did worse.
+        The first number is the median return of an investment of one year: half of the simulations
+        did better, the other half did worse. The second one is the annualized return: the growth
+        per year over the whole period since 1871.
       </p>
       <p>
-        Don't expect your money to grow that fast year after year. Over the whole period, the growth
-        was {{ longTermGrowth() }} a year. That is lower because bad years weigh more than good
-        ones: after a loss of 50%, you need a gain of 100% to get back to where you started.
+        To estimate how your money grows over several years, use the annualized return, not the
+        return of a typical year. It's lower because bad years weigh more than good ones: after a
+        loss of 50%, you need a gain of 100% to get back to where you started.
       </p>
     </div>
     <app-histogram-chart
