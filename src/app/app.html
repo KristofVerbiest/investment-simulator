@@ -4,27 +4,45 @@
       <img src="favicon.svg" alt="" width="28" height="28" />
       <span>Investment Simulator</span>
     </a>
-    <nav>
-      <a
-        routerLink="/"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page"
-        [routerLinkActiveOptions]="{ exact: true }"
-        >Simulator</a
-      >
-      <a routerLink="/insights" routerLinkActive="active" ariaCurrentWhenActive="page">Insights</a>
-      <a routerLink="/how-it-works" routerLinkActive="active" ariaCurrentWhenActive="page"
-        >How it works</a
-      >
-    </nav>
+    <!-- On a phone, the pages and the colors are in a menu. -->
     <button
+      #menuButton
       matIconButton
-      [attr.aria-label]="theme.isDark() ? 'Use light colors' : 'Use dark colors'"
-      [title]="theme.isDark() ? 'Use light colors' : 'Use dark colors'"
-      (click)="theme.toggle()"
+      class="menu-button"
+      aria-label="Menu"
+      aria-controls="menu"
+      [attr.aria-expanded]="isMenuOpen()"
+      (click)="isMenuOpen.set(!isMenuOpen())"
     >
-      <mat-icon [svgIcon]="theme.isDark() ? 'light-mode' : 'dark-mode'" />
+      <mat-icon [svgIcon]="isMenuOpen() ? 'close' : 'menu'" />
     </button>
+    <div id="menu" class="menu" [class.open]="isMenuOpen()">
+      <nav>
+        <a
+          routerLink="/"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: true }"
+          >Simulator</a
+        >
+        <a routerLink="/insights" routerLinkActive="active" ariaCurrentWhenActive="page"
+          >Insights</a
+        >
+        <a routerLink="/how-it-works" routerLinkActive="active" ariaCurrentWhenActive="page"
+          >How it works</a
+        >
+      </nav>
+      <button
+        type="button"
+        class="theme"
+        [attr.aria-label]="themeLabel()"
+        [title]="themeLabel()"
+        (click)="theme.toggle()"
+      >
+        <mat-icon [svgIcon]="theme.isDark() ? 'light-mode' : 'dark-mode'" />
+        <span class="theme-label">{{ themeLabel() }}</span>
+      </button>
+    </div>
   </div>
 </header>
 

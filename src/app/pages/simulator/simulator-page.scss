@@ -8,12 +8,6 @@ section {
   scroll-margin-top: 76px;
 }
 
-@media (width < 720px) {
-  section {
-    scroll-margin-top: 112px;
-  }
-}
-
 .start {
   justify-self: start;
 }

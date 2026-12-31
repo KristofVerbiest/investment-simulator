@@ -14,6 +14,14 @@ const waitForTooltip = (page: Page) =>
     )
     .then(() => undefined);
 
+/** Goes to another page with the links in the header. On a phone, they are in a menu. */
+const visit = async (page: Page, name: string) => {
+  const menu = page.getByRole('button', { name: 'Menu' });
+  if (await menu.isVisible()) await menu.click();
+  await page.locator('header nav').getByRole('link', { name, exact: true }).click();
+  await expect(page.locator('header nav a.active')).toHaveText(name);
+};
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   // The simulator starts without any simulations.
@@ -72,8 +80,8 @@ test('starts with the plan, and shows the results on request', async ({ page, is
   await expect(showResults).toBeVisible({ visible: isMobile });
 
   // They are kept when the user visits another page.
-  await page.getByRole('link', { name: 'Insights' }).click();
-  await page.getByRole('link', { name: 'Simulator', exact: true }).click();
+  await visit(page, 'Insights');
+  await visit(page, 'Simulator');
   await expect(results).toHaveCount(1);
 });
 
@@ -129,9 +137,7 @@ test('shows the fields of a plan on one line when they fit', async ({ page, isMo
 test('uses the full width of a phone', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Only for narrow screens');
   for (const name of ['Simulator', 'Insights', 'How it works']) {
-    const link = page.locator('header nav').getByRole('link', { name, exact: true });
-    await link.click();
-    await expect(link).toHaveClass(/active/);
+    await visit(page, name);
     const card = page.locator('.card').first();
     // The card is replaced when the page changes, and when its chart is loaded.
     await expect(async () => {
@@ -147,6 +153,35 @@ test('uses the full width of a phone', async ({ page, isMobile }) => {
       path: `test-results/screenshots/full-width-${name.replaceAll(' ', '-')}.png`,
     });
   }
+});
+
+test('has a low header with a menu on a phone', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Only for narrow screens');
+  const header = page.locator('header');
+  const menu = page.getByRole('button', { name: 'Menu' });
+  const nav = header.locator('nav');
+  await page.setViewportSize({ width: 320, height: 700 });
+  expect((await header.boundingBox())!.height).toBeLessThan(60);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await expect(nav).toBeHidden();
+
+  await menu.tap();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await expect(nav.getByRole('link')).toHaveText(['Simulator', 'Insights', 'How it works']);
+  await page.screenshot({ path: 'test-results/screenshots/menu-light.png' });
+  // Stays open, to show the difference.
+  await page.getByRole('button', { name: 'Use dark colors' }).tap();
+  await expect(page.getByRole('button', { name: 'Use light colors' })).toBeVisible();
+  await page.screenshot({ path: 'test-results/screenshots/menu-dark.png' });
+
+  await page.keyboard.press('Escape');
+  await expect(nav).toBeHidden();
+  await expect(menu).toBeFocused();
+  await menu.tap();
+  await page.touchscreen.tap(160, 600);
+  await expect(nav).toBeHidden();
+  await visit(page, 'How it works');
+  await expect(nav).toBeHidden();
 });
 
 test('shows the good and bad times in the chart of the balance', async ({ page }, { project }) => {
@@ -358,8 +393,8 @@ test('builds up the page around a goal', async ({ page, isMobile }, { project })
   await goal.blur();
 
   // The goal survives a visit to another page.
-  await page.getByRole('link', { name: 'Insights' }).click();
-  await page.getByRole('link', { name: 'Simulator', exact: true }).click();
+  await visit(page, 'Insights');
+  await visit(page, 'Simulator');
   await expect(goal).toHaveValue('20,000');
 
   // The histogram stays open when the goal changes.
@@ -493,7 +528,7 @@ test('shows which times were good enough for the goal', async ({ page }, { proje
 
 /** Opens an insight from the overview, and waits for its charts. */
 const openInsight = async (page: Page, title: string, charts = 1) => {
-  await page.locator('header nav').getByRole('link', { name: 'Insights' }).click();
+  await visit(page, 'Insights');
   await page.locator('main').getByRole('link', { name: title }).click();
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
   const card = page.locator('.card');
@@ -511,7 +546,7 @@ const openInsight = async (page: Page, title: string, charts = 1) => {
 };
 
 test('gives an overview of the insights', async ({ page }, { project }) => {
-  await page.locator('header nav').getByRole('link', { name: 'Insights' }).click();
+  await visit(page, 'Insights');
   const links = page.locator('main .card').getByRole('link');
   await expect(links).toHaveCount(8);
   // The text of the warning is as large as the text around it.
@@ -684,7 +719,7 @@ test('links to a part of the explanation', async ({ page }, { project }) => {
       expect(y).toBeLessThan(header.y + header.height + 60);
     }).toPass({ timeout: 5000 });
 
-  await page.getByRole('link', { name: 'Insights', exact: true }).click();
+  await visit(page, 'Insights');
   await page.getByRole('link', { name: 'The short-term risk is very high' }).click();
   await page.getByRole('link', { name: 'adjusted for inflation' }).click();
   await expect(page).toHaveURL(/how-it-works#inflation$/);
@@ -696,8 +731,8 @@ test('links to a part of the explanation', async ({ page }, { project }) => {
   await isBelowHeader('inflation');
 
   const contents = page.getByRole('navigation', { name: 'On this page' });
-  await contents.getByRole('link', { name: 'What the simulator assumes' }).click();
-  await isBelowHeader('assumptions');
+  await contents.getByRole('link', { name: 'The data' }).click();
+  await isBelowHeader('data');
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({
     path: `test-results/screenshots/guide-${project.name}.png`,
