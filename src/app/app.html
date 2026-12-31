@@ -18,22 +18,7 @@
     </button>
     <div id="menu" class="menu" [class.open]="isMenuOpen()">
       <nav>
-        <a
-          routerLink="/"
-          routerLinkActive="active"
-          ariaCurrentWhenActive="page"
-          [routerLinkActiveOptions]="{ exact: true }"
-          >Simulator</a
-        >
-        <a routerLink="/insights" routerLinkActive="active" ariaCurrentWhenActive="page"
-          >Insights</a
-        >
-        <a routerLink="/glossary" routerLinkActive="active" ariaCurrentWhenActive="page"
-          >Glossary</a
-        >
-        <a routerLink="/how-it-works" routerLinkActive="active" ariaCurrentWhenActive="page"
-          >How it works</a
-        >
+        <ng-container [ngTemplateOutlet]="links" />
       </nav>
       <button
         type="button"
@@ -49,6 +34,11 @@
   </div>
 </header>
 
+<!-- On a phone, not everybody opens the menu. This row scrolls away with the page, unlike the header. -->
+<nav class="links-row" aria-label="Pages">
+  <ng-container [ngTemplateOutlet]="links" />
+</nav>
+
 <main class="content">
   <router-outlet />
 </main>
@@ -62,3 +52,18 @@
     }
   </p>
 </footer>
+
+<ng-template #links>
+  <a
+    routerLink="/"
+    routerLinkActive="active"
+    ariaCurrentWhenActive="page"
+    [routerLinkActiveOptions]="{ exact: true }"
+    >Simulator</a
+  >
+  <a routerLink="/insights" routerLinkActive="active" ariaCurrentWhenActive="page">Insights</a>
+  <a routerLink="/glossary" routerLinkActive="active" ariaCurrentWhenActive="page">Glossary</a>
+  <a routerLink="/how-it-works" routerLinkActive="active" ariaCurrentWhenActive="page"
+    >How it works</a
+  >
+</ng-template>

@@ -16,13 +16,7 @@ const PARTS: readonly ((settings: ScenarioSettings) => string)[] = [
 export function nameScenarios(scenarios: readonly Scenario[]): ReadonlyMap<Scenario, string> {
   if (scenarios.length === 1) return new Map([[scenarios[0], scenarios[0].title()]]);
 
-  const allSettings = scenarios.map((scenario) => scenario.settings());
-  const [, ...otherParts] = PARTS;
-  const parts = shareStartingAmount(allSettings) ? [describeMonthly, ...otherParts] : PARTS;
-  const plans = allSettings.map((settings) => parts.map((describe) => describe(settings)));
-  const names = plans.map((plan) =>
-    capitalize(plan.filter((text, part) => plans.some((other) => other[part] !== text)).join(', ')),
-  );
+  const names = describeDifferences(scenarios).map(capitalize);
   return new Map(
     scenarios.map((scenario, index) => {
       const name = names[index];
@@ -30,6 +24,33 @@ export function nameScenarios(scenarios: readonly Scenario[]): ReadonlyMap<Scena
       const number = `Plan ${index + 1}`;
       return [scenario, isUnique ? name : name ? `${name} (${number.toLowerCase()})` : number];
     }),
+  );
+}
+
+/**
+ * Names for the plans of the user: their position in the list, and the differences between them. A
+ * single plan doesn't need a description, because there is nothing to confuse it with.
+ */
+export function namePlans(scenarios: readonly Scenario[]): ReadonlyMap<Scenario, string> {
+  if (scenarios.length === 1) return new Map([[scenarios[0], 'Your plan']]);
+
+  const differences = describeDifferences(scenarios);
+  return new Map(
+    scenarios.map((scenario, index) => {
+      const number = `Plan ${index + 1}`;
+      return [scenario, differences[index] ? `${number}: ${differences[index]}` : number];
+    }),
+  );
+}
+
+/** For every scenario, the parts that aren't the same for all of them. Empty if they all are. */
+function describeDifferences(scenarios: readonly Scenario[]): string[] {
+  const allSettings = scenarios.map((scenario) => scenario.settings());
+  const [, ...otherParts] = PARTS;
+  const parts = shareStartingAmount(allSettings) ? [describeMonthly, ...otherParts] : PARTS;
+  const plans = allSettings.map((settings) => parts.map((describe) => describe(settings)));
+  return plans.map((plan) =>
+    plan.filter((text, part) => plans.some((other) => other[part] !== text)).join(', '),
   );
 }
 

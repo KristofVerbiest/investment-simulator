@@ -1,10 +1,13 @@
-<!-- The roles are repeated, because browsers drop them when the layout changes on a phone. -->
+<!--
+  On a phone, every plan has its own label instead of the column headers.
+  The roles are repeated, because browsers drop them when the layout changes on a phone.
+-->
 <table role="table" [attr.aria-label]="measure().label">
   <thead role="rowgroup">
     <tr role="row">
       <th role="columnheader" scope="col" class="name">Plan</th>
       <!-- The most important result, so it comes first. -->
-      <th role="columnheader" scope="col" class="result">Chance to reach my goal</th>
+      <th role="columnheader" scope="col" class="result">Chance to reach your goal</th>
       <!-- The goal above the table already mentions what is on the axis. -->
       <th role="columnheader" scope="col" class="range" [attr.aria-label]="measure().axisLabel">
         <div class="axis" aria-hidden="true">
@@ -24,7 +27,10 @@
             {{ row.name }}
           </div>
         </th>
-        <td role="cell" class="result">{{ row.chanceOfGoal }}</td>
+        <td role="cell" class="result">
+          <span class="label">Chance to reach your goal</span>
+          <span class="value">{{ row.chanceOfGoal }}</span>
+        </td>
         <td role="cell" class="range">
           <!-- Focusable, to show the details with the keyboard too. -->
           <div
@@ -74,9 +80,16 @@
               </div>
             }
           </div>
-          <!-- On a phone, the line of the goal doesn't continue to the next plan. -->
-          <div class="goal-label below-bar" [class]="goalMark().side" aria-hidden="true">
-            <span [style.left.%]="goalMark().position">{{ goalMark().label }}</span>
+          <!-- On a phone, the lines don't continue to the next plan, so every bar has its own labels. -->
+          <div class="below-bar" aria-hidden="true">
+            <div class="goal-label" [class]="goalMark().side">
+              <span [style.left.%]="goalMark().position">{{ goalMark().label }}</span>
+            </div>
+            <div class="axis">
+              @for (tick of ticks(); track tick.value) {
+                <span [style.left.%]="tick.position">{{ tick.label }}</span>
+              }
+            </div>
           </div>
         </td>
       </tr>

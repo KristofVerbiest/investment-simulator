@@ -72,7 +72,8 @@ footer.content {
   font-size: 0.8125rem;
 }
 
-.menu-button {
+.menu-button,
+.links-row {
   display: none;
 }
 
@@ -142,15 +143,34 @@ footer.content {
     }
   }
 
-  nav {
+  .menu nav {
     flex-direction: column;
     margin-bottom: 8px;
     padding-bottom: 8px;
     border-bottom: 1px solid var(--app-border);
   }
 
-  nav a {
+  .menu nav a {
     padding-block: 10px;
+  }
+
+  // Lines up the text of the first link with the rest of the page. Fits on a screen of 320px, but a
+  // phone can have a wider font.
+  .links-row {
+    --link-padding: clamp(6px, 5vw - 10px, 12px);
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    padding: 4px calc(16px - var(--link-padding));
+    border-bottom: 1px solid var(--app-border);
+    background: var(--app-surface);
+
+    a {
+      padding: 8px var(--link-padding);
+      font-size: 0.875rem;
+      white-space: nowrap;
+    }
   }
 
   .theme {

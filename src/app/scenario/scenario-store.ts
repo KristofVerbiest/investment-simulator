@@ -3,6 +3,7 @@ import { SERIES_COLOR_COUNT } from '../core/palette';
 import { MarketData } from '../data/market-data';
 import { Goal } from './goal';
 import { commonReturnRange, Scenario, ScenarioSettings } from './scenario';
+import { namePlans } from './scenario-names';
 
 const DEFAULT_SETTINGS: ScenarioSettings = {
   withDividends: true,
@@ -22,6 +23,8 @@ export class ScenarioStore {
   private readonly _scenarios = signal<readonly Scenario[]>([]);
 
   readonly scenarios = this._scenarios.asReadonly();
+  /** In the same order as the scenarios. */
+  readonly names = computed(() => [...namePlans(this._scenarios()).values()]);
   /** Every scenario has its own color, so there can't be more scenarios than colors. */
   readonly freeSlots = computed(() => SERIES_COLOR_COUNT - this._scenarios().length);
   readonly returnRange = computed(() => commonReturnRange(this._scenarios()));

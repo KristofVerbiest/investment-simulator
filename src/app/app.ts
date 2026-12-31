@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -16,7 +17,7 @@ import { MarketData } from './data/market-data';
 
 @Component({
   selector: 'app-root',
-  imports: [MatIcon, MatIconButton, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [MatIcon, MatIconButton, NgTemplateOutlet, RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   host: {
