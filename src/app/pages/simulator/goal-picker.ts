@@ -1,7 +1,8 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { MatButton } from '@angular/material/button';
-import { formatMoney, formatPercent } from '../../core/format';
+import { formatMoney, formatNumber, formatPercent } from '../../core/format';
 import { HelpIcon } from '../../core/help-icon';
+import { totalInvestment } from '../../domain/simulation';
 import { Goal, GOAL_FORMATS } from '../../scenario/goal';
 import { suggestAmounts } from '../../scenario/goal-suggestions';
 import { ResultKind, Scenario } from '../../scenario/scenario';
@@ -24,11 +25,14 @@ function yearsToDouble(yearlyReturn: number): number {
 export class GoalPicker {
   /** The suggestions depend on them. */
   readonly scenarios = input.required<readonly Scenario[]>();
+  /** The kind of goal to start with. */
+  readonly initialKind = input<ResultKind>('balance');
   readonly picked = output<Goal>();
   readonly cancelled = output();
 
-  /** The kind of goal for which the user submitted something that isn't valid. */
-  protected readonly invalidKind = signal<ResultKind | undefined>(undefined);
+  protected readonly kind = linkedSignal(() => this.initialKind());
+  /** Whether the user submitted a value that isn't valid; not anymore after choosing another kind. */
+  protected readonly isInvalid = linkedSignal({ source: this.kind, computation: () => false });
 
   protected readonly choices = computed(() => {
     const isAfterInflation = this.scenarios().every(({ settings }) => settings().afterInflation);
@@ -42,7 +46,7 @@ export class GoalPicker {
         suggestions: suggestAmounts(this.scenarios()).map((value) => ({
           value,
           label: formatMoney(value),
-          meaning: '',
+          meaning: this.compareToInvestment(value),
         })),
         ownLabel: 'Other amount',
         submitLabel: 'Set this amount',
@@ -71,16 +75,31 @@ export class GoalPicker {
     ];
   });
 
-  protected pick(kind: ResultKind, value: number): void {
-    this.picked.emit(new Goal(kind, value));
+  protected readonly choice = computed(() =>
+    this.choices().find(({ kind }) => kind === this.kind())!,
+  );
+
+  /** The plans can invest different amounts, so this can be a range. */
+  private compareToInvestment(amount: number): string {
+    const factors = this.scenarios()
+      .map(({ settings }) => amount / totalInvestment(settings()))
+      .sort((a, b) => a - b)
+      .map((factor) => formatNumber(factor, factor < 10 ? 1 : 0));
+    const [lowest, highest] = [factors[0], factors[factors.length - 1]];
+    if (lowest !== highest) return `${lowest} to ${highest} times what you invest`;
+    return lowest === '1' ? 'What you invest' : `${lowest} times what you invest`;
   }
 
-  protected pickOwn(kind: ResultKind, text: string): void {
-    const value = GOAL_FORMATS[kind].parse(text);
+  protected pick(value: number): void {
+    this.picked.emit(new Goal(this.kind(), value));
+  }
+
+  protected pickOwn(text: string): void {
+    const value = GOAL_FORMATS[this.kind()].parse(text);
     if (value === undefined) {
-      this.invalidKind.set(kind);
+      this.isInvalid.set(true);
     } else {
-      this.pick(kind, value);
+      this.pick(value);
     }
   }
 }

@@ -1,8 +1,8 @@
 <div class="header">
   <h2 #title id="goal-title" class="card-title" tabindex="-1">Your goal</h2>
-  @if (store.goal() && !isChoosing()) {
+  @if (!isChoosing() && store.goal(); as goal) {
     <div>
-      <button matButton type="button" (click)="setChoosing(true)">Change goal</button>
+      <button matButton type="button" (click)="setChoosing(true, goal.kind)">Change goal</button>
       <button matButton type="button" (click)="removeGoal()">Remove goal</button>
     </div>
   }
@@ -12,6 +12,7 @@
   <app-goal-picker
     #next
     [scenarios]="store.scenarios()"
+    [initialKind]="initialKind()"
     (picked)="choose($event)"
     (cancelled)="setChoosing(false)"
   />

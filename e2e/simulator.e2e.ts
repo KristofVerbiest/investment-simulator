@@ -340,6 +340,15 @@ test('builds up the page around a goal', async ({ page, isMobile }, { project })
   await page.getByText('How often did each final balance occur?').click();
   await expect(page.locator('app-histogram-chart canvas')).toBeVisible();
   await page.getByRole('button', { name: 'Change goal' }).click();
+  await picker.getByRole('button', { name: 'A return per year', exact: true }).click();
+  await page.mouse.move(0, 0);
+  await takeScreenshot('choices-return');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await picker.screenshot({
+    path: `test-results/screenshots/goal-choices-dark-${project.name}.png`,
+    animations: 'disabled',
+  });
+  await page.emulateMedia({ colorScheme: 'light' });
   await picker.getByRole('button', { name: '5% Doubles your money' }).click();
   await expect(page.getByRole('textbox', { name: 'A return of at least' })).toHaveValue('5');
   await expect(page.locator('app-histogram-chart canvas')).toBeVisible();
@@ -453,6 +462,7 @@ test('shows which times were good enough for the goal', async ({ page }, { proje
 
   // The panel stays open when the goal changes.
   await page.getByRole('button', { name: 'Change goal' }).click();
+  await page.getByRole('button', { name: 'A return per year', exact: true }).click();
   await page.getByRole('button', { name: /^5%/ }).click();
   await expect(chart.locator('canvas')).toBeVisible();
   await expect(chart).toContainText('The annualized return of every simulation');
@@ -639,6 +649,7 @@ test('explains the chance of running out of money and the return', async ({ page
   await show('Chance of running out of money', "there wasn't enough money");
   await show('What you end up with', 'only 10% did worse');
   await page.getByRole('button', { name: 'Set a goal' }).click();
+  await page.getByRole('button', { name: 'A return per year', exact: true }).click();
   await show('A return per year', 'The interest rate that a savings account');
 });
 

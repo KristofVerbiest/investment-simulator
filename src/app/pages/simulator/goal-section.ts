@@ -60,6 +60,7 @@ export class GoalSection {
   private readonly next = viewChild<unknown, ElementRef<HTMLElement>>('next', { read: ElementRef });
 
   protected readonly isChoosing = signal(false);
+  protected readonly initialKind = signal<ResultKind>('balance');
 
   protected readonly haveDifferentTiming = computed(() =>
     haveDifferentTiming(this.store.scenarios()),
@@ -86,7 +87,8 @@ export class GoalSection {
     return scenarios.find((scenario) => scenario === this.inspected()) ?? scenarios.at(0);
   });
 
-  protected setChoosing(isChoosing: boolean): void {
+  protected setChoosing(isChoosing: boolean, initialKind: ResultKind = 'balance'): void {
+    this.initialKind.set(initialKind);
     this.isChoosing.set(isChoosing);
     this.moveFocus();
   }
