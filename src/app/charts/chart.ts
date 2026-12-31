@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { ECharts, EChartsOption, init } from './echarts';
+import { ScaleTransition } from './scale-transition';
 
 /** Thin wrapper around ECharts. The host element determines the size of the chart. */
 @Component({
@@ -43,6 +44,8 @@ export class Chart {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly chart = signal<ECharts | undefined>(undefined);
 
+  private readonly transition = signal<ScaleTransition | undefined>(undefined);
+
   constructor() {
     const destroyRef = inject(DestroyRef);
     this.keepPageScrollable();
@@ -63,15 +66,17 @@ export class Chart {
 
       const resizeObserver = new ResizeObserver(() => chart.resize());
       resizeObserver.observe(this.element);
+      const transition = new ScaleTransition(chart);
       destroyRef.onDestroy(() => {
+        transition.stop();
         resizeObserver.disconnect();
         chart.dispose();
       });
       this.chart.set(chart);
+      this.transition.set(transition);
     });
 
-    // Everything except the series is merged, so that the zoom level survives an update.
-    effect(() => this.chart()?.setOption(this.option(), { replaceMerge: ['series'] }));
+    effect(() => this.transition()?.apply(this.option()));
   }
 
   /** Zooms in on a range of x-values. */

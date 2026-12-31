@@ -757,6 +757,41 @@ test('compares the amounts and the horizon', async ({ page }, { project }) => {
   }
 });
 
+test('changes the scale of a chart gradually', async ({ page }) => {
+  const card = await openInsight(page, 'The stock market has given a high return');
+  const canvas = card.locator('app-balance-chart canvas');
+  const plan = card.getByRole('button', { name: 'Before inflation' });
+  /** The number of different pictures after a click, until the chart stops changing. */
+  const countPictures = async () =>
+    plan.evaluate(
+      async (button, chart) => {
+        const pictures = new Set<string>();
+        (button as HTMLElement).click();
+        const end = performance.now() + 1000;
+        while (performance.now() < end) {
+          await new Promise(requestAnimationFrame);
+          pictures.add((chart as HTMLCanvasElement).toDataURL());
+        }
+        return pictures.size;
+      },
+      await canvas.elementHandle(),
+    );
+
+  // At most the old and the new one.
+  expect(await countPictures()).toBeLessThanOrEqual(2);
+  const selected = await canvas.screenshot();
+  await plan.click();
+  await expect(plan).toHaveAttribute('aria-pressed', 'false');
+  const all = await canvas.screenshot();
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  expect(await countPictures()).toBeGreaterThan(4);
+  // The result is the same.
+  expect((await canvas.screenshot()).equals(selected)).toBe(true);
+  expect(await countPictures()).toBeGreaterThan(4);
+  expect((await canvas.screenshot()).equals(all)).toBe(true);
+});
+
 test('compares both ways to invest $60,000', async ({ page }, { project }) => {
   const card = await openInsight(page, 'Investing all at once', 2);
   // By their final balance.

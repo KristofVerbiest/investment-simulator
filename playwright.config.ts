@@ -16,7 +16,12 @@ export default defineConfig({
   // A slow build server shouldn't block a deployment. The trace shows what went wrong.
   retries: process.env['CI'] ? 1 : 0,
   forbidOnly: !!process.env['CI'],
-  use: { baseURL: url, trace: 'on-first-retry' },
+  use: {
+    baseURL: url,
+    trace: 'on-first-retry',
+    // Without the gradual changes in the charts, that would be halfway in the screenshots.
+    contextOptions: { reducedMotion: 'reduce' },
+  },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1200, height: 900 } } },
     {
