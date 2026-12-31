@@ -130,6 +130,11 @@ tbody .result {
   }
 }
 
+tfoot .axis {
+  display: none;
+  color: var(--app-muted);
+}
+
 tbody .range {
   height: 44px;
 }
@@ -210,7 +215,8 @@ tbody .range {
 @media (width < 720px) {
   table,
   thead,
-  tbody {
+  tbody,
+  tfoot {
     display: block;
   }
 
@@ -232,14 +238,13 @@ tbody .range {
     text-align: right;
   }
 
-  // Below the axis and without a line, so that the label is directly above the results.
+  // Without a line, so that the label is directly above the results.
   thead tr {
     padding-bottom: 0;
     border-bottom: 0;
   }
 
   thead .result {
-    order: 2;
     grid-column: 1 / -1;
   }
 
@@ -288,7 +293,29 @@ tbody .range {
     padding-bottom: 0;
   }
 
+  // Only for screen readers: the axis is below the bars.
+  thead .range {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    clip-path: inset(50%);
+  }
+
   tfoot {
-    display: none;
+    tr {
+      padding: 0;
+    }
+
+    .name,
+    .result,
+    .goal-label {
+      display: none;
+    }
+
+    .axis {
+      display: block;
+    }
   }
 }

@@ -357,6 +357,11 @@ test('builds up the page around a goal', async ({ page, isMobile }, { project })
   await takeScreenshot('balance-other-plan');
   const table = page.locator('app-comparison-table');
   const bar = table.getByRole('img').first();
+  // Above the bars on a wide screen, and below them on a phone.
+  const axis = (await table.locator(isMobile ? 'tfoot .axis' : 'thead .axis').boundingBox())!;
+  const lastBar = (await table.getByRole('img').last().boundingBox())!;
+  expect(axis.y > lastBar.y).toBe(isMobile);
+  await expect(table.locator('tfoot .axis')).toBeVisible({ visible: isMobile });
   const details = table.locator('app-bar-details');
   await (isMobile ? bar.tap() : bar.hover());
   await expect(details).toContainText('Half of the results');

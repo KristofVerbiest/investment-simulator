@@ -82,7 +82,10 @@
       </tr>
     }
   </tbody>
-  <!-- Directly below the line of the goal, which continues through all rows on a wide screen. -->
+  <!--
+    On a wide screen, the goal: directly below its line, which continues through all rows.
+    On a phone, the axis: in the header, it would be too far from the bars.
+  -->
   <tfoot aria-hidden="true">
     <tr>
       <td class="name"></td>
@@ -90,6 +93,11 @@
       <td class="range">
         <div class="goal-label" [class]="goalMark().side">
           <span [style.left.%]="goalMark().position">{{ goalMark().label }}</span>
+        </div>
+        <div class="axis">
+          @for (tick of ticks(); track tick.value) {
+            <span [style.left.%]="tick.position">{{ tick.label }}</span>
+          }
         </div>
       </td>
     </tr>
