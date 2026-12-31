@@ -139,6 +139,12 @@ export class PlanForm {
     });
   }
 
+  /** Errors are only visible after the user has left a field, so that is done here for all fields. */
+  showFirstError(): void {
+    this.planForm().markAsTouched();
+    this.planForm().errorSummary().at(0)?.fieldTree().focusBoundControl();
+  }
+
   /** Continues with the keyboard at the option, because the button that had the focus disappears. */
   protected adjustForInflation(): void {
     this.inflationBox().focus();

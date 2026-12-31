@@ -11,30 +11,34 @@
   <app-data-status />
 }
 
+<!-- Only what is specific to the insights: the footer has the general disclaimer. -->
 <p class="basis prose">
-  Based on the S&amp;P 500 since 1871, with reinvested dividends.
   @if (insight.afterInflation) {
-    The results are <a routerLink="/how-it-works" fragment="inflation">adjusted for inflation</a>.
+    With reinvested dividends, and
+    <a routerLink="/glossary" fragment="inflation">adjusted for inflation</a>.
   } @else {
-    The results are not
-    <a routerLink="/how-it-works" fragment="inflation">adjusted for inflation</a>, unless the text
-    says so. To get the same numbers in the <a routerLink="/">simulator</a>, switch off "Adjust for
-    inflation".
+    With reinvested dividends, but not
+    <a routerLink="/glossary" fragment="inflation">adjusted for inflation</a> unless the text says
+    so.
   }
-  These numbers only describe the past, and are no guarantee for the future.
 </p>
 
 <nav aria-label="Other insights">
   @if (previous; as insight) {
     <a class="previous" [routerLink]="['/insights', insight.path]">
-      <span class="direction">← Previous</span>
+      <span class="direction">← Previous insight</span>
       {{ insight.title }}
     </a>
   }
   @if (next; as insight) {
     <a class="next" [routerLink]="['/insights', insight.path]">
-      <span class="direction">Next →</span>
+      <span class="direction">Next insight →</span>
       {{ insight.title }}
+    </a>
+  } @else {
+    <a class="next" routerLink="/insights">
+      <span class="direction">This was the last insight</span>
+      Back to all insights
     </a>
   }
 </nav>

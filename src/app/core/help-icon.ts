@@ -13,7 +13,6 @@ import { MatTooltip } from '@angular/material/tooltip';
       type="button"
       [attr.aria-label]="'Help: ' + label()"
       [matTooltip]="text()"
-      [matTooltipPosition]="position()"
       matTooltipClass="help-tooltip"
       matTooltipTouchGestures="off"
       (click)="tooltip.show()"
@@ -51,6 +50,4 @@ export class HelpIcon {
   /** The name of the setting, for screen readers. */
   readonly label = input.required<string>();
   readonly text = input.required<string>();
-  /** Above, if the explanation would cover what it explains. */
-  readonly position = input<'above' | 'below'>('below');
 }

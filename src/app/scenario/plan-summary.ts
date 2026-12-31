@@ -12,14 +12,17 @@ import { SPREAD } from './spread';
   selector: 'app-plan-summary',
   imports: [HelpIcon],
   template: `
-    <!-- The roles are repeated, because browsers drop them when the layout changes on a phone. -->
-    <table role="table" [class.with-withdrawals]="showRanOut()">
+    <!--
+      On a phone, every plan has its own labels instead of the column headers.
+      The roles are repeated, because browsers drop them when the layout changes on a phone.
+    -->
+    <table role="table">
       <thead role="rowgroup">
         <tr role="row">
           <th role="columnheader" scope="col" rowspan="2" class="name">Plan</th>
           <th role="columnheader" scope="colgroup" [attr.colspan]="spread.length" class="group">
             What you end up with
-            <app-help-icon label="What you end up with" [text]="spreadHelp()" />
+            <app-help-icon label="What you end up with" [text]="spreadHelp" />
           </th>
           @if (showLoss()) {
             <th role="columnheader" scope="col" rowspan="2" class="risk">
@@ -47,19 +50,38 @@ import { SPREAD } from './spread';
               <div>
                 <span class="dot" [style.background-color]="row.color"></span>
                 <div>
-                  {{ row.name }}
+                  <span class="plan-name">{{ row.name }}</span>
                   <div class="details">{{ row.details }}</div>
                 </div>
               </div>
+              <span class="label group-label">
+                What you end up with
+                <app-help-icon label="What you end up with" [text]="spreadHelp" />
+              </span>
             </th>
             @for (item of row.balances; track item.percentile) {
-              <td role="cell" [class.typical]="item.percentile === 50">{{ item.balance }}</td>
+              <td role="cell" [class.typical]="item.percentile === 50">
+                <span class="label">{{ item.label }}</span>
+                <span class="value">{{ item.balance }}</span>
+              </td>
             }
             @if (showLoss()) {
-              <td role="cell">{{ row.chanceOfLoss }}</td>
+              <td role="cell" class="risk" [class.not-applicable]="row.hasWithdrawals">
+                <span class="label">
+                  Chance of a loss
+                  <app-help-icon label="Chance of a loss" [text]="lossHelp" />
+                </span>
+                <span class="value">{{ row.chanceOfLoss }}</span>
+              </td>
             }
             @if (showRanOut()) {
-              <td role="cell">{{ row.chanceOfRunningOut }}</td>
+              <td role="cell" class="risk" [class.not-applicable]="!row.hasWithdrawals">
+                <span class="label">
+                  Chance of running out of money
+                  <app-help-icon label="Chance of running out of money" [text]="ranOutHelp" />
+                </span>
+                <span class="value">{{ row.chanceOfRunningOut }}</span>
+              </td>
             }
           </tr>
         }
@@ -74,14 +96,12 @@ export class PlanSummary {
   private readonly theme = inject(Theme);
 
   protected readonly spread = SPREAD;
-  protected readonly spreadHelp = computed(() =>
-    [
-      'Bad times: percentile 10 – only 10% did worse',
-      'Typical: median – 50% did better, 50% did worse',
-      'Good times: percentile 90 – only 10% did better',
-      ...(this.showRanOut() ? ["The money that you took out isn't included."] : []),
-    ].join('\n'),
-  );
+  /** In two columns: a tooltip can only contain text, but it does line up the tabs. */
+  protected readonly spreadHelp = [
+    'Bad times\tOnly 10% did worse (percentile 10)',
+    'Typical\tHalf did better, half worse (median)',
+    'Good times\tOnly 10% did better (percentile 90)',
+  ].join('\n');
   protected readonly lossHelp = 'How often you got back less than you invested.';
   protected readonly ranOutHelp =
     "How often there wasn't enough money to take out the monthly amount until the end.";
@@ -112,11 +132,13 @@ export class PlanSummary {
           isOutdated: scenario.isOutdated(),
           name: describeAmount(settings),
           details: describeDetails(settings),
+          hasWithdrawals: hasWithdrawals(settings),
           balances: SPREAD.map((item) => {
             // $0 would look like a normal result.
             const months = monthsUntilEmpty(outcome.runs, item.percentile);
             return {
               percentile: item.percentile,
+              label: item.label,
               balance:
                 months === undefined
                   ? formatMoney(percentile(balances, item.percentile))

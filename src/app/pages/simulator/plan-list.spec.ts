@@ -34,8 +34,28 @@ describe('PlanList', () => {
     expect(horizons()).toEqual(['20']);
   });
 
+  it('only asks for the results when all plans are valid', async () => {
+    let requests = 0;
+    fixture.componentInstance.resultsRequested.subscribe(() => requests++);
+    const button = element().querySelector<HTMLButtonElement>('.show-results')!;
+    const horizon = element().querySelectorAll<HTMLInputElement>('input[type=number]')[1];
+    const enter = async (value: string) => {
+      horizon.value = value;
+      horizon.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      button.click();
+      await fixture.whenStable();
+    };
+
+    await enter('50');
+    expect(requests).toBe(0);
+    expect(element().textContent).toContain('At most 40 years.');
+    await enter('30');
+    expect(requests).toBe(1);
+  });
+
   it('adds a copy of the last simulation, until all colors are used', async () => {
-    const button = element().querySelector<HTMLButtonElement>('.add button')!;
+    const button = element().querySelector<HTMLButtonElement>('button.add')!;
     button.click();
     await fixture.whenStable();
     expect(horizons()).toEqual(['10', '20', '20']);

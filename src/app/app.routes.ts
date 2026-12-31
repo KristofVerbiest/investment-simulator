@@ -13,6 +13,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/guide/guide-page').then((m) => m.GuidePage),
   },
   {
+    path: 'glossary',
+    title: 'Glossary – Investment Simulator',
+    loadComponent: () => import('./pages/glossary/glossary-page').then((m) => m.GlossaryPage),
+  },
+  {
     path: 'insights',
     loadChildren: () => import('./pages/insights/insights.routes').then((m) => m.insightRoutes),
   },

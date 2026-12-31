@@ -1,49 +1,58 @@
 <div class="header">
-  <h2 id="goal-question">What do you want to achieve?</h2>
+  <h3 id="goal-question">What do you want to achieve?</h3>
   <button matButton type="button" (click)="cancelled.emit()">Cancel</button>
 </div>
 
-<div class="choices">
-  @for (choice of choices(); track choice.kind) {
-    <div class="choice" role="group" [attr.aria-label]="choice.title">
-      <div>
-        <h3>{{ choice.title }}</h3>
-        <p>
-          {{ choice.explanation }}
-          @if (choice.help; as help) {
-            <app-help-icon [label]="choice.title" [text]="help" />
-          }
-        </p>
-      </div>
-      @for (suggestion of choice.suggestions; track suggestion.value) {
-        <button type="button" class="row" (click)="pick(choice.kind, suggestion.value)">
-          <strong>{{ suggestion.label }}</strong>
-          <span>{{ suggestion.meaning }}</span>
-        </button>
-      }
-      <form class="row" (submit)="$event.preventDefault(); pickOwn(choice.kind, own.value)">
-        <label>
-          Other
-          <span class="entry">
-            {{ choice.format.prefix }}
-            <input
-              #own
-              type="text"
-              class="goal-field"
-              inputmode="decimal"
-              autocomplete="off"
-              [attr.aria-label]="choice.ownLabel"
-              [attr.aria-invalid]="invalidKind() === choice.kind"
-              (input)="invalidKind.set(undefined)"
-            />
-            {{ choice.format.suffix }}
-          </span>
-        </label>
-        <button matButton type="submit" [attr.aria-label]="choice.submitLabel">Set</button>
-      </form>
-      <span class="error" aria-live="polite">
-        {{ invalidKind() === choice.kind ? choice.format.error : '' }}
-      </span>
-    </div>
+<!-- One question at a time: first the kind of goal, then its value. -->
+<div class="kinds" role="group" aria-label="Kind of goal">
+  @for (option of choices(); track option.kind) {
+    <button
+      type="button"
+      [attr.aria-pressed]="option.kind === kind()"
+      (click)="kind.set(option.kind); own.value = ''"
+    >
+      {{ option.title }}
+    </button>
   }
+</div>
+
+@let current = choice();
+<div class="choice" role="group" [attr.aria-label]="current.title">
+  <p>
+    {{ current.explanation }}
+    @if (current.help; as help) {
+      <app-help-icon [label]="current.title" [text]="help" />
+    }
+  </p>
+  <div class="suggestions">
+    @for (suggestion of current.suggestions; track suggestion.value) {
+      <button type="button" (click)="pick(suggestion.value)">
+        <strong>{{ suggestion.label }}</strong>
+        <span>{{ suggestion.meaning }}</span>
+      </button>
+    }
+  </div>
+  <form (submit)="$event.preventDefault(); pickOwn(own.value)">
+    <label>
+      Other
+      <span class="entry">
+        {{ current.format.prefix }}
+        <input
+          #own
+          type="text"
+          class="goal-field"
+          inputmode="decimal"
+          autocomplete="off"
+          [attr.aria-label]="current.ownLabel"
+          [attr.aria-invalid]="isInvalid()"
+          (input)="isInvalid.set(false)"
+        />
+        {{ current.format.suffix }}
+      </span>
+    </label>
+    <button matButton="tonal" type="submit" [attr.aria-label]="current.submitLabel">Set</button>
+  </form>
+  <span class="error" aria-live="polite">
+    {{ isInvalid() ? current.format.error : '' }}
+  </span>
 </div>

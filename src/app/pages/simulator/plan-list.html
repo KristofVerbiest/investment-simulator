@@ -21,12 +21,25 @@
   <app-plan-form [scenario]="scenario" [number]="$index + 1" (removed)="store.remove(scenario)" />
 }
 
-<div class="add">
+<div class="actions">
   @if (store.freeSlots() === 0) {
     <span>Remove a plan to add another one.</span>
   }
-  <button matButton="tonal" [disabled]="store.freeSlots() === 0" (click)="store.add()">
+  <button
+    matButton="outlined"
+    class="add"
+    [disabled]="store.freeSlots() === 0"
+    (click)="store.add()"
+  >
     <mat-icon svgIcon="add" />
     Add another plan
+  </button>
+  <button
+    matButton="filled"
+    class="show-results"
+    [class.shown]="store.showResults()"
+    (click)="requestResults()"
+  >
+    Show the results
   </button>
 </div>

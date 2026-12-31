@@ -4,27 +4,48 @@
       <img src="favicon.svg" alt="" width="28" height="28" />
       <span>Investment Simulator</span>
     </a>
-    <nav>
-      <a
-        routerLink="/"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page"
-        [routerLinkActiveOptions]="{ exact: true }"
-        >Simulator</a
-      >
-      <a routerLink="/insights" routerLinkActive="active" ariaCurrentWhenActive="page">Insights</a>
-      <a routerLink="/how-it-works" routerLinkActive="active" ariaCurrentWhenActive="page"
-        >How it works</a
-      >
-    </nav>
+    <!-- On a phone, the pages and the colors are in a menu. -->
     <button
+      #menuButton
       matIconButton
-      [attr.aria-label]="theme.isDark() ? 'Use light colors' : 'Use dark colors'"
-      [title]="theme.isDark() ? 'Use light colors' : 'Use dark colors'"
-      (click)="theme.toggle()"
+      class="menu-button"
+      aria-label="Menu"
+      aria-controls="menu"
+      [attr.aria-expanded]="isMenuOpen()"
+      (click)="isMenuOpen.set(!isMenuOpen())"
     >
-      <mat-icon [svgIcon]="theme.isDark() ? 'light-mode' : 'dark-mode'" />
+      <mat-icon [svgIcon]="isMenuOpen() ? 'close' : 'menu'" />
     </button>
+    <div id="menu" class="menu" [class.open]="isMenuOpen()">
+      <nav>
+        <a
+          routerLink="/"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: true }"
+          >Simulator</a
+        >
+        <a routerLink="/insights" routerLinkActive="active" ariaCurrentWhenActive="page"
+          >Insights</a
+        >
+        <a routerLink="/glossary" routerLinkActive="active" ariaCurrentWhenActive="page"
+          >Glossary</a
+        >
+        <a routerLink="/how-it-works" routerLinkActive="active" ariaCurrentWhenActive="page"
+          >How it works</a
+        >
+      </nav>
+      <button
+        type="button"
+        class="theme"
+        [attr.aria-label]="themeLabel()"
+        [title]="themeLabel()"
+        (click)="theme.toggle()"
+      >
+        <mat-icon [svgIcon]="theme.isDark() ? 'light-mode' : 'dark-mode'" />
+        <span class="theme-label">{{ themeLabel() }}</span>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -34,12 +55,10 @@
 
 <footer class="content">
   <p>
-    This website is for educational purposes only and is not investment advice. Past performance is
-    no guarantee of future results. The website is not actively maintained, so the data may be out
-    of date and there may be mistakes.
+    For educational purposes only, not investment advice. Past performance is no guarantee of future
+    results. This website is not actively maintained: there may be mistakes or outdated data.
     @if (dataPeriod(); as period) {
-      Based on the S&amp;P 500 index, its dividends and the US consumer price index,
-      {{ period }}.
+      Based on the S&amp;P 500, its dividends and US consumer prices, {{ period }}.
     }
   </p>
 </footer>

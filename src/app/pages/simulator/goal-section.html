@@ -1,19 +1,23 @@
+<div class="header">
+  <h2 #title id="goal-title" class="card-title" tabindex="-1">Your goal</h2>
+  @if (!isChoosing() && store.goal(); as goal) {
+    <div>
+      <button matButton type="button" (click)="setChoosing(true, goal.kind)">Change goal</button>
+      <button matButton type="button" (click)="removeGoal()">Remove goal</button>
+    </div>
+  }
+</div>
+
 @if (isChoosing()) {
   <app-goal-picker
     #next
     [scenarios]="store.scenarios()"
+    [initialKind]="initialKind()"
     (picked)="choose($event)"
     (cancelled)="setChoosing(false)"
   />
 } @else if (store.goal(); as goal) {
-  <div class="header">
-    <h2 #next tabindex="-1">My goal:</h2>
-    <app-goal-input [goal]="goal" />
-    <div>
-      <button matButton type="button" (click)="setChoosing(true)">Change goal</button>
-      <button matButton type="button" (click)="removeGoal()">Remove goal</button>
-    </div>
-  </div>
+  <app-goal-input [goal]="goal" />
 
   @if (hasMixedInflation()) {
     <p class="notice">
@@ -91,19 +95,14 @@
       <h3>What if you changed your plan?</h3>
       <p>Try another amount or another horizon, and see the impact on your goal.</p>
     </div>
-    <div class="buttons">
-      @if (store.freeSlots() > 0) {
-        <button matButton="filled" type="button" (click)="addPlan.emit()">Add another plan</button>
-      }
-      <button matButton="outlined" type="button" (click)="changePlans.emit()">
-        {{ store.scenarios().length === 1 ? 'Change my plan' : 'Change my plans' }}
-      </button>
-    </div>
+    <button matButton="filled" type="button" (click)="changePlans.emit()">
+      {{ store.scenarios().length === 1 ? 'Change my plan' : 'Change my plans' }}
+    </button>
   </div>
 } @else {
   <div>
-    <h2>Do you have a goal?</h2>
-    <p>See how often, and when, your plans would have reached it.</p>
+    <h3 class="question">Do you have a goal?</h3>
+    <p>See if your plans would have reached it.</p>
   </div>
   <button #next matButton="filled" type="button" class="start" (click)="setChoosing(true)">
     Set a goal

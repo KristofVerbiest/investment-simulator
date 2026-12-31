@@ -77,7 +77,7 @@ mat-form-field {
   form {
     grid-template:
       'dot start monthly .' auto
-      '. horizon actions actions' auto
+      '. horizon . .' auto
       '. dividends dividends dividends' auto
       '. inflation inflation inflation' auto
       '. notice notice notice' auto / 14px $field $field minmax(0, 1fr);
@@ -120,9 +120,13 @@ mat-form-field {
     grid-area: horizon;
   }
 
+  // At the end of the plan: next to the last option, which leaves enough room. The text lines up with
+  // the edge of the card.
   .actions {
-    grid-area: actions;
-    margin-top: 27px;
+    grid-area: inflation;
+    align-self: center;
+    justify-self: end;
+    margin: -4px -12px -4px 0;
   }
 
   // Lines up the boxes with the fields: the touch target is larger than the box.
@@ -153,5 +157,11 @@ mat-form-field {
       'dot start monthly horizon actions' auto
       '. dividends dividends inflation inflation' auto
       '. notice notice notice notice' auto / 14px $field $field $field minmax(80px, 1fr);
+  }
+
+  .actions {
+    grid-area: actions;
+    align-self: start;
+    margin: 27px -12px 0 0;
   }
 }

@@ -71,15 +71,15 @@ describe('HistogramChart', () => {
     // The edges are $100, $200, …
     expect(tooltipAt(14)).toEqual([
       'A final balance of at least $1,500',
-      '🙂Chance to reach it75.0%',
-      '🙁Chance to miss it25.0%',
+      'Chance to reach it75.0%',
+      'Chance to miss it25.0%',
     ]);
     await show('annualizedReturn', 0.05);
     // The edges are -2%, -1%, …
     expect(tooltipAt(5)).toEqual([
       'A return of at least 3% a year',
-      '🙂Chance to reach it75.0%',
-      '🙁Chance to miss it25.0%',
+      'Chance to reach it75.0%',
+      'Chance to miss it25.0%',
     ]);
   });
 

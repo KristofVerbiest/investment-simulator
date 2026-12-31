@@ -8,20 +8,30 @@ section {
   scroll-margin-top: 76px;
 }
 
-@media (width < 720px) {
-  section {
-    scroll-margin-top: 112px;
-  }
-}
-
 .start {
   justify-self: start;
+}
+
+#plans-title {
+  margin-bottom: 16px;
 }
 
 .results {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 20px;
+}
+
+// The first line of the table is nearly empty on a wide screen, which already looks like a distance.
+@media (width >= 720px) {
+  #results-title {
+    margin-bottom: -12px;
+  }
+}
+
+// Clearly separate from the numbers above it.
+app-balance-chart {
+  margin-top: 20px;
 }
 
 :host {

@@ -11,7 +11,7 @@ import { provideIcons } from './core/icons';
 
 /**
  * Room for the header when a link leads to a part of a page. The header stays at the top of the
- * window, and is higher on a phone.
+ * window.
  */
 const anchorOffset = (): [number, number] => [
   0,

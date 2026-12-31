@@ -29,12 +29,14 @@ browser script, and wait for elements instead of a fixed time.
 
 ## Good to know
 
-- The simulator starts empty: click on "Start a simulation" to see the form and the results.
+- The simulator starts empty: click on "Create a plan" to see the form, and then on
+  "Show the results".
 - The form has two layouts, with the breakpoint at 900px. On a wide screen, the labels are above the
   columns (`plan-list.html`) and the ones in the rows are only for screen readers. Below 900px, every
   row shows its own labels (`plan-form.html`). Check both. The tables change at 720px.
 - The surface and ink colors are both in `src/styles.scss` and `src/app/core/palette.ts`. Keep them in
   sync, and check light and dark mode.
 - Icons have to be registered in `src/app/core/icons.ts`; there is no icon font.
-- `/how-it-works` explains the method, the data and the terms. Update it when one of those changes.
+- `/how-it-works` explains the method and the data, and `/glossary` the terms. Update them when one of
+  those changes.
   How to use a setting or a chart is explained in the simulator itself, with a help icon or a hint.

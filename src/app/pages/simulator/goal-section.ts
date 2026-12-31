@@ -45,17 +45,20 @@ import { GoalPicker } from './goal-picker';
   styleUrl: './goal-section.scss',
 })
 export class GoalSection {
-  /** The user wants to compare the plans with a new one. */
-  readonly addPlan = output<void>();
   /** The user wants to go back to the plans. */
   readonly changePlans = output<void>();
 
   protected readonly store = inject(ScenarioStore);
   private readonly injector = inject(Injector);
-  /** Where to continue with the keyboard when the content of this section is replaced. */
+  private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
+  /**
+   * Where to continue with the keyboard when the content of this section is replaced. If there is
+   * nothing to choose, that's the title.
+   */
   private readonly next = viewChild<unknown, ElementRef<HTMLElement>>('next', { read: ElementRef });
 
   protected readonly isChoosing = signal(false);
+  protected readonly initialKind = signal<ResultKind>('balance');
 
   protected readonly haveDifferentTiming = computed(() =>
     haveDifferentTiming(this.store.scenarios()),
@@ -82,7 +85,8 @@ export class GoalSection {
     return scenarios.find((scenario) => scenario === this.inspected()) ?? scenarios.at(0);
   });
 
-  protected setChoosing(isChoosing: boolean): void {
+  protected setChoosing(isChoosing: boolean, initialKind: ResultKind = 'balance'): void {
+    this.initialKind.set(initialKind);
     this.isChoosing.set(isChoosing);
     this.moveFocus();
   }
@@ -99,8 +103,9 @@ export class GoalSection {
 
   /** The button that had the focus disappears. */
   private moveFocus(): void {
-    afterNextRender(() => this.next()?.nativeElement.focus({ preventScroll: true }), {
-      injector: this.injector,
-    });
+    afterNextRender(
+      () => (this.next() ?? this.title()).nativeElement.focus({ preventScroll: true }),
+      { injector: this.injector },
+    );
   }
 }

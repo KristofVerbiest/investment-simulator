@@ -72,21 +72,95 @@ footer.content {
   font-size: 0.8125rem;
 }
 
+.menu-button {
+  display: none;
+}
+
+.menu {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
+.theme {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--app-muted);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--app-highlight);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+  }
+}
+
+.theme-label {
+  display: none;
+}
+
 @media (width < 720px) {
   .content {
     padding-right: 16px;
     padding-left: 16px;
   }
 
+  // Low, because it always stays visible.
   header .content {
-    flex-wrap: wrap;
-    padding-top: 8px;
-    padding-bottom: 8px;
+    min-height: 52px;
+  }
+
+  // Lines up the icon with the edge of the text.
+  .menu-button {
+    display: block;
+    margin-right: -8px;
+  }
+
+  // Below the header, on top of the page.
+  .menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    display: none;
+    padding: 8px;
+    border-block: 1px solid var(--app-border);
+    background: var(--app-surface);
+    box-shadow: 0 8px 16px rgb(0 0 0 / 15%);
+
+    &.open {
+      display: block;
+    }
   }
 
   nav {
-    order: 1;
+    flex-direction: column;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  nav a {
+    padding-block: 10px;
+  }
+
+  .theme {
+    box-sizing: border-box;
     width: 100%;
+    padding: 10px 12px;
+  }
+
+  .theme-label {
+    display: inline;
   }
 
   main.content {

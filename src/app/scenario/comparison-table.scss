@@ -80,22 +80,15 @@ tbody .result {
   border-radius: 50%;
 }
 
-// The padding leaves room for the first and the last label of the axis, and for the help.
+// The padding leaves room for the first and the last label of the axis.
 .range {
   --axis-start: 24px;
-  --axis-end: 44px;
+  --axis-end: 24px;
 
   position: relative;
   width: 52%;
   padding: 0 var(--axis-end) 0 var(--axis-start);
   text-align: left;
-}
-
-// Next to the last label of the axis.
-.range app-help-icon {
-  position: absolute;
-  right: 0;
-  bottom: -3px;
 }
 
 .goal-label {
@@ -121,6 +114,10 @@ tbody .result {
   }
 }
 
+.below-bar {
+  display: none;
+}
+
 .axis {
   position: relative;
   height: 1.5em;
@@ -141,6 +138,11 @@ tbody .range {
 .plot {
   position: absolute;
   inset: 0 var(--axis-end) 0 var(--axis-start);
+  cursor: help;
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+  }
 
   > span {
     position: absolute;
@@ -183,10 +185,6 @@ tbody .range {
     outline: 1px solid var(--app-surface);
     background: var(--app-ink);
   }
-
-  &:hover .tooltip {
-    visibility: visible;
-  }
 }
 
 // Looks like the tooltips of the charts.
@@ -194,11 +192,6 @@ tbody .range {
   position: absolute;
   z-index: 1;
   top: 100%;
-  visibility: hidden;
-  box-sizing: border-box;
-  // Also when it's hidden, it could make the page wider than a phone.
-  width: max-content;
-  max-width: 100%;
   padding: 8px 12px;
   border: 1px solid var(--app-input-border);
   border-radius: 4px;
@@ -206,23 +199,10 @@ tbody .range {
   box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
   font-size: 0.8125rem;
   font-weight: 400;
-  white-space: nowrap;
-  pointer-events: none;
 
-  .title {
-    margin-bottom: 4px;
-    color: var(--app-muted);
-    white-space: normal;
-  }
-
-  .chance {
-    display: flex;
-    gap: 24px;
-    justify-content: space-between;
-  }
-
-  strong {
-    font-weight: 600;
+  // Doesn't get in the way of a mouse. A tap on it closes it, instead of using what is below it.
+  @media (hover: hover) {
+    pointer-events: none;
   }
 }
 
@@ -230,8 +210,7 @@ tbody .range {
 @media (width < 720px) {
   table,
   thead,
-  tbody,
-  tfoot {
+  tbody {
     display: block;
   }
 
@@ -267,6 +246,7 @@ tbody .range {
 
   .range {
     --axis-start: 16px;
+    --axis-end: 16px;
 
     order: 1;
     grid-column: 1 / -1;
@@ -274,26 +254,30 @@ tbody .range {
     margin-top: 8px;
   }
 
+  // The bar, with the goal below it.
   tbody .range {
-    height: 32px;
+    --label-height: 20px;
+
+    height: calc(32px + var(--label-height));
+  }
+
+  .plot {
+    bottom: var(--label-height);
+  }
+
+  .below-bar {
+    position: absolute;
+    right: var(--axis-end);
+    bottom: 0;
+    left: var(--axis-start);
+    display: block;
   }
 
   tbody tr:last-child {
     padding-bottom: 0;
   }
 
-  tfoot tr {
-    display: block;
-    padding: 0;
-  }
-
-  tfoot .name,
-  tfoot .result {
+  tfoot {
     display: none;
-  }
-
-  tfoot .range {
-    display: block;
-    margin-top: 0;
   }
 }

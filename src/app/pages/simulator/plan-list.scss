@@ -21,13 +21,21 @@
   white-space: nowrap;
 }
 
-.add {
+.actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   align-items: center;
   justify-content: flex-end;
+  margin-top: 8px;
   color: var(--app-muted);
+}
+
+// The results are directly below the plans, so there is nowhere to go to.
+@media (width >= 900px) {
+  .show-results.shown {
+    display: none;
+  }
 }
 
 @media (width < 900px) {
@@ -38,5 +46,18 @@
   app-plan-form {
     padding-bottom: 12px;
     border-bottom: 1px solid var(--app-border);
+  }
+}
+
+// On a phone: as wide as the screen, next to each other if they fit.
+@media (width < 560px) {
+  .actions {
+    span {
+      flex-basis: 100%;
+    }
+
+    button {
+      flex: 1 0 auto;
+    }
   }
 }

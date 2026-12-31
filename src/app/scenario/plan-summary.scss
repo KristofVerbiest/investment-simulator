@@ -50,7 +50,7 @@ thead th {
 }
 
 // Doesn't make the line higher.
-thead app-help-icon {
+app-help-icon {
   margin: -4px;
   vertical-align: middle;
 }
@@ -63,6 +63,11 @@ tbody .name {
   color: var(--app-muted);
   font-size: 0.875rem;
   font-weight: 400;
+}
+
+// Whatever is above the table determines the distance.
+thead tr:first-child th {
+  padding-top: 0;
 }
 
 // The line below it connects the three columns.
@@ -82,29 +87,36 @@ tbody .name {
   font-weight: 600;
 }
 
-// On a phone: the numbers below the name.
+// Replaces the column headers on a phone.
+.label {
+  display: none;
+}
+
+// On a phone: every plan is a block, with the labels next to its own numbers.
 @media (width < 720px) {
   table,
   tbody {
     display: block;
   }
 
-  thead,
+  thead {
+    display: none;
+  }
+
   tbody tr {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px 8px;
-    padding: 10px 0;
-    font-size: 0.875rem;
+    // Below the name, which comes after the dot.
+    padding: 16px 0 16px 26px;
   }
 
-  thead {
-    border-bottom: 1px solid var(--app-border);
+  tbody tr:first-child {
+    padding-top: 0;
   }
 
-  // The cells of both rows are in the same grid.
-  thead tr {
-    display: contents;
+  tbody tr:last-child {
+    padding-bottom: 0;
   }
 
   th,
@@ -113,38 +125,36 @@ tbody .name {
     text-align: left;
   }
 
-  thead th {
-    align-self: end;
-    font-size: 0.8125rem;
-  }
-
-  thead .name {
-    display: none;
-  }
-
-  .group {
-    grid-column: span 3;
-  }
-
-  thead .risk {
-    grid-row: span 2;
-  }
-
-  // The chance of running out of money doesn't fit next to the other numbers.
-  .with-withdrawals {
-    thead,
-    tbody tr {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    thead .risk {
-      grid-row: auto;
-      order: 1;
-    }
-  }
-
-  tbody .name {
+  .name {
     grid-column: 1 / -1;
-    font-size: 1rem;
+    margin-left: -26px;
+  }
+
+  .label {
+    display: block;
+    color: var(--app-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .group-label {
+    margin: 12px 0 0 26px;
+  }
+
+  .risk {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: 12px;
+    align-items: baseline;
+    margin-top: 8px;
+
+    // Every plan only shows the risk that fits it.
+    &.not-applicable {
+      display: none;
+    }
+
+    .value {
+      font-weight: 600;
+    }
   }
 }

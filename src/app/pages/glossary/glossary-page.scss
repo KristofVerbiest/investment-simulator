@@ -1,0 +1,20 @@
+:host {
+  display: block;
+}
+
+dl {
+  margin: 0 0 12px;
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 2px 0 14px;
+}
+
+// Only focused by the links to them, to continue from there with the keyboard.
+[tabindex='-1'] {
+  outline: none;
+}

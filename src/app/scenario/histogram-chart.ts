@@ -22,6 +22,9 @@ import {
 } from './scenario';
 
 const BAR_GAP = 2;
+/** The bars on both sides of the threshold; the tooltip shows the same colors. */
+const REACHED_OPACITY = 1;
+const MISSED_OPACITY = 0.4;
 
 /** What is counted, and how it's shown. */
 interface Kind {
@@ -176,8 +179,18 @@ export class HistogramChart {
           const threshold = this.edges()[dataIndex] / scale;
           const { above, below } = this.sharesFor(threshold);
           return tooltipContent(describeThreshold(formatThreshold(threshold)), [
-            { icon: '🙂', label: 'Chance to reach it', value: formatPercent(above) },
-            { icon: '🙁', label: 'Chance to miss it', value: formatPercent(below) },
+            {
+              color,
+              barOpacity: REACHED_OPACITY,
+              label: 'Chance to reach it',
+              value: formatPercent(above),
+            },
+            {
+              color,
+              barOpacity: MISSED_OPACITY,
+              label: 'Chance to miss it',
+              value: formatPercent(below),
+            },
           ]);
         },
       },
@@ -215,7 +228,10 @@ export class HistogramChart {
               type: 'rect',
               emphasisDisabled: true,
               shape: { x: left + BAR_GAP / 2, y: top, width, height, r: [radius, radius, 0, 0] },
-              style: { fill: color, opacity: (bin.from + bin.to) / 2 < threshold ? 0.4 : 1 },
+              style: {
+                fill: color,
+                opacity: (bin.from + bin.to) / 2 < threshold ? MISSED_OPACITY : REACHED_OPACITY,
+              },
             };
           },
           markLine: {

@@ -66,6 +66,11 @@ describe('GoalSection', () => {
     });
     store = TestBed.inject(ScenarioStore);
     store.add();
+    store.scenarios()[0].settings.update((settings) => ({
+      ...settings,
+      startSavings: 1000,
+      monthlySavings: 0,
+    }));
     fixture = TestBed.createComponent(GoalSection);
     await fixture.whenStable();
   });
@@ -73,13 +78,34 @@ describe('GoalSection', () => {
   it('shows no results until the user has chosen a goal', async () => {
     expect(text()).toContain('Do you have a goal?');
     await click('Set a goal');
+    expect(text()).not.toContain('Doubles your money');
+    await click('A return per year');
     expect(text()).toContain('Doubles your money in 14 years');
     expect(store.goal()).toBeUndefined();
     expect(element().querySelector('app-comparison-table')).toBeNull();
 
+    await click('An amount of money');
     await click('$1,000');
     expect(store.goal()?.kind).toBe('balance');
     expect(element().querySelector('app-comparison-table')).not.toBeNull();
+  });
+
+  it('compares the suggested amounts to the investment', async () => {
+    const suggestions = () =>
+      [...element().querySelectorAll('.suggestions button')].map((button) =>
+        [...button.children].map(({ textContent }) => textContent).join(': '),
+      );
+    await click('Set a goal');
+    expect(suggestions()).toEqual([
+      '$1,000: What you invest',
+      '$1,500: 1.5 times what you invest',
+      '$2,000: 2 times what you invest',
+    ]);
+
+    store.add();
+    store.scenarios()[1].settings.update((settings) => ({ ...settings, startSavings: 2000 }));
+    await fixture.whenStable();
+    expect(suggestions()[0]).toBe('$1,000: 0.5 to 1 times what you invest');
   });
 
   it('only shows the histogram when the user asks for it', async () => {
@@ -95,6 +121,7 @@ describe('GoalSection', () => {
     expect(histogram()).toBe('balance');
 
     await click('Change goal');
+    await click('A return per year');
     await click('5%');
     expect(histogram()).toBe('annualizedReturn');
   });
@@ -114,35 +141,34 @@ describe('GoalSection', () => {
     expect(element().querySelector('app-histogram-chart')).toBeNull();
 
     await click('Change goal');
+    await click('A return per year');
     await click('5%');
     expect(chart()).toBe('annualizedReturn 0.05');
   });
 
   it('leads back to the plans', async () => {
-    const events: string[] = [];
-    fixture.componentInstance.addPlan.subscribe(() => events.push('add'));
-    fixture.componentInstance.changePlans.subscribe(() => events.push('change'));
+    let count = 0;
+    fixture.componentInstance.changePlans.subscribe(() => count++);
     expect(text()).not.toContain('What if you changed your plan?');
     await click('Set a goal');
-    await click('5%');
-    await click('Add another plan');
+    await click('$1,000');
     await click('Change my plan');
-    expect(events).toEqual(['add', 'change']);
+    expect(count).toBe(1);
 
-    while (store.freeSlots() > 0) store.add();
+    store.add();
     await fixture.whenStable();
-    expect(text()).not.toContain('Add another plan');
     await click('Change my plans');
-    expect(events).toEqual(['add', 'change', 'change']);
+    expect(count).toBe(2);
   });
 
   it('accepts an own value, if it is valid', async () => {
     await click('Set a goal');
+    await click('A return per year');
     await click('Set this return');
     expect(text()).toContain('Enter a percentage.');
     expect(store.goal()).toBeUndefined();
 
-    element().querySelectorAll('input')[1].value = '4.5';
+    element().querySelector('input')!.value = '4.5';
     await click('Set this return');
     expect(store.goal()?.kind).toBe('annualizedReturn');
     expect(store.goal()?.value()).toBeCloseTo(0.045, 10);
@@ -150,9 +176,12 @@ describe('GoalSection', () => {
 
   it('keeps the goal when the user cancels a change', async () => {
     await click('Set a goal');
+    await click('A return per year');
     await click('5%');
     const goal = store.goal();
     await click('Change goal');
+    // Starts with the kind of the current goal.
+    expect(text()).toContain('Doubles your money');
     await click('Cancel');
     expect(store.goal()).toBe(goal);
 
@@ -164,6 +193,7 @@ describe('GoalSection', () => {
   it('warns when only some plans are adjusted for inflation', async () => {
     store.add();
     await click('Set a goal');
+    await click('A return per year');
     expect(text()).toContain('Keeps up with inflation');
     store.scenarios()[1].settings.update((settings) => ({ ...settings, afterInflation: false }));
     await fixture.whenStable();
@@ -176,6 +206,7 @@ describe('GoalSection', () => {
     store.add();
     store.scenarios()[1].settings.update((settings) => ({ ...settings, monthlySavings: 50 }));
     await click('Set a goal');
+    await click('A return per year');
     await click('5%');
     expect(text()).toContain('Be careful when you compare these returns');
     await click('Set an amount as the goal');

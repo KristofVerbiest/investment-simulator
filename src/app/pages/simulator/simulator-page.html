@@ -9,18 +9,25 @@
 
 @if (marketData.dataSets()) {
   @if (store.scenarios().length > 0) {
-    <section #plans class="card" tabindex="-1" aria-label="Your plans">
-      <app-plan-list />
+    <section #plans class="card" tabindex="-1" aria-labelledby="plans-title">
+      <h2 id="plans-title" class="card-title">
+        {{ store.scenarios().length === 1 ? 'Your plan' : 'Your plans' }}
+      </h2>
+      <app-plan-list (resultsRequested)="showResults()" />
     </section>
-    <section class="card results">
-      <app-plan-summary [scenarios]="store.scenarios()" />
-      <app-balance-chart [scenarios]="store.scenarios()" />
-    </section>
-    <section class="card" aria-label="Your goal">
-      <app-goal-section (addPlan)="addPlan()" (changePlans)="showPlans()" />
-    </section>
+    <!-- Only when the user asks for them, to start with one thing at a time. -->
+    @if (store.showResults()) {
+      <section #results class="card results" tabindex="-1" aria-labelledby="results-title">
+        <h2 id="results-title" class="card-title">Results</h2>
+        <app-plan-summary [scenarios]="store.scenarios()" />
+        <app-balance-chart [scenarios]="store.scenarios()" />
+      </section>
+      <section class="card" aria-labelledby="goal-title">
+        <app-goal-section (changePlans)="showPlans()" />
+      </section>
+    }
   } @else {
-    <button matButton="filled" class="start" (click)="start()">Start a simulation</button>
+    <button matButton="filled" class="start" (click)="start()">Create a plan</button>
   }
 } @else {
   <app-data-status />
