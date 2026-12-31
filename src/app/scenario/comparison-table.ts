@@ -1,9 +1,9 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { axisTicks } from '../charts/chart-options';
 import { formatCompactMoney, formatMoney, formatPercent, formatShortPercent } from '../core/format';
-import { HelpIcon } from '../core/help-icon';
 import { Theme } from '../core/theme';
 import { percentile, summarize } from '../domain/statistics';
+import { BarDetails } from './bar-details';
 import { formatChance, Goal } from './goal';
 import { ResultKind, resultsOf, Scenario } from './scenario';
 import { nameScenarios } from './scenario-names';
@@ -55,9 +55,10 @@ interface UsualValues {
  */
 @Component({
   selector: 'app-comparison-table',
-  imports: [HelpIcon],
+  imports: [BarDetails],
   templateUrl: './comparison-table.html',
   styleUrl: './comparison-table.scss',
+  host: { '(document:pointerdown)': 'closeOutside($event)' },
 })
 export class ComparisonTable {
   readonly scenarios = input.required<readonly Scenario[]>();
@@ -65,9 +66,8 @@ export class ComparisonTable {
 
   private readonly theme = inject(Theme);
 
-  protected readonly barsHelp =
-    'Thick bar: half of the results. Thin line: all but the best 10% and the worst 10%. ' +
-    'Vertical mark: the typical result. Dashed line: your goal.';
+  /** The id of the scenario of which the details are shown. */
+  protected readonly opened = signal<string | undefined>(undefined);
 
   protected readonly measure = computed(() => MEASURES[this.goal().kind]);
 
@@ -110,13 +110,13 @@ export class ComparisonTable {
     const names = nameScenarios(this.scenarios());
     const { format } = this.measure();
     return this.results().map(({ scenario, outcome, median, usual }) => {
-      const chances = [
-        { chance: '90%', value: format(usual.p10) },
-        { chance: '75%', value: format(usual.p25) },
-        { chance: '50%', value: format(median) },
-        { chance: '25%', value: format(usual.p75) },
-        { chance: '10%', value: format(usual.p90) },
-      ];
+      const values = {
+        p10: format(usual.p10),
+        p25: format(usual.p25),
+        median: format(median),
+        p75: format(usual.p75),
+        p90: format(usual.p90),
+      };
       return {
         id: scenario.id,
         color: colors[scenario.colorSlot],
@@ -126,11 +126,34 @@ export class ComparisonTable {
         medianPosition: this.position(median),
         line: this.span(usual.p10, usual.p90),
         bar: this.span(usual.p25, usual.p75),
-        chances,
-        description: `Chance of at least: ${chances.map(({ chance, value }) => `${value}: ${chance}`).join(', ')}`,
+        values,
+        description:
+          `Bad times: ${values.p10}, typical: ${values.median}, good times: ${values.p90}. ` +
+          `Half of the results: ${values.p25} to ${values.p75}.`,
       };
     });
   });
+
+  /** A tap also sends these events, but it's handled as a click. */
+  protected hover({ pointerType }: PointerEvent, id: string | undefined): void {
+    if (pointerType === 'mouse') this.opened.set(id);
+  }
+
+  /** On a touch screen, a second tap closes the details. */
+  protected tap(event: Event, id: string): void {
+    if ((event as PointerEvent).pointerType === 'mouse') return;
+    this.opened.update((opened) => (opened === id ? undefined : id));
+  }
+
+  /** Only with the keyboard: a tap also moves the focus, but it's handled as a click. */
+  protected focus({ target }: FocusEvent, id: string): void {
+    if ((target as HTMLElement).matches(':focus-visible')) this.opened.set(id);
+  }
+
+  /** A finger doesn't leave the bar like a mouse does. */
+  protected closeOutside({ target }: Event): void {
+    if (!(target as Element).closest('.plot')) this.opened.set(undefined);
+  }
 
   /** The distance from the start of the axis, as a percentage of its length. */
   private position(value: number): number {

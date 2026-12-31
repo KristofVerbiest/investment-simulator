@@ -316,12 +316,35 @@ test('builds up the page around a goal', async ({ page, isMobile }, { project })
     .click();
   await takeScreenshot('balance-other-plan');
   const table = page.locator('app-comparison-table');
-  const help = table.getByRole('button', { name: 'Help: Final balance' });
-  await (isMobile ? help.tap() : help.hover());
-  await expect(tooltip(page, 'Thick bar: half of the results')).toBeVisible();
-  // Without disabling the animations: that would hide a tooltip that is still fading in.
-  await waitForTooltip(page);
-  await page.screenshot({ path: `test-results/screenshots/goal-help-${project.name}.png` });
+  const bar = table.getByRole('img').first();
+  const details = table.locator('app-bar-details');
+  await (isMobile ? bar.tap() : bar.hover());
+  await expect(details).toContainText('Half of the results');
+  for (const colorScheme of ['dark', 'light'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.screenshot({
+      path: `test-results/screenshots/goal-details-${project.name}-${colorScheme}.png`,
+    });
+  }
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - window.screen.width),
+  ).toBeLessThanOrEqual(0);
+  const title = page.getByRole('heading', { name: 'Your goal' });
+  await (isMobile ? title.tap() : title.hover());
+  await expect(details).toHaveCount(0);
+  if (isMobile) {
+    // A tap on the details closes them too.
+    await bar.tap();
+    await details.tap();
+    await expect(details).toHaveCount(0);
+  } else {
+    await goal.focus();
+    await page.keyboard.press('Tab');
+    await expect(bar).toBeFocused();
+    await expect(details).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(details).toHaveCount(0);
+  }
   await goal.fill('500000');
   await expect(table.getByText('$500,000 →')).toBeVisible();
   await table.screenshot({

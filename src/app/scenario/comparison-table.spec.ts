@@ -95,7 +95,7 @@ describe('ComparisonTable', () => {
   it('describes the bars for screen readers', () => {
     const plot = (fixture.nativeElement as HTMLElement).querySelector('.plot');
     expect(plot?.getAttribute('aria-label')).toMatch(
-      /^Chance of at least: 12\.\d%: 90%, 12\.\d%: 75%, 12\.7%: 50%, /,
+      /^Bad times: 12\.\d%, typical: 12\.7%, good times: 12\.\d%\. Half of the results: 12/,
     );
   });
 });
