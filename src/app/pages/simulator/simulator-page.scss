@@ -28,6 +28,13 @@ section {
   gap: 20px;
 }
 
+// The first line of the table is nearly empty on a wide screen, which already looks like a distance.
+@media (width >= 720px) {
+  #results-title {
+    margin-bottom: -12px;
+  }
+}
+
 // Clearly separate from the numbers above it.
 app-balance-chart {
   margin-top: 20px;

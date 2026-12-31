@@ -65,6 +65,11 @@ tbody .name {
   font-weight: 400;
 }
 
+// Whatever is above the table determines the distance.
+thead tr:first-child th {
+  padding-top: 0;
+}
+
 // The line below it connects the three columns.
 .group {
   padding-bottom: 4px;
