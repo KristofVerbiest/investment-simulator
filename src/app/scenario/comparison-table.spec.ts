@@ -45,8 +45,8 @@ describe('ComparisonTable', () => {
   it('shows the chance to reach a return for every scenario', () => {
     // 1 of the 49 periods of a year ends with the crash, and 1 of the 37 periods of two years.
     expect(rows()).toEqual([
-      ['1 year', '98.0%'],
-      ['2 years', '97.3%'],
+      ['Plan 1: 1 year', '98.0%'],
+      ['Plan 2: 2 years', '97.3%'],
     ]);
   });
 
@@ -55,8 +55,8 @@ describe('ComparisonTable', () => {
     await fixture.whenStable();
     // 1.01^12 and 1.01^24.
     expect(rows()).toEqual([
-      ['1 year', '0.0%'],
-      ['2 years', '97.3%'],
+      ['Plan 1: 1 year', '0.0%'],
+      ['Plan 2: 2 years', '97.3%'],
     ]);
   });
 

@@ -4,7 +4,8 @@ import { formatMoney, formatPercent, formatWholeYears, formatYears } from '../co
 import { Theme } from '../core/theme';
 import { chanceOfRunningOut, monthsUntilEmpty, totalInvestment } from '../domain/simulation';
 import { percentile, shareAtLeast } from '../domain/statistics';
-import { describeAmount, hasWithdrawals, Scenario, ScenarioSettings } from './scenario';
+import { hasWithdrawals, Scenario, ScenarioSettings } from './scenario';
+import { namePlans } from './scenario-names';
 import { SPREAD } from './spread';
 
 /** The main results of every scenario, for somebody who sees them for the first time. */
@@ -120,6 +121,7 @@ export class PlanSummary {
 
   protected readonly rows = computed(() => {
     const colors = this.theme.chartPalette().series;
+    const names = namePlans(this.scenarios());
     return this.scenarios().flatMap((scenario) => {
       const outcome = scenario.outcome();
       if (!outcome) return [];
@@ -130,7 +132,7 @@ export class PlanSummary {
           id: scenario.id,
           color: colors[scenario.colorSlot],
           isOutdated: scenario.isOutdated(),
-          name: describeAmount(settings),
+          name: names.get(scenario),
           details: describeDetails(settings),
           hasWithdrawals: hasWithdrawals(settings),
           balances: SPREAD.map((item) => {
@@ -157,10 +159,7 @@ export class PlanSummary {
   });
 }
 
-/**
- * Only mentions the options that differ from the default. Doesn't depend on the other scenarios, so
- * that the names stay the same when one is added.
- */
+/** Only mentions the options that differ from the default. */
 function describeDetails(settings: ScenarioSettings): string {
   const { horizonYears, withDividends, afterInflation } = settings;
   const options = [

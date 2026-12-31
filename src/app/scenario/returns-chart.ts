@@ -21,7 +21,7 @@ import {
 import { Theme } from '../core/theme';
 import { MarketData } from '../data/market-data';
 import { haveSameResults, resultOf, ResultKind, Scenario } from './scenario';
-import { nameScenarios } from './scenario-names';
+import { namePlans } from './scenario-names';
 
 /** The length of the dashes in a line that is shared by several scenarios. */
 const DASH_LENGTH = 10;
@@ -93,7 +93,7 @@ export class ReturnsChart {
   readonly showHeading = input(true);
   readonly height = input(280);
   readonly showSlider = input(false);
-  /** Only mentions the differences between the scenarios, instead of their full titles. */
+  /** For the plans of the user: their numbers and differences, instead of their full titles. */
   readonly showShortNames = input(false);
 
   private readonly theme = inject(Theme);
@@ -103,7 +103,7 @@ export class ReturnsChart {
 
   private readonly series = computed(() => {
     const show = this.show();
-    const names = this.showShortNames() ? nameScenarios(this.scenarios()) : undefined;
+    const names = this.showShortNames() ? namePlans(this.scenarios()) : undefined;
     return this.scenarios().map((scenario, index, scenarios) => ({
       id: scenario.id,
       name: names?.get(scenario) ?? scenario.title(),

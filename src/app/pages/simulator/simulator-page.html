@@ -20,7 +20,7 @@
       <section #results class="card results" tabindex="-1" aria-labelledby="results-title">
         <h2 id="results-title" class="card-title">Results</h2>
         <app-plan-summary [scenarios]="store.scenarios()" />
-        <app-balance-chart [scenarios]="store.scenarios()" />
+        <app-balance-chart [scenarios]="store.scenarios()" [names]="store.names()" />
       </section>
       <section class="card" aria-labelledby="goal-title">
         <app-goal-section (changePlans)="showPlans()" />

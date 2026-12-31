@@ -6,7 +6,7 @@ import { percentile, summarize } from '../domain/statistics';
 import { BarDetails } from './bar-details';
 import { formatChance, Goal } from './goal';
 import { ResultKind, resultsOf, Scenario } from './scenario';
-import { nameScenarios } from './scenario-names';
+import { namePlans } from './scenario-names';
 
 /** What is compared, and how it's shown. */
 interface Measure {
@@ -107,7 +107,7 @@ export class ComparisonTable {
 
   protected readonly rows = computed(() => {
     const colors = this.theme.chartPalette().series;
-    const names = nameScenarios(this.scenarios());
+    const names = namePlans(this.scenarios());
     const { format } = this.measure();
     return this.results().map(({ scenario, outcome, median, usual }) => {
       const values = {

@@ -274,7 +274,7 @@ test('simulates withdrawals', async ({ page, isMobile }, { project }) => {
   const visibleLabel = (text: string) => summary.getByText(text).filter({ visible: true });
   await expect(visibleLabel('Chance of running out of money')).toHaveCount(1);
   await expect(visibleLabel('Chance of a loss')).toHaveCount(0);
-  await expect(page.getByRole('rowheader', { name: '$100,000 − $1,000 a month' })).toBeVisible();
+  await expect(summary.getByRole('rowheader', { name: 'Your plan' })).toBeVisible();
 
   // Both kinds of plans together have the most columns.
   await page.getByRole('button', { name: 'Add another plan' }).click();

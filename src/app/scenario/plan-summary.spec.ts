@@ -47,18 +47,17 @@ describe('PlanSummary', () => {
   it('shows the investment, the spread of the results and the chance of a loss', async () => {
     // 1 of the 4 periods ends in the last month: 50 / (100 * 2^(3/12)).
     expect(await rowsFor(createScenario())).toEqual([
-      ['$1,000', '1 year · $1,000 invested', '$420', '$2,000', '$2,000', '25.0%'],
+      ['Your plan', '1 year · $1,000 invested', '$420', '$2,000', '$2,000', '25.0%'],
     ]);
   });
 
-  it('adds a row for every scenario, and keeps the other names', async () => {
+  it('adds a row for every scenario, with the differences in the names', async () => {
     const rows = await rowsFor(createScenario(), createScenario({ startSavings: 500 }));
-    expect(rows.map(([name]) => name)).toEqual(['$1,000', '$500']);
+    expect(rows.map(([name]) => name)).toEqual(['Plan 1: $1,000', 'Plan 2: $500']);
   });
 
   it('shows the total of monthly savings', async () => {
-    const [[name, details]] = await rowsFor(createScenario({ monthlySavings: 50 }));
-    expect(name).toBe('$1,000 + $50 a month');
+    const [[, details]] = await rowsFor(createScenario({ monthlySavings: 50 }));
     expect(details).toBe('1 year · $1,600 invested');
   });
 
@@ -70,7 +69,10 @@ describe('PlanSummary', () => {
     );
     expect(saving.slice(-2)).toEqual(['25.0%', '–']);
     expect(withdrawing.at(-2)).toBe('–');
-    expect(withdrawing.slice(0, 2)).toEqual(['$1,000 − $10 a month', '1 year · $1,000 invested']);
+    expect(withdrawing.slice(0, 2)).toEqual([
+      'Plan 2: $1,000 − $10 a month',
+      '1 year · $1,000 invested',
+    ]);
     expect(withdrawing.at(-1)).toBe('0.0%');
     expect(tooMuch.at(-1)).toBe('100.0%');
     expect(withdrawing[2]).toMatch(/^\$/);

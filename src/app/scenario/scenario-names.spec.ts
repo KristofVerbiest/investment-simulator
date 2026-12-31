@@ -1,6 +1,6 @@
 import { MarketData } from '../data/market-data';
 import { Scenario, ScenarioSettings } from './scenario';
-import { nameScenarios } from './scenario-names';
+import { namePlans, nameScenarios } from './scenario-names';
 
 const marketData = { dataSet: () => undefined } as unknown as MarketData;
 const DEFAULTS: ScenarioSettings = {
@@ -11,10 +11,13 @@ const DEFAULTS: ScenarioSettings = {
   horizonYears: 10,
 };
 
+const createScenarios = (changes: Partial<ScenarioSettings>[]) =>
+  changes.map((change) => new Scenario({ ...DEFAULTS, ...change }, 0, marketData));
 const namesOf = (...changes: Partial<ScenarioSettings>[]) => [
-  ...nameScenarios(
-    changes.map((change) => new Scenario({ ...DEFAULTS, ...change }, 0, marketData)),
-  ).values(),
+  ...nameScenarios(createScenarios(changes)).values(),
+];
+const planNamesOf = (...changes: Partial<ScenarioSettings>[]) => [
+  ...namePlans(createScenarios(changes)).values(),
 ];
 
 describe('nameScenarios', () => {
@@ -58,5 +61,27 @@ describe('nameScenarios', () => {
 
   it('accepts an empty list', () => {
     expect(namesOf()).toEqual([]);
+  });
+});
+
+describe('namePlans', () => {
+  it("doesn't describe a single plan", () => {
+    expect(planNamesOf({})).toEqual(['Your plan']);
+  });
+
+  it('gives several plans a number and mentions the differences', () => {
+    expect(planNamesOf({}, { afterInflation: true })).toEqual([
+      'Plan 1: before inflation',
+      'Plan 2: after inflation',
+    ]);
+  });
+
+  it('only gives identical plans a number', () => {
+    expect(planNamesOf({}, {})).toEqual(['Plan 1', 'Plan 2']);
+    expect(planNamesOf({}, { horizonYears: 20 }, {})).toEqual([
+      'Plan 1: 10 years',
+      'Plan 2: 20 years',
+      'Plan 3: 10 years',
+    ]);
   });
 });
