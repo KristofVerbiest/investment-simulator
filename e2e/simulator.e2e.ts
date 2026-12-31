@@ -194,6 +194,38 @@ test('shows the good and bad times in the chart of the balance', async ({ page }
   expect(inner.x + inner.width).toBeLessThanOrEqual(outer.x + outer.width);
 });
 
+test('closes the tooltip of a chart with a tap', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Needs a touch screen');
+  const chart = page.locator('app-balance-chart app-chart');
+  const tooltip = chart.locator('.chart-tooltip');
+  const title = tooltip.locator('.title');
+  await chart.scrollIntoViewIfNeeded();
+  await chart.tap({ position: { x: 180, y: 150 } });
+  await expect(tooltip).toBeVisible();
+  const first = await title.innerText();
+
+  // Another point in the chart moves it.
+  await chart.tap({ position: { x: 300, y: 150 } });
+  await expect(title).not.toHaveText(first);
+  await expect(tooltip).toBeVisible();
+
+  // Next to the chart.
+  await page.getByRole('heading', { name: 'How does the balance change over time?' }).tap();
+  await expect(tooltip).toBeHidden();
+  await chart.screenshot({ path: 'test-results/screenshots/balance-tooltip-closed.png' });
+
+  // On the tooltip itself.
+  await chart.tap({ position: { x: 180, y: 150 } });
+  await expect(tooltip).toBeVisible();
+  const { x, y, width, height } = (await tooltip.boundingBox())!;
+  await page.touchscreen.tap(x + width / 2, y + height / 2);
+  await expect(tooltip).toBeHidden();
+
+  // It can be opened again at the same place.
+  await chart.tap({ position: { x: 180, y: 150 } });
+  await expect(tooltip).toBeVisible();
+});
+
 test('simulates withdrawals', async ({ page, isMobile }, { project }) => {
   await page.getByRole('textbox', { name: 'Starting amount' }).fill('100000');
   await page.getByRole('textbox', { name: 'Monthly amount' }).fill('-1000');
